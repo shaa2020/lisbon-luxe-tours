@@ -113,38 +113,14 @@ STRICT RULES:
 - included / not_included: only items that are reasonable for this kind of tour and consistent with the notes.`;
 
 async function callGateway(messages: { role: string; content: string }[]) {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("AI is not configured (missing key).");
-
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Lovable-API-Key": key,
-      "X-Lovable-AIG-SDK": "fetch",
+  const { aiChatCompletion } = await import("./ai-gateway.server");
+  const content = await aiChatCompletion({
+    messages,
+    response_format: {
+      type: "json_schema",
+      json_schema: { name: "tour_draft", strict: true, schema: jsonSchema },
     },
-    body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
-      messages,
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "tour_draft", strict: true, schema: jsonSchema },
-      },
-    }),
   });
-
-  if (!res.ok) {
-    const body = await res.text();
-    if (res.status === 429) throw new Error("AI is busy right now. Please try again in a moment.");
-    if (res.status === 402)
-      throw new Error("AI credits are exhausted. Add credits in Lovable to continue.");
-    throw new Error(`AI request failed (${res.status}). ${body.slice(0, 300)}`);
-  }
-
-  const json = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  const content = json.choices?.[0]?.message?.content;
   if (!content) throw new Error("AI returned an empty response. Try again.");
 
   let parsed: unknown;

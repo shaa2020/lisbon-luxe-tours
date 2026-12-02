@@ -30,3 +30,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Vercel build output
+.vercel
+
+# Migration data (never commit customer data or secrets)
+migration-data/
+.env.local

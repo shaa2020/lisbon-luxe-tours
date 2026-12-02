@@ -167,7 +167,9 @@ const mollieAdapter: GatewayAdapter = {
 
 /* ------------------------------------------------------------------ Stripe */
 
-const STRIPE_GATEWAY = "https://connector-gateway.lovable.dev/stripe";
+// Direct Stripe API. STRIPE_LIVE_API_KEY / STRIPE_SANDBOX_API_KEY must be your
+// own Stripe secret keys (sk_live_… / sk_test_…, or restricted rk_… keys).
+const STRIPE_API = "https://api.stripe.com";
 
 function stripeKey(mode: GatewayMode): string {
   return mode === "live"
@@ -182,7 +184,6 @@ async function stripeFetch(
   init?: { method?: string; form?: Record<string, string> },
 ) {
   const key = stripeKey(mode);
-  const lovableKey = env("LOVABLE_API_KEY");
   if (!key) throw new Error(`Stripe ${mode} key not configured`);
 
   const method = init?.method || "GET";
@@ -194,12 +195,11 @@ async function stripeFetch(
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, 400 * attempt));
     try {
-      const res = await fetch(`${STRIPE_GATEWAY}${path}`, {
+      const res = await fetch(`${STRIPE_API}${path}`, {
         method,
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          "X-Connection-Api-Key": key,
-          "Lovable-API-Key": lovableKey,
+          Authorization: `Bearer ${key}`,
           ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
         },
         body,
@@ -207,7 +207,7 @@ async function stripeFetch(
       const text = await res.text();
       if (res.ok) return text ? JSON.parse(text) : {};
       lastError = `Stripe ${path} ${res.status}: ${text.slice(0, 300)}`;
-      // 4xx are real errors — surface immediately. 5xx are gateway blips: retry.
+      // 4xx are real errors — surface immediately. 5xx are transient: retry.
       if (res.status < 500) throw new Error(lastError);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -233,7 +233,7 @@ function normalizeStripe(session: any): PaymentResult {
 
 const stripeAdapter: GatewayAdapter = {
   id: "stripe",
-  hasCredentials: (mode) => !!stripeKey(mode) && !!env("LOVABLE_API_KEY"),
+  hasCredentials: (mode) => !!stripeKey(mode),
   ownsReference: (id) => id.startsWith("cs_"),
   async createPayment(input, mode) {
     const redirectPath = input.redirectPath || "/booking/success";

@@ -858,8 +858,8 @@ const PROVIDER_META: Record<
   { blurb: string; keys: string; Icon: React.ComponentType<{ className?: string }> }
 > = {
   stripe: {
-    blurb: "Cards, Apple Pay and Google Pay. Already built in — no keys needed.",
-    keys: "Managed by Lovable payments",
+    blurb: "Cards, Apple Pay and Google Pay via your own Stripe account.",
+    keys: "Set STRIPE_LIVE_API_KEY / STRIPE_SANDBOX_API_KEY in Vercel env",
     Icon: CreditCard,
   },
   mollie: {
