@@ -9,7 +9,7 @@ import { getOrCreateUnsubscribeToken } from "@/lib/email/unsubscribe-token.serve
 // Configuration baked in at scaffold time
 const SITE_NAME = "Tuk Tuk 24";
 // SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
-// It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
+// It must be a domain verified in your email provider (Resend). NEVER use the root domain.
 const SENDER_DOMAIN = "notify.tuktuk24lisbon.com";
 
 function redactEmail(email: string | null | undefined): string {

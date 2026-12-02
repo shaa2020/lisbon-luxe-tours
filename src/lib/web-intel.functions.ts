@@ -111,7 +111,7 @@ export const getWebIntelOverview = createServerFn({ method: "POST" })
 
     return {
       usage,
-      connected: Boolean(process.env["FIRECRAWL_API_KEY"] && process.env["LOVABLE_API_KEY"]),
+      connected: Boolean(process.env["FIRECRAWL_API_KEY"]),
       pendingLeads: count ?? 0,
       recentJobs: recentJobs ?? [],
     };
