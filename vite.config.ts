@@ -44,13 +44,6 @@ export default defineConfig(({ mode }) => {
       }),
       nitro({
         preset: process.env.NITRO_PRESET || "vercel",
-        routeRules: {
-          // Brand images still hosted by Lovable (src/assets/*.asset.json).
-          // Proxied until the files are copied into public/ — see docs/vercel-supabase-migration.md.
-          "/__l5e/**": {
-            proxy: `${process.env.LEGACY_ASSET_ORIGIN || "https://lisbon-legacy-journeys.lovable.app"}/__l5e/**`,
-          },
-        },
       }),
       viteReact(),
       mcpPlugin(),

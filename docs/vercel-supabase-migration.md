@@ -13,13 +13,12 @@ This guide replaces the Hostinger plan in `independent-migration-audit.md`. That
 | Firecrawl | Lovable connector gateway | `api.firecrawl.dev/v2` with your own `FIRECRAWL_API_KEY` |
 | App emails | Lovable email API | Resend (`RESEND_API_KEY`, `EMAIL_FROM`) via `src/lib/email/provider.server.ts`. The queue, retries, dead-letter queue, TTLs and suppression list are unchanged |
 | Cron routes | POST only, pg_cron pointed at `*.lovable.app` | GET + POST and `Bearer $CRON_SECRET` accepted. Jobs are re-pointed by `supabase/setup/02-after-schema.sql` |
-| Brand images (`/__l5e/assets-v1/*`) | Served by Lovable | Proxied to `LEGACY_ASSET_ORIGIN` (your `.lovable.app` site) until copied into `public/` |
+| Brand images (`/__l5e/assets-v1/*`) | Served by Lovable | Copied into `public/brand/` |
 | MCP server (`/mcp`) | `@lovable.dev/mcp-js` | Unchanged. It is a standalone library and validates tokens against your Supabase project's auth |
 
 Not changed yet, and still needed later:
 - **Auth emails** (sign-up, password reset): configure Supabase → Authentication → SMTP with Resend's SMTP credentials. The old `/lovable/email/auth/*` routes are unused after the move.
 - **Bounce/complaint suppression webhook** (`/lovable/email/suppression`) is Lovable-specific. It can be replaced with a Resend webhook later.
-- **Brand images:** download the 6 files listed in `src/assets/*.asset.json`, put them in `public/`, and update the URLs. Then the proxy can go.
 
 ## 2. Owner steps in Lovable
 

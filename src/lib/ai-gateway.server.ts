@@ -1,18 +1,32 @@
 // Shared AI chat-completions call via Vercel AI Gateway (OpenAI-compatible).
 // Replaces the Lovable AI gateway. Configure on Vercel:
-//   AI_GATEWAY_API_KEY  – Vercel dashboard → AI Gateway → API keys
+//   AI_GATEWAY_API_KEY  – optional on Vercel (the deployment's OIDC token is used);
+//                         needed elsewhere. Vercel dashboard → AI Gateway → API keys
 //   AI_MODEL (optional) – "provider/model", defaults to DEFAULT_AI_MODEL
 // AI_GATEWAY_URL can point at any other OpenAI-compatible endpoint.
 
 export const DEFAULT_AI_MODEL = "google/gemini-3-flash";
 
 export function aiConfigured(): boolean {
-  return Boolean(process.env["AI_GATEWAY_API_KEY"] || process.env["VERCEL_OIDC_TOKEN"]);
+  return Boolean(
+    process.env["AI_GATEWAY_API_KEY"] || process.env["VERCEL_OIDC_TOKEN"] || process.env["VERCEL"],
+  );
+}
+
+/** API key if set, otherwise the deployment's Vercel OIDC token (works on Vercel with no key). */
+async function gatewayToken(): Promise<string | undefined> {
+  if (process.env["AI_GATEWAY_API_KEY"]) return process.env["AI_GATEWAY_API_KEY"];
+  try {
+    const { getVercelOidcToken } = await import("@vercel/oidc");
+    return await getVercelOidcToken();
+  } catch {
+    return process.env["VERCEL_OIDC_TOKEN"];
+  }
 }
 
 /** POST a chat-completions body (model filled in) and return the raw message content. */
 export async function aiChatCompletion(body: Record<string, unknown>): Promise<string | undefined> {
-  const key = process.env["AI_GATEWAY_API_KEY"] || process.env["VERCEL_OIDC_TOKEN"];
+  const key = await gatewayToken();
   if (!key) throw new Error("AI is not configured (missing AI_GATEWAY_API_KEY).");
 
   const base = (process.env["AI_GATEWAY_URL"] || "https://ai-gateway.vercel.sh/v1").replace(
