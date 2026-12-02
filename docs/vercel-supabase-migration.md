@@ -12,7 +12,7 @@ This guide replaces the Hostinger plan in `independent-migration-audit.md`. That
 | AI (blog writer, tour builder, lead research) | Lovable AI gateway | Vercel AI Gateway (`AI_GATEWAY_API_KEY`, optional `AI_MODEL`) via `src/lib/ai-gateway.server.ts` |
 | Firecrawl | Lovable connector gateway | `api.firecrawl.dev/v2` with your own `FIRECRAWL_API_KEY` |
 | App emails | Lovable email API | Resend (`RESEND_API_KEY`, `EMAIL_FROM`) via `src/lib/email/provider.server.ts`. The queue, retries, dead-letter queue, TTLs and suppression list are unchanged |
-| Cron routes | POST only, pg_cron pointed at `*.lovable.app` | GET + POST and `Bearer $CRON_SECRET` accepted. Jobs are re-pointed by `supabase/post-restore/01-scheduled-jobs.sql` |
+| Cron routes | POST only, pg_cron pointed at `*.lovable.app` | GET + POST and `Bearer $CRON_SECRET` accepted. Jobs are re-pointed by `supabase/setup/02-after-schema.sql` |
 | Brand images (`/__l5e/assets-v1/*`) | Served by Lovable | Proxied to `LEGACY_ASSET_ORIGIN` (your `.lovable.app` site) until copied into `public/` |
 | MCP server (`/mcp`) | `@lovable.dev/mcp-js` | Unchanged. It is a standalone library and validates tokens against your Supabase project's auth |
 
