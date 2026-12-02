@@ -63,7 +63,9 @@ export async function sendEmail(msg: OutgoingEmail): Promise<{ id: string | null
       text: msg.text,
       ...(msg.reply_to ? { reply_to: msg.reply_to } : {}),
       ...(Object.keys(headers).length ? { headers } : {}),
-      ...(msg.label ? { tags: [{ name: "label", value: msg.label.replace(/[^\w-]/g, "_").slice(0, 256) }] } : {}),
+      ...(msg.label
+        ? { tags: [{ name: "label", value: msg.label.replace(/[^\w-]/g, "_").slice(0, 256) }] }
+        : {}),
     }),
   });
 

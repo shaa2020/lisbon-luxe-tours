@@ -15,7 +15,10 @@ export async function aiChatCompletion(body: Record<string, unknown>): Promise<s
   const key = process.env["AI_GATEWAY_API_KEY"] || process.env["VERCEL_OIDC_TOKEN"];
   if (!key) throw new Error("AI is not configured (missing AI_GATEWAY_API_KEY).");
 
-  const base = (process.env["AI_GATEWAY_URL"] || "https://ai-gateway.vercel.sh/v1").replace(/\/+$/, "");
+  const base = (process.env["AI_GATEWAY_URL"] || "https://ai-gateway.vercel.sh/v1").replace(
+    /\/+$/,
+    "",
+  );
   const res = await fetch(`${base}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -25,7 +28,8 @@ export async function aiChatCompletion(body: Record<string, unknown>): Promise<s
   if (!res.ok) {
     const text = await res.text();
     if (res.status === 429) throw new Error("AI is busy right now. Please try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits are exhausted. Add credits to your AI Gateway account.");
+    if (res.status === 402)
+      throw new Error("AI credits are exhausted. Add credits to your AI Gateway account.");
     throw new Error(`AI request failed (${res.status}). ${text.slice(0, 300)}`);
   }
 
