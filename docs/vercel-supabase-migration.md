@@ -31,11 +31,15 @@ Hand these files over privately. **Never commit them.** `migration-data/` is git
 
 ## 3. New Supabase project
 
-1. supabase.com → New project (name `lisbon-luxe-tours`, region Paris `eu-west-3` or close to Lisbon). Keep the DB password safe.
-2. Restore the export into it. Then fill in and run `supabase/post-restore/01-scheduled-jobs.sql`.
-3. Upload the storage files into a **public** bucket named `media`, keeping the same paths.
-4. Media URLs stored in tables still point at `https://jysalqkosbekevqnyviq.supabase.co/storage/...`. Rewrite them to the new project ref with SQL `replace()` on the affected columns.
-5. Authentication → URL configuration: set the Site URL and redirect URLs to the Vercel/production domain.
+Run these in the new project's SQL editor (or via the Management API), in order:
+
+1. `supabase/setup/00-before-schema.sql`: extensions (pg_net, pg_cron, vault, pgmq) and the email queues.
+2. `supabase/schema.sql`: all 70 tables, functions, triggers, RLS policies and the view. It contains no data or secrets. It was exported from Lovable on 2026-12-02.
+3. **Data:** restore the rows from the official Lovable database export (data only; the structure already exists). Auth users come from the same export.
+4. `supabase/setup/02-after-schema.sql`, with `{{SITE_URL}}` and `{{SERVICE_ROLE_KEY}}` filled in. It points the email-queue functions and pg_cron jobs at the Vercel site (they had the `*.lovable.app` URL hard-coded), adds the queue wake triggers, and creates the public `media` bucket. Re-run it after any data restore.
+5. Upload the storage files into `media`, keeping the same paths.
+6. Media URLs stored in tables still point at `https://jysalqkosbekevqnyviq.supabase.co/storage/...`. Rewrite them to the new project ref with SQL `replace()`.
+7. Authentication → URL configuration: set the Site URL and redirect URLs to the production domain. Authentication → SMTP: enter Resend's SMTP details.
 
 ## 4. Vercel
 
