@@ -4,14 +4,15 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission } from "./roles";
 import { buildLedger } from "./booking-ledger";
 
+import { SITE_URL, TIMEZONE, WHATSAPP_PHONE } from "@/config/site";
 const tokenSchema = z.string().regex(/^[a-f0-9]{32,64}$/);
 const passSchema = z.string().max(400);
 const PASS_HOURS = 12;
 const MAX_TRIES = 5;
 const LOCK_MIN = 15;
 
-function lisbonDay(offset = 0) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(
+function localDay(offset = 0) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(
     new Date(Date.now() + offset * 86400000),
   );
 }
@@ -123,7 +124,7 @@ export const guideUnlock = createServerFn({ method: "POST" })
     if (g.access_paused) return { ok: false as const, error: "Access paused — contact the office" };
     if (!g.pin_hash || !g.pin_salt) return { ok: false as const, error: "No PIN set yet — ask the office" };
     if (g.pin_locked_until && new Date(g.pin_locked_until) > new Date())
-      return { ok: false as const, error: `Too many tries. Try again after ${new Date(g.pin_locked_until).toLocaleTimeString("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" })}` };
+      return { ok: false as const, error: `Too many tries. Try again after ${new Date(g.pin_locked_until).toLocaleTimeString("en-GB", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit" })}` };
 
     const c = await nodeCrypto();
     const got = Buffer.from(await hashPin(data.pin, g.pin_salt));
@@ -186,12 +187,12 @@ export const getGuideRunSheet = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const guide = await authGuide(supabaseAdmin, data.token, data.pass);
-    const today = lisbonDay(0);
+    const today = localDay(0);
     const [from, to] =
       data.range === "today" ? [today, today]
-      : data.range === "tomorrow" ? [lisbonDay(1), lisbonDay(1)]
-      : data.range === "week" ? [today, lisbonDay(7)]
-      : [lisbonDay(-30), lisbonDay(-1)];
+      : data.range === "tomorrow" ? [localDay(1), localDay(1)]
+      : data.range === "week" ? [today, localDay(7)]
+      : [localDay(-30), localDay(-1)];
 
     let q = supabaseAdmin
       .from("bookings")
@@ -254,8 +255,8 @@ export const getGuideRunSheet = createServerFn({ method: "POST" })
     return {
       guide: { name: String(guide.name).split(" ")[0], fullName: guide.name },
       today,
-      office: { phone: b?.contact_phone || "+351922024690", whatsapp: b?.whatsapp_phone || "+351922024690" },
-      reviewUrl: b?.google_review_url || "https://tuktuk24lisbon.com/reviews",
+      office: { phone: b?.contact_phone || WHATSAPP_PHONE, whatsapp: b?.whatsapp_phone || WHATSAPP_PHONE },
+      reviewUrl: b?.google_review_url || `${SITE_URL}/reviews`,
       earnings: {
         todayCash: sum(todayPays.filter((p) => p.method === "guide_cash")),
         todayCard: sum(todayPays.filter((p) => p.method === "guide_card")),
@@ -301,8 +302,8 @@ export const getGuideRunSheet = createServerFn({ method: "POST" })
           stage: l.tourStage,
           due_cents: l.dueCents,
           stops: (r.tour_slug ? stopsBySlug.get(r.tour_slug) : null) ?? [],
-          payUrl: `https://tuktuk24lisbon.com/booking/pay/${r.id}`,
-          tripUrl: r.guest_token ? `https://tuktuk24lisbon.com/trip/${r.guest_token}` : null,
+          payUrl: `${SITE_URL}/booking/pay/${r.id}`,
+          tripUrl: r.guest_token ? `${SITE_URL}/trip/${r.guest_token}` : null,
         };
       }),
     };

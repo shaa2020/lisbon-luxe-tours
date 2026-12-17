@@ -5,7 +5,8 @@ import { MediaImage } from "@/components/site/MediaImage";
 import { getPublishedDestinations } from "@/lib/destinations.functions";
 import { mapDestination } from "@/lib/destinations";
 
-const URL = "https://tuktuk24lisbon.com/destinations";
+import { SITE_URL } from "@/config/site";
+const URL = `${SITE_URL}/destinations`;
 
 export const Route = createFileRoute("/destinations/")({
   loader: async ({ context }) => {
@@ -14,16 +15,16 @@ export const Route = createFileRoute("/destinations/")({
   },
   head: () => ({
     meta: [
-      { title: "Lisbon Tuk Tuk Destinations — Alfama, Belém, Sintra & Cascais" },
+      { title: "Amsterdam Tuk Tuk Destinations — Canals, Jordaan, Zaanse Schans & Volendam" },
       {
         name: "description",
         content:
-          "Where our private tuk-tuk tours go: Alfama, Belém, Sintra, Cascais and central Lisbon — what to expect in each area, how long to allow and which tour fits.",
+          "Where our private tuk-tuk tours go: the canal ring, the Jordaan, the Museum Quarter, Zaanse Schans and Volendam — what to expect in each area, how long to allow and which tour fits.",
       },
-      { property: "og:title", content: "Where our Lisbon tuk-tuk tours go" },
+      { property: "og:title", content: "Where our Amsterdam tuk-tuk tours go" },
       {
         property: "og:description",
-        content: "Alfama, Belém, Sintra, Cascais and central Lisbon — area by area, with the tours that cover them.",
+        content: "the canal ring, the Jordaan, the Museum Quarter, Zaanse Schans and Volendam — area by area, with the tours that cover them.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },

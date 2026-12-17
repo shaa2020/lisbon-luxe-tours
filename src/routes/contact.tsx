@@ -10,26 +10,27 @@ import { submitContactMessage } from "@/lib/contact.functions";
 import { toast } from "sonner";
 
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact & WhatsApp — Tuk Tuk 24 Lisbon" },
+      { title: "Contact & WhatsApp — Tuk Tuk 24 Amsterdam" },
       {
         name: "description",
         content:
-          "Talk to our Lisbon tuk-tuk team by WhatsApp, phone, email or the form below. We reply to most enquiries within a few hours.",
+          "Talk to our Amsterdam tuk-tuk team by WhatsApp, phone, email or the form below. We reply to most enquiries within a few hours.",
       },
-      { property: "og:title", content: "Contact & WhatsApp — Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Contact & WhatsApp — Tuk Tuk 24 Amsterdam" },
       {
         property: "og:description",
         content:
-          "WhatsApp, phone, email or form — reach our Lisbon tuk-tuk team and get a reply within hours.",
+          "WhatsApp, phone, email or form — reach our Amsterdam tuk-tuk team and get a reply within hours.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/contact" },
+      { property: "og:url", content: `${SITE_URL}/contact` },
     ],
-    links: [{ rel: "canonical", href: "https://tuktuk24lisbon.com/contact" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/contact` }],
   }),
   component: ContactPage,
 });
@@ -191,7 +192,7 @@ function ContactPage() {
               className="bg-white border border-border rounded-2xl p-6 md:p-8 space-y-5 shadow-[0_10px_40px_rgba(30,58,95,0.08)]"
             >
               <p className="eyebrow text-gold">Inquiry</p>
-              <h3 className="font-display text-2xl font-bold text-ink !mt-1">Plan my Portugal trip</h3>
+              <h3 className="font-display text-2xl font-bold text-ink !mt-1">Plan my Amsterdam trip</h3>
 
               <Field label="Name" error={errors.name}>
                 <input name="name" required maxLength={100} className="form-input" placeholder="Your name" />
@@ -219,7 +220,7 @@ function ContactPage() {
                   rows={5}
                   maxLength={1000}
                   className="form-input resize-none"
-                  placeholder="A sunset tour, a Sintra day, a custom 4-day itinerary…"
+                  placeholder="A canal tour, a windmill day, a custom 3-day itinerary…"
                 />
               </Field>
               <button

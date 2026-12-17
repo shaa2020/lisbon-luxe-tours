@@ -15,6 +15,7 @@ import {
   type CruiseCall,
 } from "@/lib/cruise.functions";
 
+import { TIMEZONE } from "@/config/site";
 const nf = new Intl.NumberFormat("en-GB");
 
 function level(pax: number) {
@@ -103,7 +104,7 @@ export function CruiseArrivals() {
     const lines = list.map(
       (c) => `• ${c.ship_name}${c.passengers ? ` (${nf.format(c.passengers)} pax)` : ""} ${c.arrival_time ?? "?"}–${c.departure_time ?? "?"}`,
     );
-    return `Cruise alert ${dayLabel(date, today)}\n${lines.join("\n")}\nTotal ≈ ${nf.format(total)} passengers in Lisbon. Please be ready near the cruise terminal.`;
+    return `Cruise alert ${dayLabel(date, today)}\n${lines.join("\n")}\nTotal ≈ ${nf.format(total)} passengers in Amsterdam. Please be ready near the cruise terminal.`;
   }
 
   return (
@@ -111,7 +112,7 @@ export function CruiseArrivals() {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <Ship className="h-5 w-5 text-primary" strokeWidth={1.75} />
-          <h2 className="font-semibold">Lisbon cruise arrivals</h2>
+          <h2 className="font-semibold">Amsterdam cruise arrivals</h2>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={() => setForm(empty(today))}>
@@ -209,7 +210,7 @@ export function CruiseArrivals() {
 
       <p className="mt-3 text-xs text-muted-foreground">
         Source: published schedule at cruisedig.com; times can change with weather.
-        {data?.lastSync && ` Last updated ${new Date(data.lastSync).toLocaleString("en-GB", { timeZone: "Europe/Lisbon" })}.`}
+        {data?.lastSync && ` Last updated ${new Date(data.lastSync).toLocaleString("en-GB", { timeZone: TIMEZONE })}.`}
       </p>
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
@@ -227,7 +228,7 @@ export function CruiseArrivals() {
                 <label className="text-xs text-muted-foreground">Arrives<Input type="time" value={form.arrival_time} onChange={(e) => setForm({ ...form, arrival_time: e.target.value })} /></label>
                 <label className="text-xs text-muted-foreground">Departs<Input type="time" value={form.departure_time} onChange={(e) => setForm({ ...form, departure_time: e.target.value })} /></label>
               </div>
-              <Input placeholder="Terminal (e.g. Lisbon Cruise Port, Santa Apolónia)" value={form.terminal} onChange={(e) => setForm({ ...form, terminal: e.target.value })} />
+              <Input placeholder="Terminal (e.g. Passenger Terminal Amsterdam)" value={form.terminal} onChange={(e) => setForm({ ...form, terminal: e.target.value })} />
               <Button onClick={doSave} disabled={!form.ship_name || !form.arrival_date}>Save</Button>
             </div>
           )}

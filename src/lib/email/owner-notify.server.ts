@@ -1,7 +1,8 @@
 import { sendBrandedEmail, type EmailRow } from "./dispatch.server";
 
+import { CONTACT_EMAIL } from "@/config/site";
 /** Inbox that receives a copy of every customer message / new booking. */
-export const DEFAULT_OWNER_INBOX = "tuktuklisbon24@gmail.com";
+export const DEFAULT_OWNER_INBOX = CONTACT_EMAIL;
 
 type SupabaseLike = Parameters<typeof sendBrandedEmail>[0] & {
   from: (t: string) => any;

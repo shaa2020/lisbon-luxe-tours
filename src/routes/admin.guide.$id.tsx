@@ -15,6 +15,7 @@ import {
 } from "@/lib/travel-guide";
 import { toast } from "sonner";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/admin/guide/$id")({
   component: GuideEditorPage,
 });
@@ -361,7 +362,7 @@ function GuideEditorPage() {
         <div className="flex items-center gap-2">
           {!isNew && form.status === "published" && (
             <a
-              href={`/lisbon-guide/${form.slug}`}
+              href={`/amsterdam-guide/${form.slug}`}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-2 rounded-md border border-border text-sm hover:bg-accent"
@@ -393,7 +394,7 @@ function GuideEditorPage() {
               />
             </Field>
             <div className="grid sm:grid-cols-2 gap-4">
-              <Field label="Slug" hint={`/lisbon-guide/${form.slug || slugify(form.title)}`}>
+              <Field label="Slug" hint={`/amsterdam-guide/${form.slug || slugify(form.title)}`}>
                 <input
                   className={inputCls}
                   value={form.slug}
@@ -892,7 +893,7 @@ function GuideEditorPage() {
                 className={inputCls}
                 value={form.canonical_url}
                 onChange={(e) => update("canonical_url", e.target.value)}
-                placeholder={`https://tuktuk24lisbon.com/lisbon-guide/${form.slug}`}
+                placeholder={`${SITE_URL}/amsterdam-guide/${form.slug}`}
               />
             </Field>
             <Field label="OG title">

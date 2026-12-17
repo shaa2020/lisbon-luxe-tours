@@ -2,7 +2,7 @@
   "id": "/admin",
   "name": "TukTuk24 Admin",
   "short_name": "TT24 Admin",
-  "description": "Bookings, operations and content management for Tuk Tuk 24 Lisbon.",
+  "description": "Bookings, operations and content management for Tuk Tuk 24 Amsterdam.",
   "start_url": "/admin?source=pwa",
   "scope": "/admin",
   "display": "standalone",

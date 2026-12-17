@@ -6,13 +6,14 @@ import { CANCELLATION_POLICY_BULLETS } from "@/lib/cancellation";
 import { trackBookingCtaClick } from "@/lib/analytics";
 import { useSiteBrand } from "@/lib/brand";
 
+import { SITE_URL } from "@/config/site";
 const FAQS = [
   {
     q: "How does the custom tour builder work?",
     a: "Choose your duration, then add the stops and extras you want. The price updates live as you build, so you always see the total before paying.",
   },
   {
-    q: "Can we mix Lisbon and Sintra in one day?",
+    q: "Can we mix the city and the windmills in one day?",
     a: "Yes, if the duration allows it. Pick a longer block and tell us the priorities — we'll flag anything that won't realistically fit.",
   },
   {
@@ -27,7 +28,7 @@ const FAQS = [
 
 const STEPS = [
   { n: "01", t: "Pick your duration", d: "Everything starts with time — 1, 2, 3 or 4+ hours. The duration sets the base price and how many stops realistically fit." },
-  { n: "02", t: "Add your stops", d: "Alfama, Belém, viewpoints, food stops, tile workshops, Sintra add-ons. Each option shows what it adds to the price." },
+  { n: "02", t: "Add your stops", d: "The canals, the Jordaan, the Museum Quarter, food stops, windmill and countryside add-ons. Each option shows what it adds to the price." },
   { n: "03", t: "Choose extras", d: "Hotel pick-up, a photo stop package, longer breaks — add only what you actually want." },
   { n: "04", t: "Confirm and pay", d: "Pay in full or leave a 20% deposit. Your request lands with our team and we confirm the driver by WhatsApp." },
 ];
@@ -35,13 +36,13 @@ const STEPS = [
 export const Route = createFileRoute("/build-your-own-tour")({
   head: () => ({
     meta: [
-      { title: "Build Your Own Lisbon Tour — Custom Tuk-Tuk Itinerary" },
+      { title: "Build Your Own Amsterdam Tour — Custom Tuk-Tuk Itinerary" },
       {
         name: "description",
         content:
-          "Design your own private Lisbon tuk-tuk tour: choose the duration, the stops and the extras, and see the price update live before you book.",
+          "Design your own private Amsterdam tuk-tuk tour: choose the duration, the stops and the extras, and see the price update live before you book.",
       },
-      { property: "og:title", content: "Build Your Own Lisbon Tuk-Tuk Tour" },
+      { property: "og:title", content: "Build Your Own Amsterdam Tuk-Tuk Tour" },
       {
         property: "og:description",
         content:
@@ -49,9 +50,9 @@ export const Route = createFileRoute("/build-your-own-tour")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/build-your-own-tour" },
+      { property: "og:url", content: `${SITE_URL}/build-your-own-tour` },
     ],
-    links: [{ rel: "canonical", href: "https://tuktuk24lisbon.com/build-your-own-tour" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/build-your-own-tour` }],
     scripts: [
       {
         type: "application/ld+json",
@@ -86,7 +87,7 @@ function BuildYourOwnTourPage() {
         <div className="container-x relative">
           <p className="eyebrow text-gold mb-3">◆ Custom</p>
           <h1 className="font-display font-bold text-[2rem] sm:text-5xl md:text-[3.4rem] leading-[1.08] max-w-3xl text-white">
-            Build Your Own Lisbon Tuk-Tuk Tour
+            Build Your Own Amsterdam Tuk-Tuk Tour
           </h1>
           <p className="mt-5 text-white/80 max-w-2xl text-[15px] md:text-base leading-relaxed">
             No fixed route, no filler stops. Choose how long you have, pick the places you actually

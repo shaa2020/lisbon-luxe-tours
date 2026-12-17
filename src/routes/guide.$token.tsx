@@ -70,8 +70,8 @@ function msg(lang: LangKey, key: MsgKey, name: string, place?: string | null) {
       arrived: `Hi ${name}, I've arrived at ${p}. Look for the Tuk Tuk 24 tuk-tuk!`,
       where: `Hi ${name}, I'm at ${p} — where are you? Send me your location and I'll come to you.`,
       weather: `Hi ${name}, just a heads-up: the tuk-tuk has rain covers, so the tour goes ahead in any weather. See you soon!`,
-      review: `Hi ${name}, thank you so much for touring Lisbon with Tuk Tuk 24! If you enjoyed it, a quick review would mean the world to us:`,
-      tip: `Hi ${name}, thank you for touring Lisbon with Tuk Tuk 24! If you'd like to leave your guide a tip, you can do it safely here:`,
+      review: `Hi ${name}, thank you so much for touring Amsterdam with Tuk Tuk 24! If you enjoyed it, a quick review would mean the world to us:`,
+      tip: `Hi ${name}, thank you for touring Amsterdam with Tuk Tuk 24! If you'd like to leave your guide a tip, you can do it safely here:`,
     },
     pt: {
       onway: `Olá ${name}! Sou o seu guia da Tuk Tuk 24 e estou a caminho de ${p}. Até já!`,
@@ -79,8 +79,8 @@ function msg(lang: LangKey, key: MsgKey, name: string, place?: string | null) {
       arrived: `Olá ${name}, já cheguei a ${p}. Procure o tuk-tuk da Tuk Tuk 24!`,
       where: `Olá ${name}, estou em ${p} — onde está? Envie-me a sua localização e eu vou ter consigo.`,
       weather: `Olá ${name}, só para avisar: o tuk-tuk tem capotas de chuva, por isso o passeio realiza-se com qualquer tempo. Até já!`,
-      review: `Olá ${name}, muito obrigado por ter passeado por Lisboa com a Tuk Tuk 24! Se gostou, uma avaliação rápida ajudaria imenso:`,
-      tip: `Olá ${name}, obrigado por ter passeado por Lisboa com a Tuk Tuk 24! Se quiser deixar uma gorjeta ao seu guia, pode fazê-lo em segurança aqui:`,
+      review: `Olá ${name}, muito obrigado por ter passeado por Amesterdão com a Tuk Tuk 24! Se gostou, uma avaliação rápida ajudaria imenso:`,
+      tip: `Olá ${name}, obrigado por ter passeado por Amesterdão com a Tuk Tuk 24! Se quiser deixar uma gorjeta ao seu guia, pode fazê-lo em segurança aqui:`,
     },
     es: {
       onway: `¡Hola ${name}! Soy tu guía de Tuk Tuk 24 y voy de camino a ${p}. ¡Hasta ahora!`,
@@ -88,8 +88,8 @@ function msg(lang: LangKey, key: MsgKey, name: string, place?: string | null) {
       arrived: `Hola ${name}, ya he llegado a ${p}. ¡Busca el tuk-tuk de Tuk Tuk 24!`,
       where: `Hola ${name}, estoy en ${p} — ¿dónde estás? Mándame tu ubicación y voy a buscarte.`,
       weather: `Hola ${name}, un aviso: el tuk-tuk tiene toldos para la lluvia, así que el tour se hace con cualquier tiempo. ¡Hasta ahora!`,
-      review: `Hola ${name}, ¡muchas gracias por recorrer Lisboa con Tuk Tuk 24! Si te ha gustado, una reseña rápida nos ayudaría muchísimo:`,
-      tip: `Hola ${name}, ¡gracias por recorrer Lisboa con Tuk Tuk 24! Si quieres dejar una propina a tu guía, puedes hacerlo de forma segura aquí:`,
+      review: `Hola ${name}, ¡muchas gracias por recorrer Ámsterdam con Tuk Tuk 24! Si te ha gustado, una reseña rápida nos ayudaría muchísimo:`,
+      tip: `Hola ${name}, ¡gracias por recorrer Ámsterdam con Tuk Tuk 24! Si quieres dejar una propina a tu guía, puedes hacerlo de forma segura aquí:`,
     },
     fr: {
       onway: `Bonjour ${name} ! Je suis votre guide Tuk Tuk 24 et je suis en route vers ${p}. À tout de suite !`,
@@ -97,8 +97,8 @@ function msg(lang: LangKey, key: MsgKey, name: string, place?: string | null) {
       arrived: `Bonjour ${name}, je suis arrivé à ${p}. Cherchez le tuk-tuk Tuk Tuk 24 !`,
       where: `Bonjour ${name}, je suis à ${p} — où êtes-vous ? Envoyez-moi votre position et je viens vous chercher.`,
       weather: `Bonjour ${name}, petite info : le tuk-tuk a des bâches de pluie, le tour a donc lieu par tous les temps. À tout de suite !`,
-      review: `Bonjour ${name}, merci beaucoup d'avoir visité Lisbonne avec Tuk Tuk 24 ! Si vous avez aimé, un petit avis nous aiderait énormément :`,
-      tip: `Bonjour ${name}, merci d'avoir visité Lisbonne avec Tuk Tuk 24 ! Si vous souhaitez laisser un pourboire à votre guide, c'est possible en toute sécurité ici :`,
+      review: `Bonjour ${name}, merci beaucoup d'avoir visité Amsterdam avec Tuk Tuk 24 ! Si vous avez aimé, un petit avis nous aiderait énormément :`,
+      tip: `Bonjour ${name}, merci d'avoir visité Amsterdam avec Tuk Tuk 24 ! Si vous souhaitez laisser un pourboire à votre guide, c'est possible en toute sécurité ici :`,
     },
     de: {
       onway: `Hallo ${name}! Ich bin Ihr Tuk Tuk 24 Guide und auf dem Weg zu ${p}. Bis gleich!`,

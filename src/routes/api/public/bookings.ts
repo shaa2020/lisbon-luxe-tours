@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { timingSafeEqual } from "crypto";
 
+import { SITE_DOMAIN, SITE_URL } from "@/config/site";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -120,7 +121,7 @@ export const Route = createFileRoute("/api/public/bookings")({
               tour_slug: "external",
               tour_title: data.tour_name,
               customer_name: data.customer.name,
-              email: data.customer.email || "external@tuktuk24lisbon.com",
+              email: data.customer.email || `external@${SITE_DOMAIN}`,
               phone: data.customer.whatsapp || null,
               travel_date: data.tour_date,
               travel_time: data.start_time || null,
@@ -160,7 +161,7 @@ export const Route = createFileRoute("/api/public/bookings")({
                 { label: "Total", value: `€${Number(total).toFixed(2)}` },
               ],
               ctaLabel: "Open bookings",
-              ctaUrl: "https://tuktuk24lisbon.com/admin/bookings",
+              ctaUrl: `${SITE_URL}/admin/bookings`,
             });
 
             const { sendAdminPush } = await import("@/lib/push.server");

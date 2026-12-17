@@ -48,7 +48,7 @@ function PrivacyPage() {
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">1. Who we are</h2>
             <p className="text-body leading-relaxed">
-              Tuk Tuk 24 is a private tour operator based in Lisbon, Portugal. Our registered address is {address}. For data-protection questions, email us at{" "}
+              Tuk Tuk 24 is a private tour operator based in Amsterdam, Netherlands. Our registered address is {address}. For data-protection questions, email us at{" "}
               <a href={`mailto:${email}`} className="text-gold hover:underline">{email}</a>.
             </p>
 
@@ -85,7 +85,7 @@ function PrivacyPage() {
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">7. Retention</h2>
             <p className="text-body leading-relaxed">
-              We keep booking records for as long as required by Portuguese tax and travel regulations (generally 10 years). Newsletter subscriptions are kept until you unsubscribe.
+              We keep booking records for as long as required by Dutch tax regulations (generally 7 years). Newsletter subscriptions are kept until you unsubscribe.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">8. Changes</h2>

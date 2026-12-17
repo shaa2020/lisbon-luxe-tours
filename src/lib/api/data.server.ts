@@ -2,12 +2,12 @@ import { notFound } from "./core.server";
 import { CANCELLATION_POLICY_FULL, CANCELLATION_POLICY_SHORT } from "@/lib/cancellation";
 import { TIME_SLOTS } from "@/lib/availability.functions";
 
+import { BRAND_NAME, CITY, SITE_URL } from "@/config/site";
 /**
  * Read/write helpers for the /api/v1 layer. Everything reads from the
  * live admin-managed tables — no duplicated or hard-coded tour data.
  */
 
-const SITE_URL = "https://tuktuk24lisbon.com";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -47,7 +47,7 @@ export function serializeTour(row: TourRow, pickupFeeCents: number) {
       hotel_pickup_available: true,
       hotel_pickup_fee: Math.round(pickupFeeCents) / 100,
       currency: "EUR",
-      note: "Hotel pickup and drop-off in central Lisbon is available for an extra fee. Otherwise guests meet the driver at the agreed meeting point.",
+      note: "Hotel pickup and drop-off in central Amsterdam is available for an extra fee. Otherwise guests meet the driver at the agreed meeting point.",
     },
     images: [row["image_url"]].filter(Boolean),
     image_url: row["image_url"] ?? null,
@@ -233,7 +233,7 @@ export async function businessInfo() {
     .eq("is_active", true);
 
   return {
-    company_name: settings?.brand_name ?? "Tuk Tuk 24 Lisbon",
+    company_name: settings?.brand_name ?? `${BRAND_NAME} ${CITY}`,
     website: SITE_URL,
     whatsapp: settings?.whatsapp_phone ?? settings?.contact_phone ?? null,
     phone: settings?.contact_phone ?? null,
@@ -249,7 +249,7 @@ export async function businessInfo() {
       hotel_pickup_available: true,
       fee: Math.round(settings?.hotel_pickup_fee_cents ?? 0) / 100,
       currency: "EUR",
-      note: "Hotel pickup and drop-off in central Lisbon is charged as an extra on top of the tour price.",
+      note: "Hotel pickup and drop-off in central Amsterdam is charged as an extra on top of the tour price.",
     },
     payment_methods: (gateways ?? []).map((g) => g.label || g.provider),
     payments_enabled: settings?.payments_enabled ?? true,

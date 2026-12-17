@@ -1,5 +1,6 @@
+import { SITE_DOMAIN, SITE_URL } from "@/config/site";
 /** Website uptime checks. Server-only. */
-export const MONITORED_URLS = ["https://tuktuk24lisbon.com/", "https://www.tuktuk24lisbon.com/"];
+export const MONITORED_URLS = [`${SITE_URL}/`, `https://www.${SITE_DOMAIN}/`];
 
 type Admin = { from: (t: string) => any };
 

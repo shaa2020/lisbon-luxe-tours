@@ -4,9 +4,9 @@ import BookingNotice from "@/lib/email-templates/booking-notice";
 import { fromHeader, REPLY_TO } from "./mailboxes";
 import { getOrCreateUnsubscribeToken } from "./unsubscribe-token.server";
 
+import { EMAIL_SENDER_DOMAIN, SITE_URL } from "@/config/site";
 const SITE_NAME = "Tuk Tuk 24";
-const SENDER_DOMAIN = "notify.tuktuk24lisbon.com";
-const SITE_URL = "https://tuktuk24lisbon.com";
+const SENDER_DOMAIN = EMAIL_SENDER_DOMAIN;
 
 export type EmailRow = { label: string; value: string };
 
@@ -81,7 +81,7 @@ export function bookingVars(b: BookingRecord, extra: Record<string, string> = {}
     customer_name: (b.customer_name || "there").split(" ")[0],
     full_name: b.customer_name || "",
     booking_ref: bookingRef(b.id),
-    tour: b.tour_title || "your Lisbon tour",
+    tour: b.tour_title || "your Amsterdam tour",
     date: b.travel_date
       ? new Date(b.travel_date).toLocaleDateString("en-GB", {
           day: "2-digit",

@@ -95,7 +95,7 @@ function ReviewImporter() {
           />
           <input
             className={fld}
-            placeholder="Tour slug (optional, e.g. alfama-classic)"
+            placeholder="Tour slug (optional, e.g. canal-ring-classic)"
             value={form.tour_slug}
             onChange={(e) => setForm({ ...form, tour_slug: e.target.value })}
           />

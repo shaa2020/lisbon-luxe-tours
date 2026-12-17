@@ -81,7 +81,7 @@ export function StickyBookBar() {
         <a
           href={whatsappHref(
             business.whatsappPhone,
-            "Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Lisbon.",
+            "Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Amsterdam.",
           )}
           target="_blank"
           rel="noreferrer"

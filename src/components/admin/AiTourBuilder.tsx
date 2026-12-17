@@ -8,17 +8,17 @@ import { generateTourDraft, reviseTourDraft, type AiTourDraft } from "@/lib/ai-t
 const input =
   "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary";
 
-const PLACEHOLDER = `Alfama tour 1h
+const PLACEHOLDER = `Canal ring tour 1h
 
-1. Cathedral (se de lisboa)
-2. Santa luzia viewpoint
-3. portas do sol viewpoint
-4. senhora do monte viewpoint
-5. monastery of sao vicente de fora
-6. national pantheon
-7. Alfama main part
+1. dam square
+2. westerkerk / anne frank house
+3. bloemgracht jordaan
+4. the 9 streets
+5. golden bend herengracht
+6. magere brug skinny bridge
+7. rembrandtplein
 
-Senhora do Monte is a mandatory stop`;
+Magere brug is a mandatory stop`;
 
 export function AiTourBuilder({
   onImport,

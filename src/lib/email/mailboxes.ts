@@ -1,8 +1,9 @@
+import { CONTACT_EMAIL, SITE_DOMAIN } from "@/config/site";
 /**
  * Which mailbox each outgoing email comes from.
- * Replies land in the matching inbox on tuktuk24lisbon.com.
+ * Replies land in the matching inbox on the site domain (SITE_DOMAIN).
  */
-export const FROM_DOMAIN = "tuktuk24lisbon.com";
+export const FROM_DOMAIN = SITE_DOMAIN;
 
 export const MAILBOXES = {
   bookings: `bookings@${FROM_DOMAIN}`,
@@ -43,7 +44,7 @@ export function mailboxFor(label?: string | null): string {
   return MAILBOXES.support;
 }
 
-/** Full From header, e.g. `Tuk Tuk 24 <bookings@tuktuk24lisbon.com>`. */
+/** Full From header, e.g. `Tuk Tuk 24 <bookings@your-domain>`. */
 export function fromHeader(brandName: string, label?: string | null) {
   return `${brandName} <${mailboxFor(label)}>`;
 }
@@ -52,4 +53,4 @@ export function fromHeader(brandName: string, label?: string | null) {
  * Where customer replies actually land until mailboxes exist on the root domain.
  * Swap this to the branded mailbox once MX records are live.
  */
-export const REPLY_TO = "tuktuklisbon24@gmail.com";
+export const REPLY_TO = CONTACT_EMAIL;

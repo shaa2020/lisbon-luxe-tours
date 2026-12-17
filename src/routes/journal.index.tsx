@@ -8,16 +8,16 @@ import { useBlogPosts } from "@/lib/cms";
 export const Route = createFileRoute("/journal/")({
   head: () => ({
     meta: [
-      { title: "Journal — Tuk Tuk 24 Travel Stories & Portugal Guides" },
+      { title: "Journal — Tuk Tuk 24 Travel Stories & Amsterdam Guides" },
       {
         name: "description",
         content:
-          "Read Tuk Tuk 24's Portugal journal with practical guides, Lisbon tips, Sintra weekend ideas and coastal travel advice.",
+          "Read Tuk Tuk 24's Amsterdam journal with practical guides, canal-side tips, countryside day trips and seasonal travel advice.",
       },
       { property: "og:title", content: "Journal — Tuk Tuk 24" },
       {
         property: "og:description",
-        content: "Notes, tips and route ideas from our Lisbon tuk-tuk drivers.",
+        content: "Notes, tips and route ideas from our Amsterdam tuk-tuk drivers.",
       },
       { property: "og:url", content: "/journal" },
     ],
@@ -39,10 +39,10 @@ function JournalPage() {
         <div className="container-x">
           <p className="eyebrow text-gold mb-3">Tuk Tuk 24 Journal</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-ink max-w-3xl leading-[1.02]">
-            Portugal stories, planning notes and local travel advice.
+            Amsterdam stories, planning notes and local travel advice.
           </h1>
           <p className="text-body text-sm sm:text-base max-w-2xl mt-5 leading-relaxed">
-            Practical guides for calmer city days, better timing, and more memorable routes across Lisbon, Sintra and the coast.
+            Practical guides for calmer city days, better timing, and more memorable routes across Amsterdam and the Dutch countryside.
           </p>
         </div>
       </section>

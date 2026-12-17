@@ -6,28 +6,41 @@ import defaultLogoAsset from "@/assets/tuktuk24-logo-original.png.asset.json";
 import { DEFAULT_GROUP_TIERS, parseGroupTiers, type GroupTier } from "./pricing";
 import { versionedUrl } from "./media";
 
-export const DEFAULT_BRAND_NAME = "Tuk Tuk 24";
-export const DEFAULT_BRAND_TAGLINE = "Lisbon Tours";
+import {
+  ADDRESS_LINE1,
+  ADDRESS_LINE2,
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  CITY,
+  CITY_LOCAL,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  COUNTRY,
+  LEGAL_LINE,
+  WHATSAPP_PHONE,
+} from "@/config/site";
+export const DEFAULT_BRAND_NAME = BRAND_NAME;
+export const DEFAULT_BRAND_TAGLINE = BRAND_TAGLINE;
 export const DEFAULT_BRAND_LOGO = defaultLogoAsset.url;
 
 export const DEFAULT_BUSINESS = {
-  contactEmail: "tuktuklisbon24@gmail.com",
-  contactPhone: "+351 922 024 690",
-  whatsappPhone: "+351922024690",
-  addressLine1: "Largo da Graça 12",
-  addressLine2: "1100-265 Lisboa, Portugal",
-  city: "Lisboa",
-  country: "Portugal",
+  contactEmail: CONTACT_EMAIL,
+  contactPhone: CONTACT_PHONE,
+  whatsappPhone: WHATSAPP_PHONE,
+  addressLine1: ADDRESS_LINE1,
+  addressLine2: ADDRESS_LINE2,
+  city: CITY_LOCAL,
+  country: COUNTRY,
   instagramUrl: "https://instagram.com",
   facebookUrl: "https://facebook.com",
   twitterUrl: "https://twitter.com",
   footerTagline: "",
-  footerLegal: "RNAAT 1042 · NIF 514 832 109",
+  footerLegal: LEGAL_LINE,
 };
 
 export const DEFAULT_CUSTOM_TOUR = {
   eyebrow: "Build your own",
-  title: "Design Your Private Lisbon Tour",
+  title: `Design Your Private ${CITY} Tour`,
   subtitle:
     "Pick your vehicle, destinations, and extras. Live pricing — book now or request a quote.",
 };
@@ -54,7 +67,7 @@ export type ExitPopup = {
 
 export const DEFAULT_EXIT_POPUP: ExitPopup = {
   enabled: false,
-  headline: "Before you go — Lisbon is better from a tuk-tuk",
+  headline: `Before you go — ${CITY} is better from a tuk-tuk`,
   subtext:
     "Book direct with a local family crew. Instant confirmation, free cancellation up to 24h before your tour.",
   code: null,
@@ -87,7 +100,7 @@ export type PromoBanner = {
 
 export const DEFAULT_PROMO_BANNER: PromoBanner = {
   enabled: false,
-  headline: "Summer in Lisbon — 10% off private tuk tuk tours",
+  headline: `Summer in ${CITY} — 10% off private tuk tuk tours`,
   subtext: null,
   code: null,
   ctaLabel: "See tours",

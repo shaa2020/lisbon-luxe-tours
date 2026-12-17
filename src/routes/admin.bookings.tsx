@@ -46,6 +46,7 @@ import {
   type BookingLedger,
 } from "@/lib/booking-ledger";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/admin/bookings")({
   component: BookingsInbox,
 });
@@ -379,7 +380,7 @@ function BookingsInbox() {
     if (!num) return null;
     const msg = `Hi ${b.customer_name}, thanks for riding with Tuk Tuk 24${
       b.tour_title ? ` (${b.tour_title})` : ""
-    }! If you enjoyed it, would you mind leaving us a quick review? https://tuktuk24lisbon.com/reviews`;
+    }! If you enjoyed it, would you mind leaving us a quick review? ${SITE_URL}/reviews`;
     return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
   };
 

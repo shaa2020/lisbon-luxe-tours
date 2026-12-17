@@ -3,9 +3,10 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertRole } from "./roles";
 
+import { CRUISE_SOURCE_URL, TIMEZONE } from "@/config/site";
 /**
- * Lisbon cruise ship arrivals. The schedule is pulled on demand (admin presses
- * "Refresh") from CruiseDig's public Lisbon port page, and admins can add,
+ * Cruise ship arrivals for the local port (see CRUISE_SOURCE_URL in src/config/site.ts). The schedule is pulled on demand (admin presses
+ * "Refresh") from CruiseDig's public port page, and admins can add,
  * correct or remove calls by hand. Nothing runs in the background.
  */
 
@@ -24,7 +25,7 @@ export type CruiseCall = {
   synced_at: string | null;
 };
 
-const SOURCE_BASE = "https://cruisedig.com/ports/lisbon-portugal";
+const SOURCE_BASE = CRUISE_SOURCE_URL;
 const MONTHS: Record<string, string> = {
   Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
   Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12",
@@ -79,8 +80,8 @@ async function fetchPages(kind: "arrivals" | "departures", pages: number) {
   return all;
 }
 
-function lisbonToday() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Lisbon" }).format(new Date());
+function localToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(new Date());
 }
 
 function addDays(date: string, n: number) {
@@ -95,7 +96,7 @@ export const listCruiseCalls = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     await assertRole(context, "staff");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const from = lisbonToday();
+    const from = localToday();
     const to = addDays(from, data.days);
     const { data: rows, error } = await supabaseAdmin
       .from("cruise_arrivals")
@@ -120,7 +121,7 @@ export const refreshCruiseSchedule = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertRole(context, "manager");
     const [arrivals, departures] = await Promise.all([fetchPages("arrivals", 3), fetchPages("departures", 3)]);
-    const today = lisbonToday();
+    const today = localToday();
     const horizon = addDays(today, 60);
     const now = new Date().toISOString();
     const rows = arrivals

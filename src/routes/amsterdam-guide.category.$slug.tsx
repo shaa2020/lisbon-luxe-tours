@@ -6,7 +6,8 @@ import { GuideCard } from "@/components/guide/GuideCard";
 import { getGuideCategories } from "@/lib/travel-guide.functions";
 import { useGuideCategories, usePublishedGuides, type GuideCategory } from "@/lib/travel-guide";
 
-export const Route = createFileRoute("/lisbon-guide/category/$slug")({
+import { SITE_URL } from "@/config/site";
+export const Route = createFileRoute("/amsterdam-guide/category/$slug")({
   loader: async ({ params, context }) => {
     const categories = (await getGuideCategories({
       data: { locale: context.locale.current },
@@ -17,17 +18,17 @@ export const Route = createFileRoute("/lisbon-guide/category/$slug")({
   },
   head: ({ params, loaderData }) => {
     const c = loaderData?.category;
-    const url = `https://tuktuk24lisbon.com/lisbon-guide/category/${params.slug}`;
+    const url = `${SITE_URL}/amsterdam-guide/category/${params.slug}`;
     if (!c) {
       return {
-        meta: [{ title: "Topic not found — Lisbon Travel Guide" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Topic not found — Amsterdam Travel Guide" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = c.seo_title || `${c.name} — Lisbon Travel Guide | Tuk Tuk 24`;
+    const title = c.seo_title || `${c.name} — Amsterdam Travel Guide | Tuk Tuk 24`;
     const description =
       c.meta_description ||
       c.description ||
-      `${c.name} articles from the Tuk Tuk 24 Lisbon travel guide, written by local drivers.`;
+      `${c.name} articles from the Tuk Tuk 24 Amsterdam travel guide, written by local drivers.`;
     return {
       meta: [
         { title },
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/lisbon-guide/category/$slug")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Lisbon Travel Guide", item: "https://tuktuk24lisbon.com/lisbon-guide" },
+              { "@type": "ListItem", position: 1, name: "Amsterdam Travel Guide", item: `${SITE_URL}/amsterdam-guide` },
               { "@type": "ListItem", position: 2, name: c.name, item: url },
             ],
           }),
@@ -70,8 +71,8 @@ function CategoryNotFound() {
       <Nav />
       <div className="container-x pt-[140px] pb-24 text-center">
         <h1 className="font-display text-3xl font-bold mb-3">That topic doesn’t exist</h1>
-        <Link to="/lisbon-guide" className="text-gold font-semibold hover:text-ink transition">
-          ← Back to the Lisbon guide
+        <Link to="/amsterdam-guide" className="text-gold font-semibold hover:text-ink transition">
+          ← Back to the Amsterdam guide
         </Link>
       </div>
       <Footer />
@@ -92,8 +93,8 @@ function GuideCategoryPage() {
       <section className="pt-[94px] md:pt-[118px] pb-10 md:pb-14 bg-cloud/45">
         <div className="container-x">
           <nav className="mb-4 text-[11px] uppercase tracking-widest text-body/70">
-            <Link to="/lisbon-guide" className="hover:text-gold transition-colors">
-              Lisbon guide
+            <Link to="/amsterdam-guide" className="hover:text-gold transition-colors">
+              Amsterdam guide
             </Link>
             <span className="mx-2 opacity-40">/</span>
             <span className="text-ink">{category.name}</span>
@@ -121,7 +122,7 @@ function GuideCategoryPage() {
             <h2 className="font-display text-2xl font-bold">No articles here yet</h2>
             <p className="text-body mt-2 text-sm">We’re still writing this section.</p>
             <Link
-              to="/lisbon-guide"
+              to="/amsterdam-guide"
               className="mt-6 inline-flex items-center rounded-full bg-ink px-6 py-3 text-[11px] font-semibold uppercase tracking-widest text-white hover:bg-gold transition-colors"
             >
               Back to the guide
@@ -145,7 +146,7 @@ function GuideCategoryPage() {
               .map((c) => (
                 <Link
                   key={c.id}
-                  to="/lisbon-guide/category/$slug"
+                  to="/amsterdam-guide/category/$slug"
                   params={{ slug: c.slug }}
                   className="rounded-full border border-border bg-white px-4 py-2 text-[12px] font-semibold text-ink hover:border-gold hover:text-gold transition-colors"
                 >

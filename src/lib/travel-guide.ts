@@ -159,7 +159,7 @@ export type GuideFaq = { id: string; question: string; answer: string; sort_orde
 export const GUIDE_STATUSES = ["draft", "published", "archived", "trashed"] as const;
 
 export function guideUrl(slug: string) {
-  return `/lisbon-guide/${slug}`;
+  return `/amsterdam-guide/${slug}`;
 }
 
 export function formatGuideDate(value: string | null | undefined): string {

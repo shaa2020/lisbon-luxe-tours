@@ -3,7 +3,7 @@ import { ShieldCheck, RotateCcw, Wallet, Leaf } from "lucide-react";
 const ITEMS = [
   {
     Icon: ShieldCheck,
-    k: "Licensed Lisbon operator",
+    k: "Local Amsterdam operator",
     v: "Registered local company, insured tuk-tuks",
   },
   {

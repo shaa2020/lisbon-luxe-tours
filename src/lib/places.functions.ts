@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { COUNTRY_CODE, SITE_URL } from "@/config/site";
 export type PlaceResult = {
   placeId: string;
   name: string;
@@ -17,23 +18,23 @@ export type PlaceResult = {
  * identical either way and the provider can be swapped without a data change.
  */
 /**
- * Hotel pickup is only offered inside central Lisbon. Anything outside this
+ * Hotel pickup is only offered inside central Amsterdam (roughly inside the A10 ring). Anything outside this
  * box is dropped from the results so a guest cannot pick an address the
  * drivers do not serve.
  */
-export const CENTRAL_LISBON = {
-  minLat: 38.69,
-  maxLat: 38.78,
-  minLng: -9.23,
-  maxLng: -9.09,
+export const CENTRAL_AREA = {
+  minLat: 52.335,
+  maxLat: 52.405,
+  minLng: 4.84,
+  maxLng: 4.96,
 };
 
 function isCentral(lat: number, lng: number) {
   return (
-    lat >= CENTRAL_LISBON.minLat &&
-    lat <= CENTRAL_LISBON.maxLat &&
-    lng >= CENTRAL_LISBON.minLng &&
-    lng <= CENTRAL_LISBON.maxLng
+    lat >= CENTRAL_AREA.minLat &&
+    lat <= CENTRAL_AREA.maxLat &&
+    lng >= CENTRAL_AREA.minLng &&
+    lng <= CENTRAL_AREA.maxLng
   );
 }
 
@@ -89,16 +90,16 @@ export const searchPlaces = createServerFn({ method: "POST" })
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("addressdetails", "1");
     url.searchParams.set("limit", "8");
-    url.searchParams.set("countrycodes", "pt");
+    url.searchParams.set("countrycodes", COUNTRY_CODE.toLowerCase());
     url.searchParams.set("bounded", "1");
     url.searchParams.set(
       "viewbox",
-      `${CENTRAL_LISBON.minLng},${CENTRAL_LISBON.maxLat},${CENTRAL_LISBON.maxLng},${CENTRAL_LISBON.minLat}`,
+      `${CENTRAL_AREA.minLng},${CENTRAL_AREA.maxLat},${CENTRAL_AREA.maxLng},${CENTRAL_AREA.minLat}`,
     );
     url.searchParams.set("accept-language", "en");
 
     const res = await fetch(url.toString(), {
-      headers: { "User-Agent": "TukTuk24 Booking (https://tuktuk24lisbon.com)" },
+      headers: { "User-Agent": `TukTuk24 Booking (${SITE_URL})` },
     });
     if (!res.ok) return [];
     const rows = (await res.json()) as Array<{

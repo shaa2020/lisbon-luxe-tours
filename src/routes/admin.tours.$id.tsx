@@ -18,6 +18,7 @@ import {
   type SeoFormValue,
 } from "@/components/admin/SeoFieldsEditor";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/admin/tours/$id")({
   validateSearch: (search: Record<string, unknown>): { ai?: true } =>
     search['ai'] === true || search['ai'] === "1" || search['ai'] === 1 ? { ai: true } : {},
@@ -426,7 +427,7 @@ function TourEditPage() {
               rows={6}
               value={form.itinerary}
               onChange={(e) => update("itinerary", e.target.value)}
-              placeholder="10:00 | Pickup | Hotel pickup in Lisbon"
+              placeholder="10:00 | Pickup | Hotel pickup in Amsterdam"
               className={`${input} font-mono text-xs`}
             />
           </Field>
@@ -455,8 +456,8 @@ function TourEditPage() {
           <SeoFieldsEditor
             value={seo}
             onChange={(patch) => setSeo((prev) => ({ ...prev, ...patch }))}
-            previewUrl={`https://tuktuk24lisbon.com/tours/${form.slug || "your-tour"}`}
-            fallbackTitle={form.title ? `${form.title} | Tuk Tuk 24 Lisbon` : undefined}
+            previewUrl={`${SITE_URL}/tours/${form.slug || "your-tour"}`}
+            fallbackTitle={form.title ? `${form.title} | Tuk Tuk 24 Amsterdam` : undefined}
             fallbackDescription={form.tagline || form.description?.slice(0, 158) || undefined}
           />
         </div>

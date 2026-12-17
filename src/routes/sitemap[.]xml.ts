@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { LOCALES, LOCALE_HTML_LANG, localePath } from "@/lib/i18n/core";
 
-const BASE_URL = "https://tuktuk24lisbon.com";
+import { SITE_URL } from "@/config/site";
+const BASE_URL = `${SITE_URL}`;
 
 interface SitemapEntry {
   path: string;
@@ -36,17 +37,17 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/tours", changefreq: "weekly", priority: "0.9" },
           { path: "/destinations", changefreq: "weekly", priority: "0.8" },
           { path: "/book-a-tour", changefreq: "weekly", priority: "0.9" },
-          { path: "/lisbon-private-tours", changefreq: "weekly", priority: "0.9" },
-          { path: "/sintra-private-tours", changefreq: "weekly", priority: "0.9" },
-          { path: "/alfama-tuk-tuk-tours", changefreq: "monthly", priority: "0.8" },
-          { path: "/belem-tuk-tuk-tours", changefreq: "monthly", priority: "0.8" },
-          { path: "/cascais-private-tours", changefreq: "monthly", priority: "0.8" },
-          { path: "/cabo-da-roca-tours", changefreq: "monthly", priority: "0.8" },
-          { path: "/lisbon-cruise-port-tours", changefreq: "weekly", priority: "0.9" },
+          { path: "/amsterdam-private-tours", changefreq: "weekly", priority: "0.9" },
+          { path: "/zaanse-schans-private-tours", changefreq: "weekly", priority: "0.9" },
+          { path: "/jordaan-tuk-tuk-tours", changefreq: "monthly", priority: "0.8" },
+          { path: "/museum-quarter-tuk-tuk-tours", changefreq: "monthly", priority: "0.8" },
+          { path: "/volendam-marken-private-tours", changefreq: "monthly", priority: "0.8" },
+          { path: "/keukenhof-tulip-tours", changefreq: "monthly", priority: "0.8" },
+          { path: "/amsterdam-cruise-port-tours", changefreq: "weekly", priority: "0.9" },
           { path: "/book-direct", changefreq: "monthly", priority: "0.9" },
           { path: "/build-your-own-tour", changefreq: "weekly", priority: "0.9" },
           { path: "/journal", changefreq: "weekly", priority: "0.8" },
-          { path: "/lisbon-guide", changefreq: "weekly", priority: "0.9" },
+          { path: "/amsterdam-guide", changefreq: "weekly", priority: "0.9" },
           { path: "/about", changefreq: "monthly", priority: "0.7" },
           { path: "/faq", changefreq: "monthly", priority: "0.7" },
           { path: "/tours/custom", changefreq: "monthly", priority: "0.8" },
@@ -70,12 +71,12 @@ export const Route = createFileRoute("/sitemap.xml")({
               priority: "0.8",
             })),
           ...guideCategories.map((c) => ({
-            path: `/lisbon-guide/category/${c.slug}`,
+            path: `/amsterdam-guide/category/${c.slug}`,
             changefreq: "weekly" as const,
             priority: "0.7",
           })),
           ...guides.map((g) => ({
-            path: `/lisbon-guide/${g.slug}`,
+            path: `/amsterdam-guide/${g.slug}`,
             changefreq: "monthly" as const,
             priority: "0.8",
             lastmod: formatDate(g.content_updated_at ?? g.updated_at),
@@ -90,7 +91,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             })),
         ];
 
-        // Each page exists in English, Portuguese and Spanish: list all three
+        // Each page exists in every supported locale: list them all
         // and cross-link them with hreflang alternates.
         const alternates = (path: string) =>
           [

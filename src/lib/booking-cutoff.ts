@@ -1,10 +1,11 @@
-/** Online bookings need at least this much notice (Lisbon time). */
+import { TIMEZONE } from "@/config/site";
+/** Online bookings need at least this much notice (Amsterdam time). */
 export const MIN_NOTICE_HOURS = 3;
 
-/** Current Lisbon wall-clock as "YYYY-MM-DD" and minutes since midnight. */
-function lisbonNow(now = new Date()) {
+/** Current local wall-clock as "YYYY-MM-DD" and minutes since midnight. */
+function localNow(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Lisbon",
+    timeZone: TIMEZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -19,7 +20,7 @@ function lisbonNow(now = new Date()) {
   };
 }
 
-/** True when a tour on this Lisbon date/time starts too soon (or already passed) to book online. */
+/** True when a tour on this local date/time starts too soon (or already passed) to book online. */
 export function isTooSoon(
   date: string | null | undefined,
   time: string | null | undefined,
@@ -28,7 +29,7 @@ export function isTooSoon(
 ) {
   if (!date) return false;
   const limit = Math.max(0, hours) * 60;
-  const n = lisbonNow(now);
+  const n = localNow(now);
   if (date < n.date) return true;
   if (date > n.date) {
     // Future dates: compute whole minutes until the slot so cutoffs over 24h

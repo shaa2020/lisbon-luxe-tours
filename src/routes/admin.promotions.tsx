@@ -192,7 +192,7 @@ function AdminPromotions() {
                     className={input}
                     value={draft.target_slug ?? ""}
                     onChange={(e) => set("target_slug", e.target.value)}
-                    placeholder="alfama-sunset"
+                    placeholder="canal-sunset"
                   />
                 </div>
               )}

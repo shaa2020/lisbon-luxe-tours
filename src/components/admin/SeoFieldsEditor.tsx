@@ -141,7 +141,7 @@ export function SeoFieldsEditor({
           <input
             value={value.primary_keyword}
             onChange={(e) => onChange({ primary_keyword: e.target.value })}
-            placeholder="lisbon tuk tuk tour"
+            placeholder="amsterdam tuk tuk tour"
             className={input}
           />
         </label>
@@ -150,7 +150,7 @@ export function SeoFieldsEditor({
           <input
             value={value.secondary_keywords}
             onChange={(e) => onChange({ secondary_keywords: e.target.value })}
-            placeholder="alfama tour, private tuk tuk lisbon"
+            placeholder="jordaan tour, private tuk tuk amsterdam"
             className={input}
           />
         </label>
@@ -161,7 +161,7 @@ export function SeoFieldsEditor({
         <input
           value={value.image_alt}
           onChange={(e) => onChange({ image_alt: e.target.value })}
-          placeholder="Electric tuk-tuk parked in front of Alfama's viewpoint"
+          placeholder="Electric tuk-tuk parked beside a Jordaan canal"
           className={input}
         />
       </label>

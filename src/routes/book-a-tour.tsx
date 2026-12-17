@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd, type LandingFaq } from "@/components/site/LandingPage";
 
+import { SITE_URL } from "@/config/site";
 const FAQS: LandingFaq[] = [
   {
-    q: "How do I book a tuk-tuk tour in Lisbon?",
+    q: "How do I book a tuk-tuk tour in Amsterdam?",
     a: "Pick a tour, choose your date and number of guests, and pay online by card, Apple Pay, Google Pay or PayPal. You can also pay a 20% deposit and settle the rest on the day.",
   },
   {
@@ -12,7 +13,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: "Is hotel pick-up included?",
-    a: "Pick-up from your hotel or apartment is an optional add-on at checkout. Otherwise we meet you at an agreed central Lisbon meeting point.",
+    a: "Pick-up from your hotel or apartment is an optional add-on at checkout. Otherwise we meet you at an agreed central Amsterdam meeting point.",
   },
   {
     q: "Can I cancel or change my booking?",
@@ -23,13 +24,13 @@ const FAQS: LandingFaq[] = [
 export const Route = createFileRoute("/book-a-tour")({
   head: () => ({
     meta: [
-      { title: "Book a Tuk-Tuk Tour in Lisbon — Instant Confirmation" },
+      { title: "Book a Tuk-Tuk Tour in Amsterdam — Instant Confirmation" },
       {
         name: "description",
         content:
-          "Book a private Lisbon tuk-tuk tour online in under two minutes. Real prices per person, instant confirmation, free cancellation up to 24 hours before.",
+          "Book a private Amsterdam tuk-tuk tour online in under two minutes. Real prices per person, instant confirmation, free cancellation up to 24 hours before.",
       },
-      { property: "og:title", content: "Book a Tuk-Tuk Tour in Lisbon" },
+      { property: "og:title", content: "Book a Tuk-Tuk Tour in Amsterdam" },
       {
         property: "og:description",
         content:
@@ -37,16 +38,16 @@ export const Route = createFileRoute("/book-a-tour")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/book-a-tour" },
+      { property: "og:url", content: `${SITE_URL}/book-a-tour` },
     ],
-    links: [{ rel: "canonical", href: "https://tuktuk24lisbon.com/book-a-tour" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/book-a-tour` }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(faqJsonLd(FAQS)) }],
   }),
   component: () => (
     <LandingPage
       id="lp_book_a_tour"
       eyebrow="Booking"
-      h1="Book a Private Tuk-Tuk Tour in Lisbon"
+      h1="Book a Private Tuk-Tuk Tour in Amsterdam"
       intro="Choose a tour, pick your date and confirm in a couple of minutes. Prices are per person with a two-guest minimum, your driver is local, and every tour is private to your group."
       whatsappMessage="Hi Tuk Tuk 24! I'd like to book a tour — can you check availability?"
       bullets={[

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 export const LOCALES = ["en", "pt", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
@@ -39,7 +40,7 @@ export function localePath(locale: Locale, path: string): string {
   return p === "/" ? `/${locale}` : `/${locale}${p}`;
 }
 
-export const SITE_ORIGIN = "https://tuktuk24lisbon.com";
+export const SITE_ORIGIN = `${SITE_URL}`;
 
 /** hreflang link alternates for a locale-neutral site path. */
 export function hreflangLinks(path: string) {

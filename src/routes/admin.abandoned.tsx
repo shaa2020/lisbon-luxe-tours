@@ -6,6 +6,7 @@ import { MessageCircle, Mail, Check, X, Clock3, Users } from "lucide-react";
 import { AdminShell, AdminPageHeader, AdminCard } from "@/components/admin/AdminShell";
 import { listAbandonedCheckouts, setAbandonedStatus } from "@/lib/abandoned.functions";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/admin/abandoned")({
   head: () => ({ meta: [{ title: "Unfinished bookings — Admin" }] }),
   component: () => (
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/admin/abandoned")({
   ),
 });
 
-const SITE = "https://tuktuk24lisbon.com";
+const SITE = `${SITE_URL}`;
 
 function ago(value: string | null | undefined) {
   if (!value) return "—";
@@ -42,7 +43,7 @@ function resumeLink(row: Row) {
 }
 
 function recoveryText(row: Row) {
-  const tour = row.message?.split(" · ")[0] || "your Lisbon tuk-tuk tour";
+  const tour = row.message?.split(" · ")[0] || "your Amsterdam tuk-tuk tour";
   const when = [row.preferred_date, row.preferred_time].filter(Boolean).join(" at ");
   return [
     `Hi ${row.name || "there"}! 👋`,
@@ -141,7 +142,7 @@ function AbandonedBody() {
                         {row.email && (
                           <a
                             href={`mailto:${row.email}?subject=${encodeURIComponent(
-                              "Finish your Lisbon tuk-tuk booking",
+                              "Finish your Amsterdam tuk-tuk booking",
                             )}&body=${encodeURIComponent(recoveryText(row))}`}
                             onClick={() => statusM.mutate({ id: row.id, status: "contacted" })}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold"

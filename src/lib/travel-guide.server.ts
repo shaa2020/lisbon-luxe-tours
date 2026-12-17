@@ -52,7 +52,7 @@ export async function fetchGuideBySlug(slug: string, locale: Locale = DEFAULT_LO
     const { data: redirect } = await supabaseAdmin
       .from("travel_guide_redirects")
       .select("to_path, redirect_type")
-      .eq("from_path", `/lisbon-guide/${slug}`)
+      .eq("from_path", `/amsterdam-guide/${slug}`)
       .maybeSingle();
     return { guide: null, redirect: redirect ?? null };
   }

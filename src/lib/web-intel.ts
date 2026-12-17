@@ -34,8 +34,8 @@ export const LEAD_TYPES = [
   "Travel advisors",
   "Tour operators",
   "DMCs",
-  "Portugal specialists",
-  "Lisbon specialists",
+  "Netherlands specialists",
+  "Amsterdam specialists",
   "Luxury travel agencies",
   "Group travel companies",
   "Hotels",
@@ -56,7 +56,7 @@ export const LEAD_AUDIENCES = [
   {
     value: "traveller",
     label: "🧳 Travellers asking for a tour",
-    description: "Real people publicly asking for a Lisbon tour, guide or tuk tuk",
+    description: "Real people publicly asking for an Amsterdam tour, guide or tuk tuk",
   },
 ] as const;
 
@@ -74,10 +74,10 @@ export type TravellerSource = (typeof TRAVELLER_SOURCES)[number]["value"];
 
 /** What the traveller is asking for. */
 export const TRAVELLER_INTENTS = [
-  "Tuk tuk tour in Lisbon",
-  "Private tour guide in Lisbon",
-  "Lisbon city tour",
-  "Sintra day trip",
+  "Tuk tuk tour in Amsterdam",
+  "Private tour guide in Amsterdam",
+  "Amsterdam city tour",
+  "Zaanse Schans day trip",
   "Family tour with kids",
   "Group or party tour",
   "Cruise stopover tour",

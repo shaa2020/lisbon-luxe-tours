@@ -18,12 +18,13 @@ import { getGuestTour } from "@/lib/guest-tour.functions";
 import { DEFAULT_BUSINESS } from "@/lib/brand";
 import { TipCard } from "@/components/site/TipCard";
 
+import { TIMEZONE } from "@/config/site";
 export const Route = createFileRoute("/trip/$token")({
   head: () => ({
     meta: [
-      { title: "Your tour · Tuk Tuk 24 Lisbon" },
+      { title: "Your tour · Tuk Tuk 24 Amsterdam" },
       { name: "description", content: "Your private Tuk Tuk 24 tour details, guide and meeting point." },
-      { property: "og:title", content: "Your tour · Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Your tour · Tuk Tuk 24 Amsterdam" },
       { property: "og:description", content: "Your private tour details, guide and meeting point." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/trip/$token")({
 });
 
 const STEPS = ["Booked", "Guide assigned", "Tour day", "On the way", "Enjoy", "Review"];
-const lisbonToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" });
+const cityToday = () => new Date().toLocaleDateString("en-CA", { timeZone: TIMEZONE });
 const euro = (c: number) => `€${(c / 100).toFixed(c % 100 === 0 ? 0 : 2)}`;
 const digits = (p: string) => p.replace(/[^\d]/g, "");
 
@@ -44,7 +45,7 @@ function currentStep(t: any) {
   if (t.stage === "completed") return 5;
   if (t.stage === "in_progress") return 4;
   if (t.tour_status === "on_the_way") return 3;
-  const today = lisbonToday();
+  const today = cityToday();
   if (t.travel_date && t.travel_date === today) return 2;
   if (t.guide) return 1;
   return 0;
@@ -54,7 +55,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-cloud/40 px-4 py-8">
       <div className="max-w-lg mx-auto space-y-4">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-gold">Tuk Tuk 24 · Lisbon</p>
+        <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-gold">Tuk Tuk 24 · Amsterdam</p>
         {children}
       </div>
     </div>
@@ -101,7 +102,7 @@ function TripPage() {
     t.pickup_latitude && t.pickup_longitude
       ? `https://maps.google.com/?q=${t.pickup_latitude},${t.pickup_longitude}`
       : placeAddr || placeName
-        ? `https://maps.google.com/?q=${encodeURIComponent(`${placeName ?? ""} ${placeAddr ?? ""} Lisbon`)}`
+        ? `https://maps.google.com/?q=${encodeURIComponent(`${placeName ?? ""} ${placeAddr ?? ""} Amsterdam`)}`
         : null;
   const dateLabel = t.travel_date
     ? new Date(`${t.travel_date}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -139,7 +140,7 @@ function TripPage() {
                   {s === "On the way" && t.on_the_way_at && (
                     <span className="ml-auto text-[10px] font-semibold uppercase tracking-widest text-gold">
                       {active ? "Since " : ""}
-                      {new Date(t.on_the_way_at).toLocaleTimeString("en-GB", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" })}
+                      {new Date(t.on_the_way_at).toLocaleTimeString("en-GB", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit" })}
                     </span>
                   )}
                   {active && s !== "On the way" && <span className="ml-auto text-[10px] font-semibold uppercase tracking-widest text-gold">Now</span>}
@@ -233,7 +234,7 @@ function TripPage() {
 
       {step >= 5 ? (
         <Card icon={Star} title="Thank you">
-          <p className="text-sm text-body">We hope you loved Lisbon! If you have a minute, we'd be grateful for an honest review.</p>
+          <p className="text-sm text-body">We hope you loved Amsterdam! If you have a minute, we'd be grateful for an honest review.</p>
           <Link to="/reviews" className="mt-4 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-white">
             <Star className="w-4 h-4" /> Leave a review
           </Link>

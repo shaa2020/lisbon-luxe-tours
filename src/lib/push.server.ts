@@ -7,6 +7,7 @@
  */
 import { buildPushPayload, type PushSubscription, type VapidKeys } from "@block65/webcrypto-web-push";
 
+import { SITE_DOMAIN } from "@/config/site";
 export type AdminPush = {
   title: string;
   body: string;
@@ -19,7 +20,7 @@ export type AdminPush = {
 function vapid(): VapidKeys | null {
   const publicKey = process.env["VAPID_PUBLIC_KEY"];
   const privateKey = process.env["VAPID_PRIVATE_KEY"];
-  const subject = process.env["VAPID_SUBJECT"] || "mailto:bookings@tuktuk24lisbon.com";
+  const subject = process.env["VAPID_SUBJECT"] || `mailto:bookings@${SITE_DOMAIN}`;
   if (!publicKey || !privateKey) return null;
   return { subject, publicKey, privateKey };
 }

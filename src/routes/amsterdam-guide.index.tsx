@@ -6,12 +6,13 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 import { GuideCard } from "@/components/guide/GuideCard";
 import { useGuideCategories, usePublishedGuides } from "@/lib/travel-guide";
 
-const TITLE = "Lisbon Travel Guide — Itineraries, Tips & Day Trips | Tuk Tuk 24";
+import { SITE_URL } from "@/config/site";
+const TITLE = "Amsterdam Travel Guide — Itineraries, Tips & Day Trips | Tuk Tuk 24";
 const DESCRIPTION =
-  "A practical Lisbon travel guide written by local tuk-tuk drivers: itineraries, neighbourhoods, day trips, transport, prices and honest tips for your visit.";
-const URL = "https://tuktuk24lisbon.com/lisbon-guide";
+  "A practical Amsterdam travel guide written by local tuk-tuk drivers: itineraries, neighbourhoods, day trips, transport, prices and honest tips for your visit.";
+const URL = `${SITE_URL}/amsterdam-guide`;
 
-export const Route = createFileRoute("/lisbon-guide/")({
+export const Route = createFileRoute("/amsterdam-guide/")({
   head: () => ({
     meta: [
       { title: TITLE },
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/lisbon-guide/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Lisbon Travel Guide",
+          name: "Amsterdam Travel Guide",
           description: DESCRIPTION,
           url: URL,
           publisher: { "@type": "Organization", name: "Tuk Tuk 24" },
@@ -70,9 +71,9 @@ function GuideHubPage() {
 
       <section className="pt-[94px] md:pt-[118px] pb-10 md:pb-14 bg-cloud/45">
         <div className="container-x">
-          <p className="eyebrow text-gold mb-3">Lisbon Travel Guide</p>
+          <p className="eyebrow text-gold mb-3">Amsterdam Travel Guide</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold max-w-3xl leading-[1.02]">
-            Everything you need to plan a good few days in Lisbon.
+            Everything you need to plan a good few days in Amsterdam.
           </h1>
           <p className="text-body text-sm sm:text-base max-w-2xl mt-5 leading-relaxed">
             Written by the drivers who work these hills every day — itineraries, neighbourhoods, day
@@ -81,13 +82,13 @@ function GuideHubPage() {
 
           <div className="mt-7 max-w-md">
             <label htmlFor="guide-search" className="sr-only">
-              Search the Lisbon guide
+              Search the Amsterdam guide
             </label>
             <input
               id="guide-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search: Sintra, 3 days, viewpoints…"
+              placeholder="Search: Jordaan, 3 days, windmills…"
               className="w-full rounded-full border border-border bg-white px-5 py-3.5 text-sm outline-none focus:border-gold"
             />
           </div>
@@ -101,7 +102,7 @@ function GuideHubPage() {
             {categories.map((c) => (
               <Link
                 key={c.id}
-                to="/lisbon-guide/category/$slug"
+                to="/amsterdam-guide/category/$slug"
                 params={{ slug: c.slug }}
                 className="group rounded-xl border border-border bg-white p-5 transition-shadow hover:shadow-[0_14px_36px_rgba(30,58,95,0.1)]"
               >

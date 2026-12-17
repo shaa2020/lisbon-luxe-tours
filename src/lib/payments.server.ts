@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { BRAND_NAME, CITY } from "@/config/site";
 
 export type ProviderId = "stripe" | "mollie" | "paypal" | "manual";
 
@@ -404,7 +405,7 @@ const paypalAdapter: GatewayAdapter = {
           },
         ],
         application_context: {
-          brand_name: "Tuk Tuk 24 Lisbon",
+          brand_name: `${BRAND_NAME} ${CITY}`,
           landing_page: "NO_PREFERENCE",
           shipping_preference: "NO_SHIPPING",
           user_action: "PAY_NOW",

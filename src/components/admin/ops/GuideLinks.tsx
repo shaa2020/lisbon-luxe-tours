@@ -4,6 +4,7 @@ import { Copy, ExternalLink, KeyRound, MessageCircle, Pause, Play, RotateCcw } f
 import { toast } from "sonner";
 import { listGuideLinks, resetGuideLink, setGuidePaused, setGuidePin } from "@/lib/guide-dispatch.functions";
 
+import { SITE_URL } from "@/config/site";
 function ago(iso: string | null) {
   if (!iso) return "Never opened";
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -22,7 +23,7 @@ export function GuideLinks() {
   const q = useQuery({ queryKey: ["ops", "guide-links"], queryFn: () => list() });
   const rows = (q.data ?? []).filter((s: any) => String(s.status).toLowerCase() !== "inactive");
   const refresh = () => qc.invalidateQueries({ queryKey: ["ops", "guide-links"] });
-  const url = (t: string) => `https://tuktuk24lisbon.com/guide/${t}`;
+  const url = (t: string) => `${SITE_URL}/guide/${t}`;
 
   async function run(fn: () => Promise<unknown>, ok: string) {
     try { await fn(); await refresh(); toast.success(ok); } catch (e: any) { toast.error(e?.message || "Something went wrong"); }

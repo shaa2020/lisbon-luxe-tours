@@ -10,16 +10,16 @@ export const Route = createFileRoute("/invoice/$id")({
   component: InvoicePage,
   head: () => ({
     meta: [
-      { title: "Your invoice · Tuk Tuk 24 Lisbon" },
+      { title: "Your invoice · Tuk Tuk 24 Amsterdam" },
       {
         name: "description",
-        content: "Download the PDF invoice for your private tuk-tuk tour in Lisbon.",
+        content: "Download the PDF invoice for your private tuk-tuk tour in Amsterdam.",
       },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Your invoice · Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Your invoice · Tuk Tuk 24 Amsterdam" },
       {
         property: "og:description",
-        content: "Download the PDF invoice for your private tuk-tuk tour in Lisbon.",
+        content: "Download the PDF invoice for your private tuk-tuk tour in Amsterdam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -102,7 +102,7 @@ function InvoicePage() {
       <h1 className="mt-2 font-display text-3xl text-foreground">Your invoice</h1>
       <p className="mt-2 text-muted-foreground">
         {order.customer_name ? `${order.customer_name.split(" ")[0]}, here` : "Here"} is the invoice
-        for your Lisbon tour. Download the PDF for your records.
+        for your Amsterdam tour. Download the PDF for your records.
       </p>
 
       <div className="mt-8 rounded-xl border border-border bg-card divide-y divide-border">

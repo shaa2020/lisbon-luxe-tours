@@ -140,7 +140,7 @@ export function BookingCreateDialog() {
               </div>
               <div>
                 <label className={lbl}>Tour</label>
-                <input className={field} value={f.tour_title} onChange={(e) => set("tour_title", e.target.value)} placeholder="Alfama & Old Lisbon · 2h" />
+                <input className={field} value={f.tour_title} onChange={(e) => set("tour_title", e.target.value)} placeholder="Canal Ring & Jordaan · 2h" />
               </div>
               <div>
                 <label className={lbl}>Date</label>

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/terms")({
       {
         name: "description",
         content:
-          "Terms and conditions for booking private tuk-tuk tours, custom tours, and airport transfers with Tuk Tuk 24 in Lisbon.",
+          "Terms and conditions for booking private tuk-tuk tours, custom tours, and airport transfers with Tuk Tuk 24 in Amsterdam.",
       },
       { property: "og:title", content: "Terms & Conditions — Tuk Tuk 24" },
       {
@@ -49,7 +49,7 @@ function TermsPage() {
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">2. Pricing</h2>
             <p className="text-body leading-relaxed">
-              Prices are quoted per person, with a minimum of 2 guests per booking, unless otherwise stated. Every tour is private to your group. The maximum group size depends on the vehicle selected. Hotel pick-up and drop-off in central Lisbon is available for an additional €20 fee unless stated otherwise.
+              Prices are quoted per person, with a minimum of 2 guests per booking, unless otherwise stated. Every tour is private to your group. The maximum group size depends on the vehicle selected. Hotel pick-up and drop-off in central Amsterdam is available for an additional fee, shown at checkout.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">3. Cancellation policy</h2>
@@ -79,7 +79,7 @@ function TermsPage() {
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">8. Governing law</h2>
             <p className="text-body leading-relaxed">
-              These terms are governed by the laws of Portugal. Any disputes will be resolved in the courts of Lisbon.
+              These terms are governed by the laws of the Netherlands. Any disputes will be resolved by the competent court in Amsterdam.
             </p>
 
             <p className="text-body/70 text-sm mt-8">Last updated: {new Date().toLocaleDateString("en-GB")}</p>

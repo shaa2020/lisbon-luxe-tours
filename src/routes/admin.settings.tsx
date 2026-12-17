@@ -364,7 +364,7 @@ function AdminSettings() {
               { k: "instagram_url", label: "Instagram URL" },
               { k: "facebook_url", label: "Facebook URL" },
               { k: "twitter_url", label: "Twitter / X URL" },
-              { k: "footer_legal", label: "Footer legal line (RNAAT / NIF)" },
+              { k: "footer_legal", label: "Footer legal line (KvK / BTW)" },
             ].map((f) => (
               <label key={f.k} className="block space-y-1">
                 <span className="text-xs font-medium text-foreground">{f.label}</span>
@@ -442,7 +442,7 @@ function AdminSettings() {
               </div>
               <button
                 type="button"
-                onClick={() => saveSlides([...heroSlides, { label: "Lisboa", image_url: null }])}
+                onClick={() => saveSlides([...heroSlides, { label: "Amsterdam", image_url: null }])}
                 className="shrink-0 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
               >
                 Add slide
@@ -719,7 +719,7 @@ function AdminSettings() {
               value={biz.exit_popup_headline}
               onChange={(e) => setBiz((b) => ({ ...b, exit_popup_headline: e.target.value }))}
               className={input}
-              placeholder="Before you go — Lisbon is better from a tuk-tuk"
+              placeholder="Before you go — Amsterdam is better from a tuk-tuk"
             />
           </label>
 
@@ -1262,7 +1262,7 @@ function HomepagePreview({
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [stamp, setStamp] = useState(() => Date.now());
 
-  const resolved = (slides.length ? slides : [{ label: "Lisbon", image_url: heroImageUrl }])
+  const resolved = (slides.length ? slides : [{ label: "Amsterdam", image_url: heroImageUrl }])
     .map((s) => ({
       label: s.label,
       image_url: versionedUrl(s.image_url ?? heroImageUrl, stamp),
@@ -1349,7 +1349,7 @@ function HomepagePreview({
                       className="font-sans font-bold uppercase leading-[0.92] tracking-tight text-white animate-[fade-up_0.8s_ease-out_both]"
                       style={{ fontSize: device === "mobile" ? "42px" : "72px" }}
                     >
-                      {current?.label || "Lisbon"}
+                      {current?.label || "Amsterdam"}
                     </span>
                   </div>
                 </>

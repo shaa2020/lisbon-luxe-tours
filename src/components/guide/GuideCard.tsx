@@ -17,7 +17,7 @@ export function GuideCard({
   const large = size === "large";
   return (
     <Link
-      to="/lisbon-guide/$slug"
+      to="/amsterdam-guide/$slug"
       params={{ slug: guide.slug }}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(30,58,95,0.12)]"
     >

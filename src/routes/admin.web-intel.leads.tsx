@@ -64,7 +64,7 @@ function LeadFinder() {
   const [types, setTypes] = useState<string[]>(["Travel agencies"]);
 
   // Traveller (B2C) filters
-  const [intents, setIntents] = useState<string[]>(["Tuk tuk tour in Lisbon"]);
+  const [intents, setIntents] = useState<string[]>(["Tuk tuk tour in Amsterdam"]);
   const [sources, setSources] = useState<string[]>(["reddit", "forums"]);
   const [extra, setExtra] = useState("");
   const [recency, setRecency] = useState<(typeof RECENCY)[number]["value"]>("qdr:m");
@@ -142,7 +142,7 @@ function LeadFinder() {
   return (
     <WebIntelLayout
       title="Lead Finder"
-      description="Find travellers asking for a Lisbon tour, or travel businesses who can send you guests"
+      description="Find travellers asking for an Amsterdam tour, or travel businesses who can send you guests"
       usage={usage}
     >
       <div className="space-y-4 rounded-xl border bg-card p-4">

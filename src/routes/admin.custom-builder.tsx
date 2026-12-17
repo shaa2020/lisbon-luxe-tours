@@ -487,7 +487,7 @@ function HeroEditor() {
             <input
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              placeholder="Design Your Private Lisbon Tour"
+              placeholder="Design Your Private Amsterdam Tour"
               className="w-full mt-1 px-3 py-2 rounded-lg border border-border bg-background text-sm font-semibold"
             />
           </div>

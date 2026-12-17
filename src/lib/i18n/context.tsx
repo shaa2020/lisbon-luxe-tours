@@ -96,7 +96,7 @@ export const DICT_EN: Record<string, string> = {
   "booking.selectDuration": "Select duration",
 
   // Footer
-  "footer.tagline": "Family-run private tuk tuk tours in Lisbon",
+  "footer.tagline": "Private tuk tuk tours in Amsterdam",
   "footer.explore": "Explore",
   "footer.contact": "Contact",
   "footer.legal": "Legal",
@@ -107,7 +107,7 @@ export const DICT_EN: Record<string, string> = {
   "footer.rights": "All rights reserved.",
 
   // 404
-  "notfound.title": "Lost in Lisbon?",
+  "notfound.title": "Lost in Amsterdam?",
   "notfound.body":
     "This page doesn't exist — but the best views in the city are only a short ride away.",
 };

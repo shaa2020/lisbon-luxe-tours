@@ -50,7 +50,7 @@ export type PromoDesign = {
 export const PROMO_DESIGNS: PromoDesign[] = [
   { id: "classic_gold", label: "Classic Gold", family: "bar", hint: "Flat gold bar, bold headline" },
   { id: "ink_night", label: "Ink Night", family: "bar", hint: "Deep navy with a gold code pill" },
-  { id: "sunset_gradient", label: "Sunset Gradient", family: "bar", hint: "Lisbon sunset gradient" },
+  { id: "sunset_gradient", label: "Sunset Gradient", family: "bar", hint: "Canal sunset gradient" },
   { id: "marquee", label: "Marquee", family: "bar", hint: "Slow scrolling ticker" },
   { id: "ticket_stub", label: "Ticket Stub", family: "bar", hint: "Dashed edges, perforated code" },
   { id: "countdown", label: "Countdown Bar", family: "bar", hint: "Live timer to the end date" },

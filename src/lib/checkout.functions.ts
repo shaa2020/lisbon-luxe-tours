@@ -4,6 +4,7 @@ import { z } from "zod";
 import { applyModificationToBooking } from "./booking-changes.server";
 import { createPayment, getPaymentByReference, paymentsStatus } from "./payments.server";
 
+import { SITE_URL } from "@/config/site";
 const checkoutInput = z.object({
   tour_slug: z.string().max(120),
   tour_title: z.string().min(1).max(200),
@@ -249,7 +250,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
           { label: "Total", value: `€${(payableCents / 100).toFixed(2)}` },
         ],
         ctaLabel: "Open bookings",
-        ctaUrl: "https://tuktuk24lisbon.com/admin/bookings",
+        ctaUrl: `${SITE_URL}/admin/bookings`,
       });
 
       // Buzz every paired admin device.

@@ -6,6 +6,7 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 import { useBlogPost, useBlogPosts, mapPost } from "@/lib/cms";
 import { getPublishedBlogPostBySlug } from "@/lib/cms.functions";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/journal/$slug")({
   loader: async ({ params, context }) => {
     const row = await getPublishedBlogPostBySlug({
@@ -15,13 +16,13 @@ export const Route = createFileRoute("/journal/$slug")({
   },
   head: ({ params, loaderData }) => {
     const post = loaderData?.post;
-    const url = `https://tuktuk24lisbon.com/journal/${params.slug}`;
+    const url = `${SITE_URL}/journal/${params.slug}`;
     const canonical = post?.canonicalUrl || url;
     const title = post?.seoTitle || (post ? `${post.title} — Journal | Tuk Tuk 24` : `Journal — Tuk Tuk 24`);
     const description =
       post?.metaDescription ||
       post?.excerpt?.slice(0, 158) ||
-      "Stories and travel guides from Tuk Tuk 24 in Lisbon, Portugal.";
+      "Stories and travel guides from Tuk Tuk 24 in Amsterdam, Netherlands.";
     const shareImage = post?.ogImageUrl || post?.image;
     return {
       meta: [
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/journal/$slug")({
                 publisher: {
                   "@type": "Organization",
                   name: "Tuk Tuk 24",
-                  "@id": "https://tuktuk24lisbon.com/#org",
+                  "@id": `${SITE_URL}/#org`,
                 },
               }),
             },
@@ -64,12 +65,12 @@ export const Route = createFileRoute("/journal/$slug")({
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "https://tuktuk24lisbon.com/" },
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
                   {
                     "@type": "ListItem",
                     position: 2,
                     name: "Journal",
-                    item: "https://tuktuk24lisbon.com/journal",
+                    item: `${SITE_URL}/journal`,
                   },
                   { "@type": "ListItem", position: 3, name: post.title, item: canonical },
                 ],

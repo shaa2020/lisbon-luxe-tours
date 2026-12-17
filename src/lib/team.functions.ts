@@ -4,9 +4,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission } from "./roles";
 import { normalizeRole, type StaffRole } from "./permissions";
 
+import { SITE_DOMAIN, SITE_URL } from "@/config/site";
 const roleSchema = z.enum(["owner", "manager", "staff"]);
 
-const DEFAULT_SITE_URL = "https://tuktuk24lisbon.com";
+const DEFAULT_SITE_URL = `${SITE_URL}`;
 
 /** Only allow redirect origins we own, falling back to the live site. */
 function safeOrigin(origin?: string | null): string {
@@ -15,7 +16,7 @@ function safeOrigin(origin?: string | null): string {
     const u = new URL(origin);
     const ok =
       u.protocol === "https:" &&
-      (u.hostname.endsWith("tuktuk24lisbon.com") || u.hostname.endsWith("lovable.app"));
+      (u.hostname.endsWith(SITE_DOMAIN) || u.hostname.endsWith("lovable.app"));
     return ok ? u.origin : DEFAULT_SITE_URL;
   } catch {
     return DEFAULT_SITE_URL;

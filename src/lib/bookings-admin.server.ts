@@ -7,6 +7,7 @@ import {
   type BookingRecord,
 } from "./email/dispatch.server";
 
+import { SITE_URL } from "@/config/site";
 export const BOOKING_SELECT =
   "id,booking_reference,tour_slug,tour_title,customer_name,email,phone,travel_date,travel_time,guests,option_duration_label,option_price_cents,notes,internal_notes,total_estimate,amount_total,refund_cents,cancel_reason,status,tour_status,payment_status,source,custom_selections,auto_emails_opt_out,reminder_sent_at,review_request_sent_at,created_at,pickup_type,meetup_point_id,meetup_point_name,meetup_point_address,meetup_point_instructions,pickup_place_name,pickup_address,pickup_latitude,pickup_longitude,pickup_place_id,pickup_fee_cents,guide_id,vehicle_id";
 
@@ -25,7 +26,7 @@ export async function loadBrand(admin: any) {
     contactEmail: data?.contact_email || null,
     contactPhone: data?.contact_phone || null,
     addressLine: [data?.address_line1, data?.address_line2].filter(Boolean).join(", ") || null,
-    reviewUrl: data?.google_review_url || "https://tuktuk24lisbon.com/reviews",
+    reviewUrl: data?.google_review_url || `${SITE_URL}/reviews`,
   };
 }
 
@@ -74,7 +75,7 @@ export async function resolveBookingEmail(
   if (templateKey === "invoice") {
     // Emails can't carry attachments, so the invoice CTA points at a private
     // page where the customer downloads the branded PDF.
-    if (!ctaUrl) ctaUrl = `https://tuktuk24lisbon.com/invoice/${booking.id}`;
+    if (!ctaUrl) ctaUrl = `${SITE_URL}/invoice/${booking.id}`;
     if (!ctaLabel) ctaLabel = "Download PDF invoice";
   }
   if (templateKey === "payment_request") {
@@ -84,7 +85,7 @@ export async function resolveBookingEmail(
     const balance = await computeBookingBalance(admin, booking.id);
     if (balance) {
       const eur = (c: number) => `€${(c / 100).toFixed(2)}`;
-      if (!ctaUrl) ctaUrl = `https://tuktuk24lisbon.com/booking/pay/${booking.id}`;
+      if (!ctaUrl) ctaUrl = `${SITE_URL}/booking/pay/${booking.id}`;
       if (!ctaLabel)
         ctaLabel =
           balance.requestCents > 0 ? `Pay ${eur(balance.requestCents)} securely now` : "View booking";

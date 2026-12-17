@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 export type GuestTemplate = {
   id: string;
   key: string;
@@ -53,7 +54,7 @@ export function fillTemplate(
     balance_due: euro(dueCents),
     balance_line: dueCents > 0 ? `Balance to pay on the day: ${euro(dueCents)}. ` : "",
     reference: b.booking_reference || String(b.id).slice(0, 8).toUpperCase(),
-    review_link: "https://tuktuk24lisbon.com/reviews",
+    review_link: `${SITE_URL}/reviews`,
   };
   return body
     .replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m))

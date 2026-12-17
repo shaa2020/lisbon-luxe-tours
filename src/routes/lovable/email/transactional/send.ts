@@ -6,11 +6,12 @@ import { TEMPLATES } from "@/lib/email-templates/registry";
 import { fromHeader, REPLY_TO } from "@/lib/email/mailboxes";
 import { getOrCreateUnsubscribeToken } from "@/lib/email/unsubscribe-token.server";
 
+import { EMAIL_SENDER_DOMAIN } from "@/config/site";
 // Configuration baked in at scaffold time
 const SITE_NAME = "Tuk Tuk 24";
 // SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
 // It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
-const SENDER_DOMAIN = "notify.tuktuk24lisbon.com";
+const SENDER_DOMAIN = EMAIL_SENDER_DOMAIN;
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return "***";

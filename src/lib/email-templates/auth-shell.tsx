@@ -100,14 +100,14 @@ export function AuthLayout({
         <Container style={authStyles.container}>
           <Section style={authStyles.brandBar}>
             <Text style={authStyles.brandText}>{brand}</Text>
-            <Text style={authStyles.brandSub}>PRIVATE TUK TUK TOURS · LISBON</Text>
+            <Text style={authStyles.brandSub}>PRIVATE TUK TUK TOURS · AMSTERDAM</Text>
           </Section>
           <Section style={authStyles.content}>
             <Heading style={authStyles.h1}>{heading}</Heading>
             {children}
           </Section>
           <Text style={authStyles.footer}>
-            {brand} · Lisbon, Portugal · This is an automated security email.
+            {brand} · Amsterdam, Netherlands · This is an automated security email.
           </Text>
         </Container>
       </Body>

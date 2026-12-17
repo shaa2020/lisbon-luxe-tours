@@ -1,11 +1,14 @@
-# Tuk Tuk 24
+# Tuk Tuk 24 Amsterdam
 
-> Private electric tuk-tuk and luxury chauffeured tours in Lisbon, Sintra, Belém and Cascais. Bespoke itineraries, multilingual guides, door-to-door concierge.
+> Private electric tuk-tuk tours in Amsterdam — the canal ring, the Jordaan and the Museum Quarter — plus private day trips to Zaanse Schans, Volendam, Marken and Keukenhof. Local drivers, hotel pick-up, cruise-port pick-up.
 
 ## Pages
 
-- [Home](/): Overview of Tuk Tuk 24 private tours and booking.
-- [Tours](/tours): All private Lisbon and Portugal tour experiences.
+- [Home](/): Overview of Tuk Tuk 24 Amsterdam private tours and booking.
+- [Tours](/tours): All private Amsterdam tours and day trips with prices.
+- [Amsterdam private tours](/amsterdam-private-tours): Private tuk-tuk tours of the city.
+- [Cruise port tours](/amsterdam-cruise-port-tours): Shore excursions from Passenger Terminal Amsterdam.
+- [Amsterdam travel guide](/amsterdam-guide): Practical tips written by local drivers.
 - [About](/about): The team, fleet and story behind Tuk Tuk 24.
-- [Journal](/journal): Travel guides and stories about Lisbon and Portugal.
-- [Contact](/contact): Booking and concierge contact details.
+- [Journal](/journal): Travel stories about Amsterdam and the Netherlands.
+- [Contact](/contact): Booking and contact details.

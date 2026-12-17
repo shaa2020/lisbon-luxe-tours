@@ -15,6 +15,7 @@ import {
 } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 
+import { SITE_URL } from "@/config/site";
 export interface BookingNoticeProps {
   brandName?: string;
   heading?: string;
@@ -91,7 +92,7 @@ const BookingNotice = ({
           <Row>
             <Column>
               <Text style={brandText}>{brandName}</Text>
-              <Text style={brandSub}>PRIVATE TUK-TUK TOURS · LISBON</Text>
+              <Text style={brandSub}>PRIVATE TUK-TUK TOURS · AMSTERDAM</Text>
             </Column>
             <Column align="right">
               <Text style={{ color: "#ffffff", fontSize: "12px", margin: 0 }}>
@@ -163,10 +164,10 @@ export const template = {
     intro: "Hi Maria, thanks for booking with us. Here are your tour details.",
     outro: "Free cancellation up to 24 hours before the tour.",
     ctaLabel: "Manage my booking",
-    ctaUrl: "https://tuktuk24lisbon.com/booking/manage",
+    ctaUrl: `${SITE_URL}/booking/manage`,
     rows: [
       { label: "Booking reference", value: "A1B2C3D4" },
-      { label: "Tour", value: "Alfama & Old Lisbon · 2h" },
+      { label: "Tour", value: "Canal Ring & Jordaan · 2h" },
       { label: "Date", value: "Friday, 12 September 2026" },
       { label: "Guests", value: "3" },
       { label: "Total", value: "€120.00" },

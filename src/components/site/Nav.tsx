@@ -6,6 +6,7 @@ import { useSiteBrand } from "@/lib/brand";
 import { PromoTopBar } from "@/components/promo/PromoSlot";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 
+import { ADDRESS_LINE1, CITY_LOCAL, CONTACT_PHONE, PHONE_TEL } from "@/config/site";
 export function Nav({ overlay = false }: { overlay?: boolean }) {
   // overlay kept for API compat but ignored — header is always visible & solid
   void overlay;
@@ -22,7 +23,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
     { to: "/", label: "Home" },
     { to: "/tours", label: "Tours" },
     { to: "/tours/custom", label: "Build Your Tour" },
-    { to: "/lisbon-guide", label: "Explore Lisbon" },
+    { to: "/amsterdam-guide", label: "Explore Amsterdam" },
     { to: "/about", label: "About" },
     { to: "/reviews", label: "Reviews" },
     { to: "/faq", label: "FAQ" },
@@ -38,12 +39,12 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
       <div className="hidden md:block bg-ink text-white">
         <div className="container-x flex items-center justify-between h-9 text-[11px]">
           <div className="flex items-center gap-6">
-            <a href="tel:+351922024690"
+            <a href={PHONE_TEL}
               onClick={() => trackPhoneClick("nav")} className="flex items-center gap-2 hover:text-gold transition-colors">
-              <PhoneIcon /> +351 922 024 690
+              <PhoneIcon /> {CONTACT_PHONE}
             </a>
             <span className="flex items-center gap-2 text-white/70">
-              <PinIcon /> Largo da Graça 12, Lisboa
+              <PinIcon /> {ADDRESS_LINE1}, {CITY_LOCAL}
             </span>
           </div>
           <div className="flex items-center gap-5">
@@ -131,11 +132,11 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
               Send Inquiry
             </Link>
             <a
-              href="tel:+351922024690"
+              href={PHONE_TEL}
               onClick={() => trackPhoneClick("nav")}
               className="mt-2 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-border text-ink text-[12px] font-semibold uppercase tracking-widest"
             >
-              <PhoneIcon /> +351 922 024 690
+              <PhoneIcon /> {CONTACT_PHONE}
             </a>
             <div className="mt-4 flex items-center justify-center gap-2 text-[13px] text-ink">
               <span className="uppercase tracking-widest text-body text-[11px]">Language</span>

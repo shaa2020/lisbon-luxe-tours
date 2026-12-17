@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Locale } from "@/lib/i18n/core";
 import { applyClientTranslations } from "@/lib/i18n/overlay-browser";
 
+import { SITE_URL } from "@/config/site";
 type Faq = { id: string; question: string; answer: string };
 
 const FALLBACK: Faq[] = [
@@ -21,7 +22,7 @@ const FALLBACK: Faq[] = [
   },
   {
     id: "fallback-book",
-    question: "How do I book a tuk-tuk tour in Lisbon?",
+    question: "How do I book a tuk-tuk tour in Amsterdam?",
     answer:
       "You can book directly through any tour page, by using our Build Your Tour designer, on WhatsApp, or by contacting us. We reply within four hours.",
   },
@@ -45,20 +46,20 @@ export const Route = createFileRoute("/faq")({
   loader: ({ context }) => context.queryClient.ensureQueryData(faqsQuery(context.locale.current)),
   head: () => ({
     meta: [
-      { title: "FAQ — Tuk Tuk 24 Lisbon Tours" },
+      { title: "FAQ — Tuk Tuk 24 Amsterdam Tours" },
       {
         name: "description",
         content:
-          "Answers to the most common questions about our private tuk-tuk and luxury tours in Lisbon, Sintra, Cascais and Belém.",
+          "Answers to the most common questions about our private tuk-tuk and luxury tours in Amsterdam, Zaanse Schans, Volendam and Keukenhof.",
       },
-      { property: "og:title", content: "FAQ — Tuk Tuk 24 Lisbon Tours" },
+      { property: "og:title", content: "FAQ — Tuk Tuk 24 Amsterdam Tours" },
       {
         property: "og:description",
-        content: "Everything you need to know before booking your Lisbon tour.",
+        content: "Everything you need to know before booking your Amsterdam tour.",
       },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/faq" },
+      { property: "og:url", content: `${SITE_URL}/faq` },
     ],
-    links: [{ rel: "canonical", href: "https://tuktuk24lisbon.com/faq" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/faq` }],
   }),
   component: FAQPage,
 });
@@ -91,7 +92,7 @@ function FAQPage() {
           Everything you wanted to ask
         </h1>
         <p className="text-body text-lg max-w-2xl">
-          The most common questions our travellers ask before booking a private Lisbon tour. Still
+          The most common questions our travellers ask before booking a private Amsterdam tour. Still
           curious?{" "}
           <Link to="/contact" className="text-gold underline-offset-4 hover:underline">
             Get in touch

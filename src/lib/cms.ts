@@ -266,10 +266,10 @@ export function useBlogPost(slug: string) {
 }
 
 export const tourCategories = [
-  { slug: "tuk-tuk", title: "Lisbon Tuk Tuk Tours" },
-  { slug: "sintra", title: "Sintra Private Tours" },
-  { slug: "belem", title: "Belém Tours" },
-  { slug: "cascais", title: "Cascais Tours" },
+  { slug: "tuk-tuk", title: "Amsterdam Tuk Tuk Tours" },
+  { slug: "countryside", title: "Windmills & Countryside" },
+  { slug: "museum", title: "Museum Quarter Tours" },
+  { slug: "keukenhof", title: "Tulip Season Tours" },
   { slug: "sunset", title: "Sunset Tours" },
   { slug: "airport", title: "Airport Transfers" },
   { slug: "custom", title: "Custom Tours" },

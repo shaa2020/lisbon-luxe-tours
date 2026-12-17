@@ -10,25 +10,26 @@ import { useSiteBrand } from "@/lib/brand";
 import { getCustomTourComponents, submitCustomTour } from "@/lib/custom-tour.functions";
 import { Check, MapPin, Car, Clock, Sparkles, Loader2 } from "lucide-react";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/tours/custom")({
   component: CustomBuilderPage,
   head: () => ({
     meta: [
-      { title: "Build Your Custom Lisbon Tour | Tuk Tuk 24" },
+      { title: "Build Your Custom Amsterdam Tour | Tuk Tuk 24" },
       {
         name: "description",
         content:
-          "Design your own private Lisbon experience. Choose vehicle, destinations, duration, and add-ons — see live pricing and book instantly.",
+          "Design your own private Amsterdam experience. Choose vehicle, destinations, duration, and add-ons — see live pricing and book instantly.",
       },
-      { property: "og:title", content: "Build Your Custom Lisbon Tour | Tuk Tuk 24" },
+      { property: "og:title", content: "Build Your Custom Amsterdam Tour | Tuk Tuk 24" },
       {
         property: "og:description",
         content:
-          "Pick your vehicle, stops, duration and extras — live pricing as you build your own private Lisbon tour.",
+          "Pick your vehicle, stops, duration and extras — live pricing as you build your own private Amsterdam tour.",
       },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/tours/custom" },
+      { property: "og:url", content: `${SITE_URL}/tours/custom` },
     ],
-    links: [{ rel: "canonical", href: "https://tuktuk24lisbon.com/tours/custom" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/tours/custom` }],
   }),
 
 });

@@ -6,11 +6,11 @@ import { estimateContentResearchCredits, estimateSeoResearchCredits } from "@/li
 import { runInsightResearch } from "@/lib/web-intel.functions";
 
 const SEO_SUGGESTIONS = [
-  "Lisbon tuk tuk tours",
-  "private tuk tuk Lisbon",
-  "Lisbon tours",
-  "Sintra private tours",
-  "Portugal tours",
+  "Amsterdam tuk tuk tours",
+  "private tour Amsterdam",
+  "Amsterdam tours",
+  "Zaanse Schans private tour",
+  "Netherlands tours",
 ];
 
 export function InsightResearchPage({ kind }: { kind: "seo" | "content" }) {
@@ -57,7 +57,7 @@ export function InsightResearchPage({ kind }: { kind: "seo" | "content" }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={kind === "seo" ? "Lisbon tuk tuk tours" : "Best things to do in Lisbon"}
+            placeholder={kind === "seo" ? "Amsterdam tuk tuk tours" : "Best things to do in Amsterdam"}
             className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
           />
         </label>

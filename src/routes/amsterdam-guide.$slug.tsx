@@ -18,6 +18,7 @@ import { tourPricing } from "@/lib/cms";
 import { trackEvent } from "@/lib/analytics";
 import { CANCELLATION_POLICY_BULLETS } from "@/lib/cancellation";
 
+import { SITE_URL } from "@/config/site";
 type LoaderResult = {
   guide: GuideRow;
   category: GuideCategory | null;
@@ -37,7 +38,7 @@ type LoaderResult = {
   }[];
 };
 
-export const Route = createFileRoute("/lisbon-guide/$slug")({
+export const Route = createFileRoute("/amsterdam-guide/$slug")({
   loader: async ({ params, context }) => {
     const result = await getGuideBySlug({
       data: { slug: params.slug, locale: context.locale.current },
@@ -49,14 +50,14 @@ export const Route = createFileRoute("/lisbon-guide/$slug")({
     return result as unknown as LoaderResult;
   },
   head: ({ params, loaderData }) => {
-    const url = `https://tuktuk24lisbon.com/lisbon-guide/${params.slug}`;
+    const url = `${SITE_URL}/amsterdam-guide/${params.slug}`;
     if (!loaderData?.guide) {
       return {
-        meta: [{ title: "Unavailable — Lisbon Travel Guide" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Unavailable — Amsterdam Travel Guide" }, { name: "robots", content: "noindex" }],
       };
     }
     const g = loaderData.guide;
-    const title = g.seo_title || `${g.title} | Tuk Tuk 24 Lisbon Guide`;
+    const title = g.seo_title || `${g.title} | Tuk Tuk 24 Amsterdam Guide`;
     const description = (g.meta_description || g.excerpt || "").slice(0, 158);
     const image = g.og_image || g.hero_image_url;
     const canonical = g.canonical_url || url;
@@ -79,14 +80,14 @@ export const Route = createFileRoute("/lisbon-guide/$slug")({
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Lisbon Travel Guide", item: "https://tuktuk24lisbon.com/lisbon-guide" },
+          { "@type": "ListItem", position: 1, name: "Amsterdam Travel Guide", item: `${SITE_URL}/amsterdam-guide` },
           ...(loaderData.category
             ? [
                 {
                   "@type": "ListItem",
                   position: 2,
                   name: loaderData.category.name,
-                  item: `https://tuktuk24lisbon.com/lisbon-guide/category/${loaderData.category.slug}`,
+                  item: `${SITE_URL}/amsterdam-guide/category/${loaderData.category.slug}`,
                 },
               ]
             : []),
@@ -143,8 +144,8 @@ function GuideNotFound() {
       <div className="container-x pt-[140px] pb-24 text-center">
         <h1 className="font-display text-3xl font-bold mb-3">This article isn’t available</h1>
         <p className="text-body mb-6">It may have moved or been unpublished.</p>
-        <Link to="/lisbon-guide" className="text-gold font-semibold hover:text-ink transition">
-          ← Back to the Lisbon guide
+        <Link to="/amsterdam-guide" className="text-gold font-semibold hover:text-ink transition">
+          ← Back to the Amsterdam guide
         </Link>
       </div>
       <Footer />
@@ -174,14 +175,14 @@ function GuideArticlePage() {
         <header className="pt-[94px] md:pt-[118px] pb-8 bg-cloud/45">
           <div className="container-x max-w-4xl">
             <nav className="mb-4 text-[11px] uppercase tracking-widest text-body/70">
-              <Link to="/lisbon-guide" className="hover:text-gold transition-colors">
-                Lisbon guide
+              <Link to="/amsterdam-guide" className="hover:text-gold transition-colors">
+                Amsterdam guide
               </Link>
               {category ? (
                 <>
                   <span className="mx-2 opacity-40">/</span>
                   <Link
-                    to="/lisbon-guide/category/$slug"
+                    to="/amsterdam-guide/category/$slug"
                     params={{ slug: category.slug }}
                     className="hover:text-gold transition-colors"
                   >

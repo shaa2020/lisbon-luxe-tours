@@ -9,16 +9,16 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Tuk Tuk 24 Lisbon" },
+      { title: "About — Tuk Tuk 24 Amsterdam" },
       {
         name: "description",
         content:
-          "A small, family-run tuk-tuk company based in Lisbon. Local drivers, electric tuk-tuks, private tours only.",
+          "A small, local tuk-tuk company based in Amsterdam. Local drivers, electric tuk-tuks, private tours only.",
       },
       { property: "og:title", content: "About Tuk Tuk 24" },
       {
         property: "og:description",
-        content: "The people and tuk-tuks behind our Lisbon tours.",
+        content: "The people and tuk-tuks behind our Amsterdam tours.",
       },
       { property: "og:url", content: "/about" },
     ],
@@ -40,16 +40,16 @@ function AboutPage() {
       {/* Page header */}
       <header className="relative pt-[120px] pb-12">
         <div className="relative h-[320px] md:h-[380px] overflow-hidden">
-          <MediaImage src={aboutImageUrl} alt="Tuk Tuk 24 white electric tuk-tuks parked on Lisbon cobblestones" loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
+          <MediaImage src={aboutImageUrl} alt="Tuk Tuk 24 electric tuk-tuk beside an Amsterdam canal" loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-ink/55" />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
             <p className="eyebrow text-white/80 mb-3">◆  Who we are</p>
             <h1 className="font-display font-bold text-5xl md:text-6xl mb-4 leading-[1.05]">
-              Local drivers.<br />Real Lisbon.
+              Local drivers.<br />Real Amsterdam.
             </h1>
             <p className="text-white/85 max-w-xl">
-              Tuk Tuk 24 is a small, family-run tuk-tuk company based in Lisbon. We drive the
-              routes we grew up on, at a pace that lets you actually see the place.
+              Tuk Tuk 24 is a small tuk-tuk company based in Amsterdam. We drive the canals and
+              neighbourhoods we know best, at a pace that lets you actually see the place.
             </p>
           </div>
         </div>
@@ -61,7 +61,7 @@ function AboutPage() {
           <div className="absolute -top-6 -left-6 w-32 h-32 rounded-full bg-gold/10" />
           <MediaImage
             src={pick(0)}
-            alt="A quiet morning in Alfama"
+            alt="A quiet morning on an Amsterdam canal"
             wrapperClassName="relative rounded-2xl shadow-[0_20px_50px_rgba(30,58,95,0.15)] w-full h-[460px]"
             className="w-full h-[460px] object-cover"
           />
@@ -72,9 +72,9 @@ function AboutPage() {
             One tuk-tuk, one neighborhood, then the rest of the city.
           </h2>
           <p className="text-body leading-relaxed mb-5">
-            We started with a single electric tuk-tuk and a simple idea: show Lisbon the way
-            we'd show a friend visiting for the weekend. Alfama in the morning before the
-            crowds, a pastel de nata stop we actually eat at, and back before the heat kicks in.
+            We started with a single electric tuk-tuk and a simple idea: show Amsterdam the way
+            we'd show a friend visiting for the weekend. The Jordaan in the morning before the
+            crowds, an apple-pie stop we actually eat at, and the canals at golden hour.
           </p>
           <p className="text-body leading-relaxed">
             Every route is planned around you — how much time you have, what you're up for,
@@ -95,7 +95,7 @@ function AboutPage() {
 
           <div className="grid md:grid-cols-2 gap-6">
             {[
-              { t: "Electric Tuk-Tuk", d: "Up to 6 guests · Open-air · Silent through the alleys of Alfama." },
+              { t: "Electric Tuk-Tuk", d: "Up to 6 guests · Open-air · Silent along the canals." },
               { t: "Premium Tuk-Tuk", d: "4 guests · Convertible roof · Heated seats for winter mornings." },
               { t: "Luxury SUV", d: "Up to 4 guests · Leather interior · Climate controlled." },
               { t: "Mercedes V-Class", d: "Up to 7 guests · Captain chairs · WiFi · Long-distance comfort." },
@@ -127,7 +127,7 @@ function AboutPage() {
       <section className="container-x py-20 md:py-24">
         <div className="grid md:grid-cols-3 gap-10 text-center">
           {[
-            { k: "10+", v: "Years driving Lisbon" },
+            { k: "10+", v: "Years driving tours" },
             { k: "100%", v: "Electric tuk-tuks" },
             { k: "24h", v: "WhatsApp reply, usually faster" },
           ].map((s) => (
@@ -165,10 +165,10 @@ function AboutPage() {
             </ul>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <MediaImage src={pick(1)} alt="Sintra romantic palace surrounded by pine forests" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
-            <MediaImage src={pick(2)} alt="Cabo da Roca sunset over the Atlantic Ocean" wrapperClassName="rounded-2xl h-64 w-full mt-10 rounded-2xl" className="h-64 w-full object-cover" />
-            <MediaImage src={pick(3)} alt="Alfama neighborhood with terracotta rooftops" wrapperClassName="rounded-2xl h-64 w-full -mt-6 rounded-2xl" className="h-64 w-full object-cover" />
-            <MediaImage src={pick(4)} alt="Tuk Tuk 24 luxury van ready for a private Portugal tour" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
+            <MediaImage src={pick(1)} alt="Windmills at Zaanse Schans" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
+            <MediaImage src={pick(2)} alt="Sunset over the Amsterdam canal ring" wrapperClassName="rounded-2xl h-64 w-full mt-10 rounded-2xl" className="h-64 w-full object-cover" />
+            <MediaImage src={pick(3)} alt="Gabled canal houses in the Jordaan" wrapperClassName="rounded-2xl h-64 w-full -mt-6 rounded-2xl" className="h-64 w-full object-cover" />
+            <MediaImage src={pick(4)} alt="Tuk Tuk 24 van ready for a private day trip from Amsterdam" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
           </div>
         </div>
       </section>

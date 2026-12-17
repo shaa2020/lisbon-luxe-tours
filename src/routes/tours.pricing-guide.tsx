@@ -6,10 +6,11 @@ import { useTours, tourPricing } from "@/lib/cms";
 import { useSiteBrand } from "@/lib/brand";
 import { CANCELLATION_POLICY_BULLETS } from "@/lib/cancellation";
 
-const TITLE = "How Much Does a Lisbon Tuk-Tuk Tour Cost? 2026 Prices | TukTuk24";
+import { SITE_URL } from "@/config/site";
+const TITLE = "How Much Does an Amsterdam Tuk-Tuk Tour Cost? 2026 Prices | TukTuk24";
 const DESCRIPTION =
-  "Real 2026 Lisbon tuk-tuk prices: our full per-person price list, what changes the price, private vs shared, hotel pick-up fees, and why booking direct costs less than the big booking sites.";
-const URL = "https://tuktuk24lisbon.com/tours/pricing-guide";
+  "Real 2026 Amsterdam tuk-tuk prices: our full per-person price list, what changes the price, private vs shared, hotel pick-up fees, and why booking direct costs less than the big booking sites.";
+const URL = `${SITE_URL}/tours/pricing-guide`;
 
 export const Route = createFileRoute("/tours/pricing-guide")({
   head: () => ({
@@ -32,10 +33,10 @@ export const Route = createFileRoute("/tours/pricing-guide")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "How much does a tuk-tuk tour in Lisbon cost?",
+              name: "How much does a tuk-tuk tour in Amsterdam cost?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Our private tuk-tuk tours in Lisbon are priced per person, with a minimum of 2 guests per booking. Short 1–2 hour city routes start at the lower end of our price list, while half-day and full-day trips to Sintra, Belém or Cascais cost more because of distance and driver time.",
+                text: "Our private tuk-tuk tours in Amsterdam are priced per person, with a minimum of 2 guests per booking. Short 1–2 hour city routes start at the lower end of our price list, while half-day and full-day trips to Sintra, Belém or Cascais cost more because of distance and driver time.",
               },
             },
             {
@@ -91,11 +92,11 @@ function PricingGuidePage() {
         <div className="container-x max-w-3xl">
           <p className="eyebrow text-gold mb-3">Pricing guide</p>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-ink leading-tight mb-6">
-            What a Lisbon tuk-tuk tour really costs
+            What an Amsterdam tuk-tuk tour really costs
           </h1>
           <p className="text-body leading-relaxed text-lg">
-            Most people searching for a tuk-tuk in Lisbon find a price with no
-            context: is it per person or per vehicle, does it include Sintra,
+            Most people searching for a tuk-tuk in Amsterdam find a price with no
+            context: is it per person or per vehicle, does it include Zaanse Schans,
             is pick-up extra? This page lays out our own prices in full, plus
             the things that actually move the number up or down.
             {cheapest && dearest ? (
@@ -178,14 +179,14 @@ function PricingGuidePage() {
           <ul className="list-disc pl-5 text-body leading-relaxed space-y-2">
             <li>
               <strong>Duration.</strong> Tuk-tuk tours are sold by time. A one
-              or two hour loop of Alfama costs a fraction of a full day, simply
+              or two hour loop of the canal ring costs a fraction of a full day, simply
               because the driver's day is the real cost.
             </li>
             <li>
-              <strong>Distance outside Lisbon.</strong> Sintra, Cascais and
-              Setúbal involve motorway driving, tolls and fuel, so they sit at
-              the top of the price list. Alfama, Mouraria, Graça and Belém stay
-              inside the city and stay cheaper.
+              <strong>Distance outside Amsterdam.</strong> Zaanse Schans, Volendam,
+              Marken and Keukenhof need a larger vehicle and motorway driving,
+              so they sit at the top of the price list. The canal ring, the
+              Jordaan and the Museum Quarter stay inside the city and stay cheaper.
             </li>
             <li>
               <strong>Number of vehicles.</strong> A tuk-tuk seats a small
@@ -204,8 +205,8 @@ function PricingGuidePage() {
               on alternatives.
             </li>
             <li>
-              <strong>Entrance tickets.</strong> Monument and palace tickets
-              (for example in Sintra) are paid separately at the door and are
+              <strong>Entrance tickets.</strong> Museum and attraction tickets
+              (for example Keukenhof or the Rijksmuseum) are paid separately at the door and are
               never included in the tour price.
             </li>
           </ul>
@@ -222,7 +223,7 @@ function PricingGuidePage() {
           <p className="text-body leading-relaxed mt-3">
             Everything we run is private. You get the whole tuk-tuk, the driver
             adapts the route to what you want to see, and you can stop for
-            photos, a pastel de nata or a viewpoint whenever you like. For two
+            photos, a slice of apple pie or a canal view whenever you like. For two
             or more people, a private tuk-tuk is usually within a few euros per
             person of a shared seat — and it's a completely different day.
           </p>
@@ -250,9 +251,9 @@ function PricingGuidePage() {
           </h2>
           <p className="text-body leading-relaxed">
             If you have half a day, a longer city tour almost always beats two
-            short ones: you skip the repeated set-up time and cover Alfama,
-            Mouraria, Graça and the miradouros in one run. If you want Sintra
-            and Belém, do them on separate days rather than squeezing both into
+            short ones: you skip the repeated set-up time and cover the canal
+            ring, the Jordaan and the Museum Quarter in one run. If you want the
+            windmills and the fishing villages, do them on separate days rather than squeezing both into
             one booking. And if none of the fixed routes fit,{" "}
             <Link to="/tours/custom" className="text-gold hover:underline">
               build a custom tour and see the price update as you choose
@@ -265,7 +266,7 @@ function PricingGuidePage() {
               to="/tours"
               className="text-gold text-sm font-semibold hover:underline"
             >
-              See all Lisbon tours and prices →
+              See all Amsterdam tours and prices →
             </Link>
             <Link
               to="/contact"

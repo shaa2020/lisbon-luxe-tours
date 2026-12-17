@@ -20,13 +20,14 @@ import { gtmHeadScript, GtmNoScript, GtmPageViews, gtagSrc, gtagInitScript } fro
 
 import appCss from "../styles.css?url";
 
+import { CITY, CONTACT_EMAIL, COUNTRY_CODE, SITE_URL, WHATSAPP_PHONE } from "@/config/site";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
       <div className="max-w-md text-center">
         <p className="eyebrow text-gold mb-3">404 — Wrong turn</p>
         <h1 className="font-display text-4xl md:text-5xl font-bold text-ink leading-tight">
-          Lost in Lisbon?
+          Lost in Amsterdam?
         </h1>
         <p className="mt-4 text-sm text-body leading-relaxed">
           This page doesn't exist — but the best views in the city are only a short ride away.
@@ -94,14 +95,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
       {
         name: "description",
         content:
-          "Tuk Tuk 24 — family-run tuk-tuk and minivan tours in Lisbon, Sintra, Cascais and Belém.",
+          "Tuk Tuk 24 — private tuk-tuk and minivan tours in Amsterdam, Zaanse Schans, Volendam and Keukenhof.",
       },
       { property: "og:site_name", content: "Tuk Tuk 24" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
 
-      { property: "og:image", content: "https://tuktuk24lisbon.com/__l5e/assets-v1/c8a63cf7-f8bc-4323-a347-5e55cd68e86d/social-banner-v2.jpg" },
-      { name: "twitter:image", content: "https://tuktuk24lisbon.com/__l5e/assets-v1/c8a63cf7-f8bc-4323-a347-5e55cd68e86d/social-banner-v2.jpg" },
+      { property: "og:image", content: `${SITE_URL}/social-banner.jpg` },
+      { name: "twitter:image", content: `${SITE_URL}/social-banner.jpg` },
       { name: "theme-color", content: "#1e3a5f" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
@@ -134,39 +135,39 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
           "@graph": [
             {
               "@type": "TravelAgency",
-              "@id": "https://tuktuk24lisbon.com/#org",
+              "@id": `${SITE_URL}/#org`,
               name: "Tuk Tuk 24",
-              url: "https://tuktuk24lisbon.com",
-              telephone: "+351922024690",
-              email: "tuktuklisbon24@gmail.com",
+              url: `${SITE_URL}`,
+              telephone: WHATSAPP_PHONE,
+              email: CONTACT_EMAIL,
               priceRange: "€€",
               address: {
                 "@type": "PostalAddress",
-                addressLocality: "Lisbon",
-                addressCountry: "PT",
+                addressLocality: CITY,
+                addressCountry: COUNTRY_CODE,
               },
               areaServed: [
-                "Lisbon",
-                "Alfama",
-                "Baixa",
-                "Chiado",
-                "Graça",
-                "Belém",
-                "Sintra",
-                "Cascais",
-                "Cabo da Roca",
-                "Portugal",
+                "Amsterdam",
+                "Jordaan",
+                "Grachtengordel",
+                "De Pijp",
+                "Museumkwartier",
+                "Zaanse Schans",
+                "Volendam",
+                "Marken",
+                "Keukenhof",
+                "Netherlands",
               ],
             },
             {
               "@type": "WebSite",
-              "@id": "https://tuktuk24lisbon.com/#website",
-              url: "https://tuktuk24lisbon.com",
+              "@id": `${SITE_URL}/#website`,
+              url: `${SITE_URL}`,
               name: "Tuk Tuk 24",
-              publisher: { "@id": "https://tuktuk24lisbon.com/#org" },
+              publisher: { "@id": `${SITE_URL}/#org` },
               potentialAction: {
                 "@type": "SearchAction",
-                target: "https://tuktuk24lisbon.com/tours?q={search_term_string}",
+                target: `${SITE_URL}/tours?q={search_term_string}`,
                 "query-input": "required name=search_term_string",
               },
             },

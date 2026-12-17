@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { SITE_URL } from "@/config/site";
 const contactInput = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255),
@@ -42,7 +43,7 @@ export const submitContactMessage = createServerFn({ method: "POST" })
         { label: "Source", value: data.source || "Contact page" },
       ],
       ctaLabel: "Open messages",
-      ctaUrl: "https://tuktuk24lisbon.com/admin/messages",
+      ctaUrl: `${SITE_URL}/admin/messages`,
     });
 
     return { ok: true as const };

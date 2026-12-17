@@ -234,7 +234,7 @@ function AdminGuideListPage() {
                             <span className="text-[10px] font-bold text-primary">★ Featured</span>
                           )}
                         </p>
-                        <p className="text-xs text-muted-foreground truncate">/lisbon-guide/{r.slug}</p>
+                        <p className="text-xs text-muted-foreground truncate">/amsterdam-guide/{r.slug}</p>
                       </div>
                     </div>
                   </td>
@@ -267,7 +267,7 @@ function AdminGuideListPage() {
                       {r.status === "published" ? (
                         <>
                           <a
-                            href={`/lisbon-guide/${r.slug}`}
+                            href={`/amsterdam-guide/${r.slug}`}
                             target="_blank"
                             rel="noreferrer"
                             className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"

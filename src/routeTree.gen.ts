@@ -11,23 +11,24 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AlfamaTukTukToursRouteImport } from './routes/alfama-tuk-tuk-tours'
-import { Route as BelemTukTukToursRouteImport } from './routes/belem-tuk-tuk-tours'
+import { Route as JordaanTukTukToursRouteImport } from './routes/jordaan-tuk-tuk-tours'
+import { Route as MuseumQuarterTukTukToursRouteImport } from './routes/museum-quarter-tuk-tuk-tours'
 import { Route as BookATourRouteImport } from './routes/book-a-tour'
 import { Route as BookDirectRouteImport } from './routes/book-direct'
 import { Route as BuildYourOwnTourRouteImport } from './routes/build-your-own-tour'
-import { Route as CaboDaRocaToursRouteImport } from './routes/cabo-da-roca-tours'
-import { Route as CascaisPrivateToursRouteImport } from './routes/cascais-private-tours'
+import { Route as KeukenhofTulipToursRouteImport } from './routes/keukenhof-tulip-tours'
+import { Route as VolendamMarkenPrivateToursRouteImport } from './routes/volendam-marken-private-tours'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as FaqRouteImport } from './routes/faq'
-import { Route as LisbonCruisePortToursRouteImport } from './routes/lisbon-cruise-port-tours'
-import { Route as LisbonPrivateToursRouteImport } from './routes/lisbon-private-tours'
+import { Route as AmsterdamCruisePortToursRouteImport } from './routes/amsterdam-cruise-port-tours'
+import { Route as AmsterdamPrivateToursRouteImport } from './routes/amsterdam-private-tours'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReviewsRouteImport } from './routes/reviews'
-import { Route as SintraPrivateToursRouteImport } from './routes/sintra-private-tours'
+import { Route as ZaanseSchansPrivateToursRouteImport } from './routes/zaanse-schans-private-tours'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -66,8 +67,8 @@ import { Route as GuideTokenRouteImport } from './routes/guide.$token'
 import { Route as InvoiceIdRouteImport } from './routes/invoice.$id'
 import { Route as JournalIndexRouteImport } from './routes/journal.index'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
-import { Route as LisbonGuideIndexRouteImport } from './routes/lisbon-guide.index'
-import { Route as LisbonGuideSlugRouteImport } from './routes/lisbon-guide.$slug'
+import { Route as AmsterdamGuideIndexRouteImport } from './routes/amsterdam-guide.index'
+import { Route as AmsterdamGuideSlugRouteImport } from './routes/amsterdam-guide.$slug'
 import { Route as TipThanksRouteImport } from './routes/tip.thanks'
 import { Route as ToursIndexRouteImport } from './routes/tours.index'
 import { Route as ToursSlugRouteImport } from './routes/tours.$slug'
@@ -106,7 +107,7 @@ import { Route as ApiV1AvailabilityRouteImport } from './routes/api/v1/availabil
 import { Route as ApiV1BookingRequestsRouteImport } from './routes/api/v1/booking-requests'
 import { Route as ApiV1LeadsRouteImport } from './routes/api/v1/leads'
 import { Route as BookingPayIdRouteImport } from './routes/booking.pay.$id'
-import { Route as LisbonGuideCategorySlugRouteImport } from './routes/lisbon-guide.category.$slug'
+import { Route as AmsterdamGuideCategorySlugRouteImport } from './routes/amsterdam-guide.category.$slug'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AdminOpsJobsIndexRouteImport } from './routes/admin.ops.jobs.index'
 import { Route as AdminOpsJobsIdRouteImport } from './routes/admin.ops.jobs.$id'
@@ -141,14 +142,14 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AlfamaTukTukToursRoute = AlfamaTukTukToursRouteImport.update({
-  id: '/alfama-tuk-tuk-tours',
-  path: '/alfama-tuk-tuk-tours',
+const JordaanTukTukToursRoute = JordaanTukTukToursRouteImport.update({
+  id: '/jordaan-tuk-tuk-tours',
+  path: '/jordaan-tuk-tuk-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BelemTukTukToursRoute = BelemTukTukToursRouteImport.update({
-  id: '/belem-tuk-tuk-tours',
-  path: '/belem-tuk-tuk-tours',
+const MuseumQuarterTukTukToursRoute = MuseumQuarterTukTukToursRouteImport.update({
+  id: '/museum-quarter-tuk-tuk-tours',
+  path: '/museum-quarter-tuk-tuk-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookATourRoute = BookATourRouteImport.update({
@@ -166,14 +167,14 @@ const BuildYourOwnTourRoute = BuildYourOwnTourRouteImport.update({
   path: '/build-your-own-tour',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CaboDaRocaToursRoute = CaboDaRocaToursRouteImport.update({
-  id: '/cabo-da-roca-tours',
-  path: '/cabo-da-roca-tours',
+const KeukenhofTulipToursRoute = KeukenhofTulipToursRouteImport.update({
+  id: '/keukenhof-tulip-tours',
+  path: '/keukenhof-tulip-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CascaisPrivateToursRoute = CascaisPrivateToursRouteImport.update({
-  id: '/cascais-private-tours',
-  path: '/cascais-private-tours',
+const VolendamMarkenPrivateToursRoute = VolendamMarkenPrivateToursRouteImport.update({
+  id: '/volendam-marken-private-tours',
+  path: '/volendam-marken-private-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -191,14 +192,14 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LisbonCruisePortToursRoute = LisbonCruisePortToursRouteImport.update({
-  id: '/lisbon-cruise-port-tours',
-  path: '/lisbon-cruise-port-tours',
+const AmsterdamCruisePortToursRoute = AmsterdamCruisePortToursRouteImport.update({
+  id: '/amsterdam-cruise-port-tours',
+  path: '/amsterdam-cruise-port-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LisbonPrivateToursRoute = LisbonPrivateToursRouteImport.update({
-  id: '/lisbon-private-tours',
-  path: '/lisbon-private-tours',
+const AmsterdamPrivateToursRoute = AmsterdamPrivateToursRouteImport.update({
+  id: '/amsterdam-private-tours',
+  path: '/amsterdam-private-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -216,14 +217,19 @@ const ReviewsRoute = ReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SintraPrivateToursRoute = SintraPrivateToursRouteImport.update({
-  id: '/sintra-private-tours',
-  path: '/sintra-private-tours',
+const ZaanseSchansPrivateToursRoute = ZaanseSchansPrivateToursRouteImport.update({
+  id: '/zaanse-schans-private-tours',
+  path: '/zaanse-schans-private-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -417,14 +423,14 @@ const JournalSlugRoute = JournalSlugRouteImport.update({
   path: '/journal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LisbonGuideIndexRoute = LisbonGuideIndexRouteImport.update({
-  id: '/lisbon-guide/',
-  path: '/lisbon-guide/',
+const AmsterdamGuideIndexRoute = AmsterdamGuideIndexRouteImport.update({
+  id: '/amsterdam-guide/',
+  path: '/amsterdam-guide/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LisbonGuideSlugRoute = LisbonGuideSlugRouteImport.update({
-  id: '/lisbon-guide/$slug',
-  path: '/lisbon-guide/$slug',
+const AmsterdamGuideSlugRoute = AmsterdamGuideSlugRouteImport.update({
+  id: '/amsterdam-guide/$slug',
+  path: '/amsterdam-guide/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TipThanksRoute = TipThanksRouteImport.update({
@@ -617,9 +623,9 @@ const BookingPayIdRoute = BookingPayIdRouteImport.update({
   path: '/booking/pay/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LisbonGuideCategorySlugRoute = LisbonGuideCategorySlugRouteImport.update({
-  id: '/lisbon-guide/category/$slug',
-  path: '/lisbon-guide/category/$slug',
+const AmsterdamGuideCategorySlugRoute = AmsterdamGuideCategorySlugRouteImport.update({
+  id: '/amsterdam-guide/category/$slug',
+  path: '/amsterdam-guide/category/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
@@ -747,23 +753,24 @@ const ApiV1ToursSlugSlugRoute = ApiV1ToursSlugSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/alfama-tuk-tuk-tours': typeof AlfamaTukTukToursRoute
-  '/belem-tuk-tuk-tours': typeof BelemTukTukToursRoute
+  '/jordaan-tuk-tuk-tours': typeof JordaanTukTukToursRoute
+  '/museum-quarter-tuk-tuk-tours': typeof MuseumQuarterTukTukToursRoute
   '/book-a-tour': typeof BookATourRoute
   '/book-direct': typeof BookDirectRoute
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
-  '/cabo-da-roca-tours': typeof CaboDaRocaToursRoute
-  '/cascais-private-tours': typeof CascaisPrivateToursRoute
+  '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
+  '/volendam-marken-private-tours': typeof VolendamMarkenPrivateToursRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
-  '/lisbon-cruise-port-tours': typeof LisbonCruisePortToursRoute
-  '/lisbon-private-tours': typeof LisbonPrivateToursRoute
+  '/amsterdam-cruise-port-tours': typeof AmsterdamCruisePortToursRoute
+  '/amsterdam-private-tours': typeof AmsterdamPrivateToursRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/reviews': typeof ReviewsRoute
-  '/sintra-private-tours': typeof SintraPrivateToursRoute
+  '/zaanse-schans-private-tours': typeof ZaanseSchansPrivateToursRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -798,7 +805,7 @@ export interface FileRoutesByFullPath {
   '/guide/$token': typeof GuideTokenRoute
   '/invoice/$id': typeof InvoiceIdRoute
   '/journal/$slug': typeof JournalSlugRoute
-  '/lisbon-guide/$slug': typeof LisbonGuideSlugRoute
+  '/amsterdam-guide/$slug': typeof AmsterdamGuideSlugRoute
   '/tip/thanks': typeof TipThanksRoute
   '/tours/$slug': typeof ToursSlugRoute
   '/tours/custom': typeof ToursCustomRoute
@@ -808,7 +815,7 @@ export interface FileRoutesByFullPath {
   '/destinations/': typeof DestinationsIndexRoute
   '/guide/': typeof GuideIndexRoute
   '/journal/': typeof JournalIndexRoute
-  '/lisbon-guide/': typeof LisbonGuideIndexRoute
+  '/amsterdam-guide/': typeof AmsterdamGuideIndexRoute
   '/tours/': typeof ToursIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/blog/$id': typeof AdminBlogIdRoute
@@ -837,7 +844,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/booking-requests': typeof ApiV1BookingRequestsRoute
   '/api/v1/leads': typeof ApiV1LeadsRoute
   '/booking/pay/$id': typeof BookingPayIdRoute
-  '/lisbon-guide/category/$slug': typeof LisbonGuideCategorySlugRoute
+  '/amsterdam-guide/category/$slug': typeof AmsterdamGuideCategorySlugRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/guide/': typeof AdminGuideIndexRoute
@@ -870,23 +877,24 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/alfama-tuk-tuk-tours': typeof AlfamaTukTukToursRoute
-  '/belem-tuk-tuk-tours': typeof BelemTukTukToursRoute
+  '/jordaan-tuk-tuk-tours': typeof JordaanTukTukToursRoute
+  '/museum-quarter-tuk-tuk-tours': typeof MuseumQuarterTukTukToursRoute
   '/book-a-tour': typeof BookATourRoute
   '/book-direct': typeof BookDirectRoute
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
-  '/cabo-da-roca-tours': typeof CaboDaRocaToursRoute
-  '/cascais-private-tours': typeof CascaisPrivateToursRoute
+  '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
+  '/volendam-marken-private-tours': typeof VolendamMarkenPrivateToursRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
-  '/lisbon-cruise-port-tours': typeof LisbonCruisePortToursRoute
-  '/lisbon-private-tours': typeof LisbonPrivateToursRoute
+  '/amsterdam-cruise-port-tours': typeof AmsterdamCruisePortToursRoute
+  '/amsterdam-private-tours': typeof AmsterdamPrivateToursRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/reviews': typeof ReviewsRoute
-  '/sintra-private-tours': typeof SintraPrivateToursRoute
+  '/zaanse-schans-private-tours': typeof ZaanseSchansPrivateToursRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -921,7 +929,7 @@ export interface FileRoutesByTo {
   '/guide/$token': typeof GuideTokenRoute
   '/invoice/$id': typeof InvoiceIdRoute
   '/journal/$slug': typeof JournalSlugRoute
-  '/lisbon-guide/$slug': typeof LisbonGuideSlugRoute
+  '/amsterdam-guide/$slug': typeof AmsterdamGuideSlugRoute
   '/tip/thanks': typeof TipThanksRoute
   '/tours/$slug': typeof ToursSlugRoute
   '/tours/custom': typeof ToursCustomRoute
@@ -931,7 +939,7 @@ export interface FileRoutesByTo {
   '/destinations': typeof DestinationsIndexRoute
   '/guide': typeof GuideIndexRoute
   '/journal': typeof JournalIndexRoute
-  '/lisbon-guide': typeof LisbonGuideIndexRoute
+  '/amsterdam-guide': typeof AmsterdamGuideIndexRoute
   '/tours': typeof ToursIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/blog/$id': typeof AdminBlogIdRoute
@@ -960,7 +968,7 @@ export interface FileRoutesByTo {
   '/api/v1/booking-requests': typeof ApiV1BookingRequestsRoute
   '/api/v1/leads': typeof ApiV1LeadsRoute
   '/booking/pay/$id': typeof BookingPayIdRoute
-  '/lisbon-guide/category/$slug': typeof LisbonGuideCategorySlugRoute
+  '/amsterdam-guide/category/$slug': typeof AmsterdamGuideCategorySlugRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin/blog': typeof AdminBlogIndexRoute
   '/admin/guide': typeof AdminGuideIndexRoute
@@ -994,23 +1002,24 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/alfama-tuk-tuk-tours': typeof AlfamaTukTukToursRoute
-  '/belem-tuk-tuk-tours': typeof BelemTukTukToursRoute
+  '/jordaan-tuk-tuk-tours': typeof JordaanTukTukToursRoute
+  '/museum-quarter-tuk-tuk-tours': typeof MuseumQuarterTukTukToursRoute
   '/book-a-tour': typeof BookATourRoute
   '/book-direct': typeof BookDirectRoute
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
-  '/cabo-da-roca-tours': typeof CaboDaRocaToursRoute
-  '/cascais-private-tours': typeof CascaisPrivateToursRoute
+  '/keukenhof-tulip-tours': typeof KeukenhofTulipToursRoute
+  '/volendam-marken-private-tours': typeof VolendamMarkenPrivateToursRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/faq': typeof FaqRoute
-  '/lisbon-cruise-port-tours': typeof LisbonCruisePortToursRoute
-  '/lisbon-private-tours': typeof LisbonPrivateToursRoute
+  '/amsterdam-cruise-port-tours': typeof AmsterdamCruisePortToursRoute
+  '/amsterdam-private-tours': typeof AmsterdamPrivateToursRoute
   '/mcp': typeof McpRoute
   '/privacy': typeof PrivacyRoute
   '/reviews': typeof ReviewsRoute
-  '/sintra-private-tours': typeof SintraPrivateToursRoute
+  '/zaanse-schans-private-tours': typeof ZaanseSchansPrivateToursRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1045,7 +1054,7 @@ export interface FileRoutesById {
   '/guide/$token': typeof GuideTokenRoute
   '/invoice/$id': typeof InvoiceIdRoute
   '/journal/$slug': typeof JournalSlugRoute
-  '/lisbon-guide/$slug': typeof LisbonGuideSlugRoute
+  '/amsterdam-guide/$slug': typeof AmsterdamGuideSlugRoute
   '/tip/thanks': typeof TipThanksRoute
   '/tours/$slug': typeof ToursSlugRoute
   '/tours/custom': typeof ToursCustomRoute
@@ -1055,7 +1064,7 @@ export interface FileRoutesById {
   '/destinations/': typeof DestinationsIndexRoute
   '/guide/': typeof GuideIndexRoute
   '/journal/': typeof JournalIndexRoute
-  '/lisbon-guide/': typeof LisbonGuideIndexRoute
+  '/amsterdam-guide/': typeof AmsterdamGuideIndexRoute
   '/tours/': typeof ToursIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/blog/$id': typeof AdminBlogIdRoute
@@ -1084,7 +1093,7 @@ export interface FileRoutesById {
   '/api/v1/booking-requests': typeof ApiV1BookingRequestsRoute
   '/api/v1/leads': typeof ApiV1LeadsRoute
   '/booking/pay/$id': typeof BookingPayIdRoute
-  '/lisbon-guide/category/$slug': typeof LisbonGuideCategorySlugRoute
+  '/amsterdam-guide/category/$slug': typeof AmsterdamGuideCategorySlugRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin/blog/': typeof AdminBlogIndexRoute
   '/admin/guide/': typeof AdminGuideIndexRoute
@@ -1119,23 +1128,24 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/alfama-tuk-tuk-tours'
-    | '/belem-tuk-tuk-tours'
+    | '/jordaan-tuk-tuk-tours'
+    | '/museum-quarter-tuk-tuk-tours'
     | '/book-a-tour'
     | '/book-direct'
     | '/build-your-own-tour'
-    | '/cabo-da-roca-tours'
-    | '/cascais-private-tours'
+    | '/keukenhof-tulip-tours'
+    | '/volendam-marken-private-tours'
     | '/contact'
     | '/cookies'
     | '/faq'
-    | '/lisbon-cruise-port-tours'
-    | '/lisbon-private-tours'
+    | '/amsterdam-cruise-port-tours'
+    | '/amsterdam-private-tours'
     | '/mcp'
     | '/privacy'
     | '/reviews'
-    | '/sintra-private-tours'
+    | '/zaanse-schans-private-tours'
     | '/sitemap.xml'
+    | '/robots.txt'
     | '/terms'
     | '/unsubscribe'
     | '/.well-known/oauth-protected-resource'
@@ -1170,7 +1180,7 @@ export interface FileRouteTypes {
     | '/guide/$token'
     | '/invoice/$id'
     | '/journal/$slug'
-    | '/lisbon-guide/$slug'
+    | '/amsterdam-guide/$slug'
     | '/tip/thanks'
     | '/tours/$slug'
     | '/tours/custom'
@@ -1180,7 +1190,7 @@ export interface FileRouteTypes {
     | '/destinations/'
     | '/guide/'
     | '/journal/'
-    | '/lisbon-guide/'
+    | '/amsterdam-guide/'
     | '/tours/'
     | '/.lovable/oauth/consent'
     | '/admin/blog/$id'
@@ -1209,7 +1219,7 @@ export interface FileRouteTypes {
     | '/api/v1/booking-requests'
     | '/api/v1/leads'
     | '/booking/pay/$id'
-    | '/lisbon-guide/category/$slug'
+    | '/amsterdam-guide/category/$slug'
     | '/lovable/email/suppression'
     | '/admin/blog/'
     | '/admin/guide/'
@@ -1242,23 +1252,24 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/alfama-tuk-tuk-tours'
-    | '/belem-tuk-tuk-tours'
+    | '/jordaan-tuk-tuk-tours'
+    | '/museum-quarter-tuk-tuk-tours'
     | '/book-a-tour'
     | '/book-direct'
     | '/build-your-own-tour'
-    | '/cabo-da-roca-tours'
-    | '/cascais-private-tours'
+    | '/keukenhof-tulip-tours'
+    | '/volendam-marken-private-tours'
     | '/contact'
     | '/cookies'
     | '/faq'
-    | '/lisbon-cruise-port-tours'
-    | '/lisbon-private-tours'
+    | '/amsterdam-cruise-port-tours'
+    | '/amsterdam-private-tours'
     | '/mcp'
     | '/privacy'
     | '/reviews'
-    | '/sintra-private-tours'
+    | '/zaanse-schans-private-tours'
     | '/sitemap.xml'
+    | '/robots.txt'
     | '/terms'
     | '/unsubscribe'
     | '/.well-known/oauth-protected-resource'
@@ -1293,7 +1304,7 @@ export interface FileRouteTypes {
     | '/guide/$token'
     | '/invoice/$id'
     | '/journal/$slug'
-    | '/lisbon-guide/$slug'
+    | '/amsterdam-guide/$slug'
     | '/tip/thanks'
     | '/tours/$slug'
     | '/tours/custom'
@@ -1303,7 +1314,7 @@ export interface FileRouteTypes {
     | '/destinations'
     | '/guide'
     | '/journal'
-    | '/lisbon-guide'
+    | '/amsterdam-guide'
     | '/tours'
     | '/.lovable/oauth/consent'
     | '/admin/blog/$id'
@@ -1332,7 +1343,7 @@ export interface FileRouteTypes {
     | '/api/v1/booking-requests'
     | '/api/v1/leads'
     | '/booking/pay/$id'
-    | '/lisbon-guide/category/$slug'
+    | '/amsterdam-guide/category/$slug'
     | '/lovable/email/suppression'
     | '/admin/blog'
     | '/admin/guide'
@@ -1365,23 +1376,24 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/alfama-tuk-tuk-tours'
-    | '/belem-tuk-tuk-tours'
+    | '/jordaan-tuk-tuk-tours'
+    | '/museum-quarter-tuk-tuk-tours'
     | '/book-a-tour'
     | '/book-direct'
     | '/build-your-own-tour'
-    | '/cabo-da-roca-tours'
-    | '/cascais-private-tours'
+    | '/keukenhof-tulip-tours'
+    | '/volendam-marken-private-tours'
     | '/contact'
     | '/cookies'
     | '/faq'
-    | '/lisbon-cruise-port-tours'
-    | '/lisbon-private-tours'
+    | '/amsterdam-cruise-port-tours'
+    | '/amsterdam-private-tours'
     | '/mcp'
     | '/privacy'
     | '/reviews'
-    | '/sintra-private-tours'
+    | '/zaanse-schans-private-tours'
     | '/sitemap.xml'
+    | '/robots.txt'
     | '/terms'
     | '/unsubscribe'
     | '/.well-known/oauth-protected-resource'
@@ -1416,7 +1428,7 @@ export interface FileRouteTypes {
     | '/guide/$token'
     | '/invoice/$id'
     | '/journal/$slug'
-    | '/lisbon-guide/$slug'
+    | '/amsterdam-guide/$slug'
     | '/tip/thanks'
     | '/tours/$slug'
     | '/tours/custom'
@@ -1426,7 +1438,7 @@ export interface FileRouteTypes {
     | '/destinations/'
     | '/guide/'
     | '/journal/'
-    | '/lisbon-guide/'
+    | '/amsterdam-guide/'
     | '/tours/'
     | '/.lovable/oauth/consent'
     | '/admin/blog/$id'
@@ -1455,7 +1467,7 @@ export interface FileRouteTypes {
     | '/api/v1/booking-requests'
     | '/api/v1/leads'
     | '/booking/pay/$id'
-    | '/lisbon-guide/category/$slug'
+    | '/amsterdam-guide/category/$slug'
     | '/lovable/email/suppression'
     | '/admin/blog/'
     | '/admin/guide/'
@@ -1489,23 +1501,24 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AlfamaTukTukToursRoute: typeof AlfamaTukTukToursRoute
-  BelemTukTukToursRoute: typeof BelemTukTukToursRoute
+  JordaanTukTukToursRoute: typeof JordaanTukTukToursRoute
+  MuseumQuarterTukTukToursRoute: typeof MuseumQuarterTukTukToursRoute
   BookATourRoute: typeof BookATourRoute
   BookDirectRoute: typeof BookDirectRoute
   BuildYourOwnTourRoute: typeof BuildYourOwnTourRoute
-  CaboDaRocaToursRoute: typeof CaboDaRocaToursRoute
-  CascaisPrivateToursRoute: typeof CascaisPrivateToursRoute
+  KeukenhofTulipToursRoute: typeof KeukenhofTulipToursRoute
+  VolendamMarkenPrivateToursRoute: typeof VolendamMarkenPrivateToursRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   FaqRoute: typeof FaqRoute
-  LisbonCruisePortToursRoute: typeof LisbonCruisePortToursRoute
-  LisbonPrivateToursRoute: typeof LisbonPrivateToursRoute
+  AmsterdamCruisePortToursRoute: typeof AmsterdamCruisePortToursRoute
+  AmsterdamPrivateToursRoute: typeof AmsterdamPrivateToursRoute
   McpRoute: typeof McpRoute
   PrivacyRoute: typeof PrivacyRoute
   ReviewsRoute: typeof ReviewsRoute
-  SintraPrivateToursRoute: typeof SintraPrivateToursRoute
+  ZaanseSchansPrivateToursRoute: typeof ZaanseSchansPrivateToursRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1540,7 +1553,7 @@ export interface RootRouteChildren {
   GuideTokenRoute: typeof GuideTokenRoute
   InvoiceIdRoute: typeof InvoiceIdRoute
   JournalSlugRoute: typeof JournalSlugRoute
-  LisbonGuideSlugRoute: typeof LisbonGuideSlugRoute
+  AmsterdamGuideSlugRoute: typeof AmsterdamGuideSlugRoute
   TipThanksRoute: typeof TipThanksRoute
   ToursSlugRoute: typeof ToursSlugRoute
   ToursCustomRoute: typeof ToursCustomRoute
@@ -1550,7 +1563,7 @@ export interface RootRouteChildren {
   DestinationsIndexRoute: typeof DestinationsIndexRoute
   GuideIndexRoute: typeof GuideIndexRoute
   JournalIndexRoute: typeof JournalIndexRoute
-  LisbonGuideIndexRoute: typeof LisbonGuideIndexRoute
+  AmsterdamGuideIndexRoute: typeof AmsterdamGuideIndexRoute
   ToursIndexRoute: typeof ToursIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   AdminBlogIdRoute: typeof AdminBlogIdRoute
@@ -1579,7 +1592,7 @@ export interface RootRouteChildren {
   ApiV1BookingRequestsRoute: typeof ApiV1BookingRequestsRoute
   ApiV1LeadsRoute: typeof ApiV1LeadsRoute
   BookingPayIdRoute: typeof BookingPayIdRoute
-  LisbonGuideCategorySlugRoute: typeof LisbonGuideCategorySlugRoute
+  AmsterdamGuideCategorySlugRoute: typeof AmsterdamGuideCategorySlugRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   AdminBlogIndexRoute: typeof AdminBlogIndexRoute
   AdminGuideIndexRoute: typeof AdminGuideIndexRoute
@@ -1625,18 +1638,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/alfama-tuk-tuk-tours': {
-      id: '/alfama-tuk-tuk-tours'
-      path: '/alfama-tuk-tuk-tours'
-      fullPath: '/alfama-tuk-tuk-tours'
-      preLoaderRoute: typeof AlfamaTukTukToursRouteImport
+    '/jordaan-tuk-tuk-tours': {
+      id: '/jordaan-tuk-tuk-tours'
+      path: '/jordaan-tuk-tuk-tours'
+      fullPath: '/jordaan-tuk-tuk-tours'
+      preLoaderRoute: typeof JordaanTukTukToursRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/belem-tuk-tuk-tours': {
-      id: '/belem-tuk-tuk-tours'
-      path: '/belem-tuk-tuk-tours'
-      fullPath: '/belem-tuk-tuk-tours'
-      preLoaderRoute: typeof BelemTukTukToursRouteImport
+    '/museum-quarter-tuk-tuk-tours': {
+      id: '/museum-quarter-tuk-tuk-tours'
+      path: '/museum-quarter-tuk-tuk-tours'
+      fullPath: '/museum-quarter-tuk-tuk-tours'
+      preLoaderRoute: typeof MuseumQuarterTukTukToursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book-a-tour': {
@@ -1660,18 +1673,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BuildYourOwnTourRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cabo-da-roca-tours': {
-      id: '/cabo-da-roca-tours'
-      path: '/cabo-da-roca-tours'
-      fullPath: '/cabo-da-roca-tours'
-      preLoaderRoute: typeof CaboDaRocaToursRouteImport
+    '/keukenhof-tulip-tours': {
+      id: '/keukenhof-tulip-tours'
+      path: '/keukenhof-tulip-tours'
+      fullPath: '/keukenhof-tulip-tours'
+      preLoaderRoute: typeof KeukenhofTulipToursRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cascais-private-tours': {
-      id: '/cascais-private-tours'
-      path: '/cascais-private-tours'
-      fullPath: '/cascais-private-tours'
-      preLoaderRoute: typeof CascaisPrivateToursRouteImport
+    '/volendam-marken-private-tours': {
+      id: '/volendam-marken-private-tours'
+      path: '/volendam-marken-private-tours'
+      fullPath: '/volendam-marken-private-tours'
+      preLoaderRoute: typeof VolendamMarkenPrivateToursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1695,18 +1708,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lisbon-cruise-port-tours': {
-      id: '/lisbon-cruise-port-tours'
-      path: '/lisbon-cruise-port-tours'
-      fullPath: '/lisbon-cruise-port-tours'
-      preLoaderRoute: typeof LisbonCruisePortToursRouteImport
+    '/amsterdam-cruise-port-tours': {
+      id: '/amsterdam-cruise-port-tours'
+      path: '/amsterdam-cruise-port-tours'
+      fullPath: '/amsterdam-cruise-port-tours'
+      preLoaderRoute: typeof AmsterdamCruisePortToursRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lisbon-private-tours': {
-      id: '/lisbon-private-tours'
-      path: '/lisbon-private-tours'
-      fullPath: '/lisbon-private-tours'
-      preLoaderRoute: typeof LisbonPrivateToursRouteImport
+    '/amsterdam-private-tours': {
+      id: '/amsterdam-private-tours'
+      path: '/amsterdam-private-tours'
+      fullPath: '/amsterdam-private-tours'
+      preLoaderRoute: typeof AmsterdamPrivateToursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -1730,11 +1743,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sintra-private-tours': {
-      id: '/sintra-private-tours'
-      path: '/sintra-private-tours'
-      fullPath: '/sintra-private-tours'
-      preLoaderRoute: typeof SintraPrivateToursRouteImport
+    '/zaanse-schans-private-tours': {
+      id: '/zaanse-schans-private-tours'
+      path: '/zaanse-schans-private-tours'
+      fullPath: '/zaanse-schans-private-tours'
+      preLoaderRoute: typeof ZaanseSchansPrivateToursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1742,6 +1755,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -2010,18 +2030,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JournalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lisbon-guide/': {
-      id: '/lisbon-guide/'
-      path: '/lisbon-guide'
-      fullPath: '/lisbon-guide/'
-      preLoaderRoute: typeof LisbonGuideIndexRouteImport
+    '/amsterdam-guide/': {
+      id: '/amsterdam-guide/'
+      path: '/amsterdam-guide'
+      fullPath: '/amsterdam-guide/'
+      preLoaderRoute: typeof AmsterdamGuideIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lisbon-guide/$slug': {
-      id: '/lisbon-guide/$slug'
-      path: '/lisbon-guide/$slug'
-      fullPath: '/lisbon-guide/$slug'
-      preLoaderRoute: typeof LisbonGuideSlugRouteImport
+    '/amsterdam-guide/$slug': {
+      id: '/amsterdam-guide/$slug'
+      path: '/amsterdam-guide/$slug'
+      fullPath: '/amsterdam-guide/$slug'
+      preLoaderRoute: typeof AmsterdamGuideSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tip/thanks': {
@@ -2290,11 +2310,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingPayIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lisbon-guide/category/$slug': {
-      id: '/lisbon-guide/category/$slug'
-      path: '/lisbon-guide/category/$slug'
-      fullPath: '/lisbon-guide/category/$slug'
-      preLoaderRoute: typeof LisbonGuideCategorySlugRouteImport
+    '/amsterdam-guide/category/$slug': {
+      id: '/amsterdam-guide/category/$slug'
+      path: '/amsterdam-guide/category/$slug'
+      fullPath: '/amsterdam-guide/category/$slug'
+      preLoaderRoute: typeof AmsterdamGuideCategorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/suppression': {
@@ -2475,23 +2495,24 @@ const ApiV1ConversationsIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AlfamaTukTukToursRoute: AlfamaTukTukToursRoute,
-  BelemTukTukToursRoute: BelemTukTukToursRoute,
+  JordaanTukTukToursRoute: JordaanTukTukToursRoute,
+  MuseumQuarterTukTukToursRoute: MuseumQuarterTukTukToursRoute,
   BookATourRoute: BookATourRoute,
   BookDirectRoute: BookDirectRoute,
   BuildYourOwnTourRoute: BuildYourOwnTourRoute,
-  CaboDaRocaToursRoute: CaboDaRocaToursRoute,
-  CascaisPrivateToursRoute: CascaisPrivateToursRoute,
+  KeukenhofTulipToursRoute: KeukenhofTulipToursRoute,
+  VolendamMarkenPrivateToursRoute: VolendamMarkenPrivateToursRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   FaqRoute: FaqRoute,
-  LisbonCruisePortToursRoute: LisbonCruisePortToursRoute,
-  LisbonPrivateToursRoute: LisbonPrivateToursRoute,
+  AmsterdamCruisePortToursRoute: AmsterdamCruisePortToursRoute,
+  AmsterdamPrivateToursRoute: AmsterdamPrivateToursRoute,
   McpRoute: McpRoute,
   PrivacyRoute: PrivacyRoute,
   ReviewsRoute: ReviewsRoute,
-  SintraPrivateToursRoute: SintraPrivateToursRoute,
+  ZaanseSchansPrivateToursRoute: ZaanseSchansPrivateToursRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
@@ -2527,7 +2548,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuideTokenRoute: GuideTokenRoute,
   InvoiceIdRoute: InvoiceIdRoute,
   JournalSlugRoute: JournalSlugRoute,
-  LisbonGuideSlugRoute: LisbonGuideSlugRoute,
+  AmsterdamGuideSlugRoute: AmsterdamGuideSlugRoute,
   TipThanksRoute: TipThanksRoute,
   ToursSlugRoute: ToursSlugRoute,
   ToursCustomRoute: ToursCustomRoute,
@@ -2537,7 +2558,7 @@ const rootRouteChildren: RootRouteChildren = {
   DestinationsIndexRoute: DestinationsIndexRoute,
   GuideIndexRoute: GuideIndexRoute,
   JournalIndexRoute: JournalIndexRoute,
-  LisbonGuideIndexRoute: LisbonGuideIndexRoute,
+  AmsterdamGuideIndexRoute: AmsterdamGuideIndexRoute,
   ToursIndexRoute: ToursIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   AdminBlogIdRoute: AdminBlogIdRoute,
@@ -2566,7 +2587,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1BookingRequestsRoute: ApiV1BookingRequestsRoute,
   ApiV1LeadsRoute: ApiV1LeadsRoute,
   BookingPayIdRoute: BookingPayIdRoute,
-  LisbonGuideCategorySlugRoute: LisbonGuideCategorySlugRoute,
+  AmsterdamGuideCategorySlugRoute: AmsterdamGuideCategorySlugRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   AdminBlogIndexRoute: AdminBlogIndexRoute,
   AdminGuideIndexRoute: AdminGuideIndexRoute,

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { TIMEZONE } from "@/config/site";
 /**
  * Automated customer emails:
  *  - reminder the day before the tour
@@ -27,11 +28,11 @@ export const Route = createFileRoute("/api/public/cron/booking-emails")({
           .eq("id", true)
           .maybeSingle();
 
-        const lisbonDay = (offset: number) => {
+        const localDay = (offset: number) => {
           const now = new Date();
           now.setDate(now.getDate() + offset);
           return new Intl.DateTimeFormat("en-CA", {
-            timeZone: "Europe/Lisbon",
+            timeZone: TIMEZONE,
             year: "numeric",
             month: "2-digit",
             day: "2-digit",
@@ -45,8 +46,8 @@ export const Route = createFileRoute("/api/public/cron/booking-emails")({
           const { data: rows } = await supabaseAdmin
             .from("bookings")
             .select(BOOKING_SELECT)
-            .gte("travel_date", lisbonDay(0))
-            .lte("travel_date", lisbonDay(1))
+            .gte("travel_date", localDay(0))
+            .lte("travel_date", localDay(1))
             .eq("auto_emails_opt_out", false)
             .is("reminder_sent_at", null)
             .in("status", ["new", "quoted", "confirmed"]);
@@ -76,7 +77,7 @@ export const Route = createFileRoute("/api/public/cron/booking-emails")({
           const { data: rows } = await supabaseAdmin
             .from("bookings")
             .select(BOOKING_SELECT)
-            .lte("travel_date", lisbonDay(-1))
+            .lte("travel_date", localDay(-1))
             .eq("auto_emails_opt_out", false)
             .is("review_request_sent_at", null)
             .neq("status", "cancelled");

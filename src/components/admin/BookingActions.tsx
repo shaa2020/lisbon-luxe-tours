@@ -30,6 +30,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+import { SITE_URL } from "@/config/site";
 const btn =
   "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50";
 
@@ -55,7 +56,7 @@ export function BookingActions(p: Props) {
   const busy = p.sendingKey?.startsWith(`${p.booking.id}:`);
   const [token, setToken] = useState<string | null>(p.booking.guest_token ?? null);
   const reset = useServerFn(resetGuestToken);
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://tuktuk24lisbon.com";
+  const origin = typeof window !== "undefined" ? window.location.origin : `${SITE_URL}`;
   const tripUrl = token ? `${origin}/trip/${token}` : null;
   const first = String(p.booking.customer_name || "").split(" ")[0];
   const tripMsg = tripUrl

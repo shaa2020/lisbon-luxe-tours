@@ -18,6 +18,7 @@ import { aggregateReviews, useTourReviews } from "@/lib/reviews";
 import { useEffect } from "react";
 import { trackTourView, trackBookingCtaClick, trackWhatsappClick } from "@/lib/analytics";
 
+import { SITE_URL, WHATSAPP_DIGITS } from "@/config/site";
 function TourViewTracker({ tour, value }: { tour: { id?: string | null; slug?: string | null; title?: string | null }; value: number }) {
   useEffect(() => {
     trackTourView(tour, value);
@@ -35,15 +36,15 @@ export const Route = createFileRoute("/tours/$slug")({
   },
   head: ({ params, loaderData }) => {
     const tour = loaderData?.tour;
-    const url = `https://tuktuk24lisbon.com/tours/${params.slug}`;
+    const url = `${SITE_URL}/tours/${params.slug}`;
     const canonical = tour?.canonicalUrl || url;
     const title =
       tour?.seoTitle ||
-      (tour ? `${tour.title} — Private Tour in Lisbon | Tuk Tuk 24` : `Private Tour — Tuk Tuk 24`);
+      (tour ? `${tour.title} — Private Tour in Amsterdam | Tuk Tuk 24` : `Private Tour — Tuk Tuk 24`);
     const description =
       tour?.metaDescription ||
       tour?.description?.slice(0, 158) ||
-      "Private tuk-tuk and luxury tours across Lisbon and Portugal.";
+      "Private tuk-tuk and luxury tours across Amsterdam and the Netherlands.";
     const shareImage = tour?.ogImageUrl || tour?.image;
     return {
       meta: [
@@ -105,14 +106,14 @@ export const Route = createFileRoute("/tours/$slug")({
                 url,
                 touristType: "Leisure travellers",
                 inLanguage: "en",
-                provider: { "@id": "https://tuktuk24lisbon.com/#org" },
+                provider: { "@id": `${SITE_URL}/#org` },
                 itinerary: {
                   "@type": "ItemList",
                   itemListElement: [
                     {
                       "@type": "ListItem",
                       position: 1,
-                      item: { "@type": "Place", name: "Lisbon, Portugal" },
+                      item: { "@type": "Place", name: "Amsterdam, Netherlands" },
                     },
                   ],
                 },
@@ -131,8 +132,8 @@ export const Route = createFileRoute("/tours/$slug")({
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "https://tuktuk24lisbon.com/" },
-                  { "@type": "ListItem", position: 2, name: "Tours", item: "https://tuktuk24lisbon.com/tours" },
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+                  { "@type": "ListItem", position: 2, name: "Tours", item: `${SITE_URL}/tours` },
                   { "@type": "ListItem", position: 3, name: tour.title, item: url },
                 ],
               }),
@@ -359,7 +360,7 @@ function TourPage() {
         <aside className="hidden lg:block lg:sticky lg:top-28 h-fit">
           <TourBookingPanel tour={tour} selectedOption={selectedOption} onSelectOption={setOptionId} />
           <a
-            href="https://wa.me/351922024690"
+            href={`https://wa.me/${WHATSAPP_DIGITS}`}
             onClick={() => trackWhatsappClick("tour_detail_concierge")}
             className="mt-3 w-full block text-center border border-border text-ink py-3.5 rounded-full text-[12px] font-semibold uppercase tracking-widest hover:border-gold hover:text-gold transition"
           >

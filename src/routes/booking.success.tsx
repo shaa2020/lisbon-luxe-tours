@@ -5,6 +5,7 @@ import { z } from "zod";
 import { confirmCheckout } from "@/lib/checkout.functions";
 import { trackBookingCompleted } from "@/lib/analytics";
 
+import { SITE_DOMAIN } from "@/config/site";
 export const Route = createFileRoute("/booking/success")({
   // PayPal returns ?token=<order id>; Stripe/Mollie return ?session_id=
   validateSearch: z.object({
@@ -257,7 +258,7 @@ function calRange(dateStr: string) {
 }
 
 function calTitle(s: SuccessState) {
-  return `${s.tour || "Tuk Tuk 24 tour"} · Lisbon`;
+  return `${s.tour || "Tuk Tuk 24 tour"} · Amsterdam`;
 }
 
 function calDetails(s: SuccessState) {
@@ -277,7 +278,7 @@ function googleCalUrl(s: SuccessState) {
     text: calTitle(s),
     dates: `${start}/${end}`,
     details: calDetails(s),
-    location: "Lisbon, Portugal",
+    location: "Amsterdam, Netherlands",
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -289,13 +290,13 @@ function downloadIcs(s: SuccessState) {
     "VERSION:2.0",
     "PRODID:-//Tuk Tuk 24//Booking//EN",
     "BEGIN:VEVENT",
-    `UID:${s.bookingId || Date.now()}@tuktuk24lisbon.com`,
+    `UID:${s.bookingId || Date.now()}@${SITE_DOMAIN}`,
     `DTSTAMP:${start}`,
     `DTSTART:${start}`,
     `DTEND:${end}`,
     `SUMMARY:${calTitle(s)}`,
     `DESCRIPTION:${calDetails(s).replace(/\n/g, "\\n")}`,
-    "LOCATION:Lisbon, Portugal",
+    "LOCATION:Amsterdam, Netherlands",
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");

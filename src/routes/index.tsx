@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { getPublicSiteSettings, getPublishedBlogPosts } from "@/lib/cms.functions";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
     const [brand, tours, blogPosts] = await Promise.all([
@@ -44,10 +45,10 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => {
     const from = loaderData?.fromPrice ?? null;
     const priceBit = from ? ` from €${from}` : "";
-    const title = `Lisbon Tuk Tuk Tours${priceBit} | Private & Local — Book Direct | TukTuk24`;
-    const description = `Private tuk tuk tours in Lisbon with local drivers${
+    const title = `Amsterdam Tuk Tuk Tours${priceBit} | Private & Local — Book Direct | TukTuk24`;
+    const description = `Private tuk tuk tours in Amsterdam with local drivers${
       from ? ` from €${from} per person` : ""
-    }. Alfama, Belém, Sintra & cruise-port pick-up. Pay from a 20% deposit, no agency fee — book in 60 seconds.`;
+    }. Canals, Jordaan, windmills & cruise-port pick-up. Pay from a 20% deposit, no agency fee — book in 60 seconds.`;
     return {
     meta: [
       { title },
@@ -56,13 +57,13 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/" },
+      { property: "og:url", content: `${SITE_URL}/` },
     ],
     links: (() => {
       const heroImage =
         loaderData?.brand?.heroSlides?.[0]?.image_url ?? loaderData?.brand?.heroImageUrl ?? null;
       return [
-        { rel: "canonical", href: "https://tuktuk24lisbon.com/" },
+        { rel: "canonical", href: `${SITE_URL}/` },
         ...(heroImage
           ? [{ rel: "preload", as: "image", href: heroImage, fetchPriority: "high" as const }]
           : []),
@@ -112,7 +113,7 @@ function Hero() {
   const settingsReady = !isPending && !isPlaceholderData;
   const slides = heroSlides.length
     ? heroSlides.map((slide) => ({ ...slide, image_url: slide.image_url ?? heroImageUrl }))
-    : [{ label: "Lisbon", image_url: heroImageUrl }];
+    : [{ label: "Amsterdam", image_url: heroImageUrl }];
   const usableSlides = slides.filter((s) => !!s.image_url);
   const [activeSlide] = useSlideRotation(usableSlides.length);
   const currentSlide = usableSlides[activeSlide] ?? slides[0];
@@ -136,23 +137,23 @@ function Hero() {
               Explore Beautiful
             </span>
             <span
-              key={currentSlide?.label || "Lisbon"}
+              key={currentSlide?.label || "Amsterdam"}
               className="block font-sans font-bold uppercase text-white leading-[0.92] tracking-tight animate-[fade-up_0.8s_var(--ease-out-expo)_both]"
               style={{ fontSize: "clamp(40px, 11vw, 170px)" }}
             >
-              {currentSlide?.label || "Lisbon"}
+              {currentSlide?.label || "Amsterdam"}
             </span>
 
             {/* Stable H1: the rotating word above is decorative, so Google always
-                sees the same headline for "tuk tuk tours lisbon". */}
+                sees the same headline for "tuk tuk tours amsterdam". */}
             <h1 className="mt-2 text-white/90 text-[13px] md:text-[15px] uppercase tracking-[0.28em]">
-              Private Tuk Tuk Tours in Lisbon
+              Private Tuk Tuk Tours in Amsterdam
             </h1>
           </div>
 
           <p className="mt-4 md:mt-5 max-w-xl text-white/85 text-[14px] md:text-[16px] leading-relaxed px-4">
-            Private electric tuk tuk tours with local Lisbon drivers — Alfama, Belém, Sintra and
-            Cascais, at your own pace.
+            Private electric tuk tuk tours with local Amsterdam drivers — the canals, the Jordaan,
+            the windmills and the countryside, at your own pace.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
@@ -165,7 +166,7 @@ function Hero() {
             </Link>
             <WhatsappInline
               location="home_hero"
-              message="Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Lisbon."
+              message="Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Amsterdam."
               className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-[#25D366] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-[#25D366]/20 transition-colors"
             >
               WhatsApp us
@@ -243,7 +244,7 @@ function SearchBar() {
       }}
       className="bg-white shadow-[0_24px_60px_rgba(10,20,35,0.28)] grid grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] overflow-hidden"
     >
-      <SearchField label="Destination" placeholder="Alfama, Sintra, Belém…" value={dest} onChange={setDest}>
+      <SearchField label="Destination" placeholder="Jordaan, canals, windmills…" value={dest} onChange={setDest}>
         <PinIco field />
       </SearchField>
       <SearchField label="Date" placeholder="dd / mm / yy" type="date" value={date} onChange={setDate}>
@@ -312,15 +313,15 @@ function SearchField({
 function AboutSection() {
   const facts = [
     { k: "Group size", v: "Private only — max 6 per tuk-tuk" },
-    { k: "Languages", v: "English · Portuguese · Spanish" },
-    { k: "Hotel pickup", v: "€20 anywhere in central Lisbon" },
+    { k: "Languages", v: "English · Dutch" },
+    { k: "Hotel pickup", v: "Available in central Amsterdam" },
     { k: "Cancellation", v: "Free up to 24h before the tour" },
   ];
 
   const steps = [
     { n: "01", t: "Pick a route", d: "Choose a tour or build your own — hills, food, viewpoints, you decide." },
     { n: "02", t: "Confirm the details", d: "Date, time, group size and pickup point. Pay online, no deposit games." },
-    { n: "03", t: "Meet your driver", d: "A licensed Lisboeta guide, an electric tuk-tuk, and the whole city ahead." },
+    { n: "03", t: "Meet your driver", d: "A local Amsterdam driver, an electric tuk-tuk, and the whole city ahead." },
   ];
 
   return (
@@ -340,10 +341,10 @@ function AboutSection() {
           <div>
             <p className="eyebrow text-gold mb-3">About us</p>
             <h2 className="font-display text-2xl md:text-3xl font-bold text-ink leading-tight mb-4">
-              A small tuk-tuk crew, born and raised in Lisbon.
+              A small tuk-tuk crew who know Amsterdam inside out.
             </h2>
             <p className="text-body leading-relaxed text-[15px] mb-6">
-              Family-run drivers and guides from Lisbon. No coach buses, no scripted headsets — just
+              Local drivers and guides who live in Amsterdam. No coach buses, no scripted headsets — just
               our tuk-tuks and the neighbourhoods we grew up in. Tell us what you like and we build
               the route around it.
             </p>
@@ -394,7 +395,7 @@ function WhyTravel() {
       icon: <ShieldIco />,
     },
     {
-      title: "Real Lisboetas",
+      title: "Real locals",
       body: "Our guides grew up here. They'll take you past the queues and into the streets they actually live on.",
       icon: <BadgeIco />,
     },
@@ -490,9 +491,9 @@ function PopularCard({ tour, onBook }: { tour: Tour; onBook: () => void }) {
         <h3 className="font-display font-semibold text-ink text-[16px] leading-snug mb-2 hover:text-gold transition-colors">
           <Link to="/tours/$slug" params={{ slug: tour.slug }}>{tour.title}</Link>
         </h3>
-        <p className="text-[11px] text-body/70 mb-4">Private group · English & Portuguese</p>
+        <p className="text-[11px] text-body/70 mb-4">Private group · English & Dutch</p>
         <div className="flex items-center gap-4 text-[11px] text-body mb-5 pb-5 border-b border-border">
-          <span className="flex items-center gap-1.5 [&_svg]:text-gold"><PinIco /> {tour.category || "Lisboa"}</span>
+          <span className="flex items-center gap-1.5 [&_svg]:text-gold"><PinIco /> {tour.category || "Amsterdam"}</span>
           <span className="flex items-center gap-1.5 [&_svg]:text-gold"><ClockIco /> {tour.duration}</span>
           <span className="flex items-center gap-1.5 [&_svg]:text-gold"><UserIco /> Private · max 6</span>
 
@@ -534,12 +535,12 @@ function Destinations() {
     )?.image || null;
   const anyImg = (i: number) => tours[i % (tours.length || 1)]?.image || null;
   const dests = [
-    { name: "Lisboa", count: 12, img: byCategory("lisbo") ?? anyImg(0) },
-    { name: "Sintra", count: 6, img: byCategory("sintra") ?? anyImg(1) },
-    { name: "Belém", count: 4, img: byCategory("belem") ?? anyImg(2) },
-    { name: "Cascais", count: 5, img: byCategory("cascais") ?? anyImg(3) },
-    { name: "Cabo da Roca", count: 3, img: byCategory("roca") ?? anyImg(4) },
-    { name: "Alfama", count: 8, img: byCategory("alfama") ?? anyImg(5) },
+    { name: "Canal Ring", count: 6, img: byCategory("canal") ?? anyImg(0) },
+    { name: "Jordaan", count: 5, img: byCategory("jordaan") ?? anyImg(1) },
+    { name: "Museum Quarter", count: 3, img: byCategory("museum") ?? anyImg(2) },
+    { name: "Zaanse Schans", count: 2, img: byCategory("zaanse") ?? anyImg(3) },
+    { name: "Volendam & Marken", count: 2, img: byCategory("volendam") ?? anyImg(4) },
+    { name: "Keukenhof", count: 1, img: byCategory("keukenhof") ?? anyImg(5) },
   ];
   const [active, setActive] = useState(2);
 

@@ -16,16 +16,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLocale } from "@/lib/i18n/context";
 import { applyClientTranslations } from "@/lib/i18n/overlay-browser";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/tours/")({
   head: () => ({
     meta: [
-      { title: "Private Lisbon Tuk-Tuk & Day Tours — Prices, Times, Pick-up" },
+      { title: "Private Amsterdam Tuk-Tuk & Day Tours — Prices, Times, Pick-up" },
       {
         name: "description",
         content:
-          "Every private tour we run in Lisbon, Sintra, Belém and Cascais — with real prices, durations, what's included, pick-up details and our cancellation policy.",
+          "Every private tour we run in Amsterdam, Zaanse Schans, Volendam and Keukenhof — with real prices, durations, what's included, pick-up details and our cancellation policy.",
       },
-      { property: "og:title", content: "Private Lisbon Tours — Tuk Tuk 24" },
+      { property: "og:title", content: "Private Amsterdam Tours — Tuk Tuk 24" },
       {
         property: "og:description",
         content:
@@ -33,9 +34,9 @@ export const Route = createFileRoute("/tours/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:url", content: "https://tuktuk24lisbon.com/tours" },
+      { property: "og:url", content: `${SITE_URL}/tours` },
     ],
-    links: [{ rel: "canonical", href: "https://tuktuk24lisbon.com/tours" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/tours` }],
     scripts: [
       {
         type: "application/ld+json",
@@ -43,12 +44,12 @@ export const Route = createFileRoute("/tours/")({
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: "https://tuktuk24lisbon.com/" },
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
             {
               "@type": "ListItem",
               position: 2,
               name: "Tours",
-              item: "https://tuktuk24lisbon.com/tours",
+              item: `${SITE_URL}/tours`,
             },
           ],
         }),
@@ -134,7 +135,7 @@ function ToursPage() {
     () => ({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Private tours by Tuk Tuk 24 in Lisbon",
+      name: "Private tours by Tuk Tuk 24 in Amsterdam",
       itemListElement: tours.map((t, i) => {
         const p = tourPricing(t);
         const s = statsBySlug[t.slug];
@@ -144,7 +145,7 @@ function ToursPage() {
           item: {
             "@type": "Product",
             name: t.title,
-            url: `https://tuktuk24lisbon.com/tours/${t.slug}`,
+            url: `${SITE_URL}/tours/${t.slug}`,
             description: t.description,
             offers: {
               "@type": "Offer",
@@ -178,7 +179,7 @@ function ToursPage() {
         <div className="relative h-[300px] md:h-[360px] overflow-hidden">
           <MediaImage
             src={heroImageUrl}
-            alt="A Tuk Tuk 24 electric tuk-tuk on a cobbled Lisbon street"
+            alt="A Tuk Tuk 24 electric tuk-tuk on a cobbled Amsterdam street"
             loading="eager"
             fetchPriority="high"
             wrapperClassName="absolute inset-0"
@@ -186,9 +187,9 @@ function ToursPage() {
           />
           <div className="absolute inset-0 bg-ink/60" />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
-            <p className="eyebrow text-white/80 mb-3">Lisbon · Sintra · Belém · Cascais</p>
+            <p className="eyebrow text-white/80 mb-3">Amsterdam · Jordaan · Zaanse Schans · Volendam</p>
             <h1 className="font-display font-bold text-white text-4xl md:text-6xl mb-4 leading-[1.05] max-w-3xl [text-shadow:0_2px_18px_rgba(0,0,0,0.35)]">
-              Private tuk tuk tours in Lisbon
+              Private tuk tuk tours in Amsterdam
               {tours.length > 0 ? `, all ${tours.length} of them` : ""}, driven by people who live
               here.
             </h1>
@@ -232,7 +233,7 @@ function ToursPage() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search Alfama, Sintra…"
+                placeholder="Search Jordaan, windmills…"
                 className="w-full pl-10 pr-3 py-2.5 rounded-full bg-cloud border border-border text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-gold transition-colors"
               />
             </div>
@@ -361,7 +362,7 @@ function ToursPage() {
               {
                 n: "03",
                 t: "The route bends around you",
-                d: "Want longer at a viewpoint, or to skip a stop for coffee in Alfama? Just say it. Extra time is charged only if you ask for it, at the rate on your booking.",
+                d: "Want longer at a viewpoint, or to skip a stop for coffee in the Jordaan? Just say it. Extra time is charged only if you ask for it, at the rate on your booking.",
               },
             ].map((s) => (
               <li key={s.n} className="bg-cloud/50 border border-border rounded-2xl p-7">
@@ -384,7 +385,7 @@ function ToursPage() {
           <p className="text-body/80 mb-6">
             Want the full breakdown?{" "}
             <Link to="/tours/pricing-guide" className="text-gold font-semibold hover:underline">
-              Read our guide to Lisbon tuk-tuk tour prices
+              Read our guide to Amsterdam tuk-tuk tour prices
             </Link>
             .
           </p>
@@ -392,7 +393,7 @@ function ToursPage() {
             {[
               {
                 q: "Pick-up & drop-off",
-                a: `We collect you from your hotel or apartment anywhere in central Lisbon and drop you back. Door-to-door pick-up is €${pickupFee} per booking, added at checkout only if you choose it.`,
+                a: `We collect you from your hotel or apartment anywhere in central Amsterdam and drop you back. Door-to-door pick-up is €${pickupFee} per booking, added at checkout only if you choose it.`,
               },
               {
                 q: "Rain",
@@ -412,7 +413,7 @@ function ToursPage() {
               },
               {
                 q: "Languages",
-                a: "Our drivers guide in English and Portuguese. Spanish and French are available on request if you book a few days ahead.",
+                a: "Our drivers guide in English and Dutch. German and Spanish are available on request if you book a few days ahead.",
               },
             ].map((r) => (
               <div key={r.q} className="py-4">
@@ -616,7 +617,7 @@ function TourGridCard({
             </li>
           ))}
           <li className="flex gap-2 text-[12px] text-body">
-            <span className="text-gold">·</span> English & Portuguese guide · instant confirmation
+            <span className="text-gold">·</span> English & Dutch guide · instant confirmation
           </li>
         </ul>
 

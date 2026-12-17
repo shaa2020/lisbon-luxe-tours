@@ -1,3 +1,4 @@
+import { EMAIL_SENDER_DOMAIN, SITE_DOMAIN } from "@/config/site";
 import * as React from 'react'
 import { render } from '@react-email/render'
 import { parseEmailWebhookPayload } from '@lovable.dev/email-js'
@@ -32,9 +33,9 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 
 // Configuration
 const SITE_NAME = "TukTuk24"
-const SENDER_DOMAIN = "notify.tuktuk24lisbon.com"
-const ROOT_DOMAIN = "tuktuk24lisbon.com"
-const FROM_DOMAIN = "tuktuk24lisbon.com"
+const SENDER_DOMAIN = EMAIL_SENDER_DOMAIN
+const ROOT_DOMAIN = SITE_DOMAIN
+const FROM_DOMAIN = SITE_DOMAIN
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'

@@ -196,7 +196,7 @@ function MeetupPointsAdmin() {
           <h3 className="mb-4 text-sm font-semibold text-slate-900">New meetup point</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Name" value={newPoint.name} onChange={(v) => setNewPoint({ ...newPoint, name: v })} placeholder="Praça do Comércio" />
-            <Field label="Full address" value={newPoint.address} onChange={(v) => setNewPoint({ ...newPoint, address: v })} placeholder="Praça do Comércio, 1100-148 Lisboa" />
+            <Field label="Full address" value={newPoint.address} onChange={(v) => setNewPoint({ ...newPoint, address: v })} placeholder="Dam 1, 1012 JS Amsterdam" />
             <Field label="Google Maps link (optional)" value={newPoint.map_url} onChange={(v) => setNewPoint({ ...newPoint, map_url: v })} placeholder="https://maps.app.goo.gl/…" />
             <div className="grid grid-cols-2 gap-3">
               <Field label="Latitude" value={newPoint.latitude} onChange={(v) => setNewPoint({ ...newPoint, latitude: v })} placeholder="38.7075" />

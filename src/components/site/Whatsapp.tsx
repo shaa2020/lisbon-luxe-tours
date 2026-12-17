@@ -4,6 +4,7 @@ import { useSiteBrand } from "@/lib/brand";
 import { trackWhatsappClick } from "@/lib/analytics";
 import { PromoSlot } from "@/components/promo/PromoSlot";
 
+import { SITE_URL } from "@/config/site";
 /** Builds a wa.me link with a context-aware pre-filled message. */
 export function whatsappHref(phone: string, message?: string) {
   const digits = (phone || "").replace(/[^\d]/g, "");
@@ -96,13 +97,13 @@ export function WhatsappFab() {
   };
 
   const [message, setMessage] = useState(
-    "Hi! I have a question about your Lisbon tuk-tuk tours.",
+    "Hi! I have a question about your Amsterdam tuk-tuk tours.",
   );
   // Set after mount so server and client markup match.
   useEffect(() => {
     const path = window.location.pathname;
     setMessage(
-      `Hi! I'm looking at ${path === "/" ? "your Lisbon tuk-tuk tours" : `https://tuktuk24lisbon.com${path}`} and have a question.`,
+      `Hi! I'm looking at ${path === "/" ? "your Amsterdam tuk-tuk tours" : `${SITE_URL}${path}`} and have a question.`,
     );
   }, []);
 

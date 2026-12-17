@@ -42,7 +42,7 @@ export function Footer() {
             </svg>
             <div>
               <p className="font-display font-bold text-ink text-lg">Stay in the loop.</p>
-              <p className="text-body text-sm">Curated stories from Portugal — once a month, no noise.</p>
+              <p className="text-body text-sm">Curated stories from Amsterdam — once a month, no noise.</p>
             </div>
           </div>
           <form onSubmit={handleSubscribe} className="flex w-full md:w-auto">
@@ -71,10 +71,10 @@ export function Footer() {
             <BrandLogo wordmarkClassName="text-2xl text-ink" />
           </div>
           <p className="text-sm text-body leading-relaxed mb-6 max-w-xs">
-            Boutique private tours of Lisboa, Sintra and the Atlantic coast — built day by day,
+            Boutique private tours of Amsterdam, its canals and the Dutch countryside — built day by day,
             guest by guest, by a small team that lives here.
           </p>
-          <p className="eyebrow text-ink/40">© {new Date().getFullYear()} {brandName} · Lisboa, Portugal</p>
+          <p className="eyebrow text-ink/40">© {new Date().getFullYear()} {brandName} · Amsterdam, Netherlands</p>
         </div>
 
         <div className="md:col-span-2">
@@ -142,13 +142,13 @@ export function Footer() {
         <div className="md:col-span-12 border-t border-border pt-8">
           <h4 className="font-display font-semibold text-ink mb-4">Where we go</h4>
           <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-body">
-            <li><Link to="/lisbon-private-tours" className="hover:text-gold transition-colors">Private tours in Lisbon</Link></li>
-            <li><Link to="/alfama-tuk-tuk-tours" className="hover:text-gold transition-colors">Alfama tuk tuk tours</Link></li>
-            <li><Link to="/belem-tuk-tuk-tours" className="hover:text-gold transition-colors">Belém tuk tuk tours</Link></li>
-            <li><Link to="/sintra-private-tours" className="hover:text-gold transition-colors">Sintra private tours</Link></li>
-            <li><Link to="/cascais-private-tours" className="hover:text-gold transition-colors">Cascais private tours</Link></li>
-            <li><Link to="/cabo-da-roca-tours" className="hover:text-gold transition-colors">Cabo da Roca tours</Link></li>
-            <li><Link to="/lisbon-cruise-port-tours" className="hover:text-gold transition-colors">Cruise port shore excursions</Link></li>
+            <li><Link to="/amsterdam-private-tours" className="hover:text-gold transition-colors">Private tours in Amsterdam</Link></li>
+            <li><Link to="/jordaan-tuk-tuk-tours" className="hover:text-gold transition-colors">Jordaan tuk tuk tours</Link></li>
+            <li><Link to="/museum-quarter-tuk-tuk-tours" className="hover:text-gold transition-colors">Museum Quarter tuk tuk tours</Link></li>
+            <li><Link to="/zaanse-schans-private-tours" className="hover:text-gold transition-colors">Zaanse Schans private tours</Link></li>
+            <li><Link to="/volendam-marken-private-tours" className="hover:text-gold transition-colors">Volendam & Marken tours</Link></li>
+            <li><Link to="/keukenhof-tulip-tours" className="hover:text-gold transition-colors">Keukenhof tulip tours</Link></li>
+            <li><Link to="/amsterdam-cruise-port-tours" className="hover:text-gold transition-colors">Cruise port shore excursions</Link></li>
             <li><Link to="/book-direct" className="hover:text-gold transition-colors">Book direct & save</Link></li>
             <li><Link to="/tours/pricing-guide" className="hover:text-gold transition-colors">Tuk tuk tour prices</Link></li>
           </ul>

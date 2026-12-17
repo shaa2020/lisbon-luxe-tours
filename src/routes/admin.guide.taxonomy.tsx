@@ -280,13 +280,13 @@ function GuideTaxonomyPage() {
                 className={inputCls}
                 value={redirFrom}
                 onChange={(e) => setRedirFrom(e.target.value)}
-                placeholder="/lisbon-guide/old-slug"
+                placeholder="/amsterdam-guide/old-slug"
               />
               <input
                 className={inputCls}
                 value={redirTo}
                 onChange={(e) => setRedirTo(e.target.value)}
-                placeholder="/lisbon-guide/new-slug"
+                placeholder="/amsterdam-guide/new-slug"
               />
               <button
                 onClick={addRedirect}

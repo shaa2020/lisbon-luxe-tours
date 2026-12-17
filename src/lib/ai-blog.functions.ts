@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission } from "./roles";
 import { z } from "zod";
 
+import { SITE_URL } from "@/config/site";
 export type BlogDraftFaq = { question: string; answer: string };
 export type BlogDraftLink = { path: string; anchor: string; reason: string };
 export type BlogDraftFlag = { claim: string; suggestion: string };
@@ -102,8 +103,8 @@ const LENGTH_WORDS: Record<string, number> = { short: 600, medium: 1200, long: 2
 const DAILY_CAP = 10;
 const MONTHLY_CAP = 40;
 
-const SYSTEM = `You are the in-house content writer for TukTuk24, a private tuk-tuk tour company in Lisbon, Portugal.
-You write journal/blog articles for the website https://tuktuk24lisbon.com.
+const SYSTEM = `You are the in-house content writer for TukTuk24, a private tuk-tuk tour company in Amsterdam, the Netherlands.
+You write journal/blog articles for the website ${SITE_URL}.
 
 STRICT RULES:
 - Only reference tours, destinations and business facts supplied to you in the prompt. Never invent tours, prices, reviews, ratings, awards or claims that are not in the supplied material.
@@ -115,7 +116,7 @@ STRICT RULES:
 - slug: lowercase, hyphenated, ascii only.
 - title: the on-page H1, descriptive, includes the primary keyword naturally.
 - excerpt: 1-2 sentences used as the article teaser.
-- category: one short label such as "Travel Tips", "Lisbon Guide", "Food & Drink", "Itineraries".
+- category: one short label such as "Travel Tips", "Amsterdam Guide", "Food & Drink", "Itineraries".
 - read_time: estimate like "6 min read" from the word count (~200 words per minute).
 - paragraphs: the full article body as plain-text paragraphs. No markdown, no headings syntax; to introduce a section just start the paragraph with the section title followed by a period. Hit the requested word count.
 - faqs: 3-5 question/answer pairs related to the topic, factually consistent with the supplied material.
@@ -232,7 +233,7 @@ export const generateBlogDraft = createServerFn({ method: "POST" })
       ...ref.tours.map((t) => `/tours/${t.slug}`),
       ...ref.destinations.map((d) => `/destinations/${d.slug}`),
       "/tours",
-      "/lisbon-guide",
+      "/amsterdam-guide",
       "/journal",
       "/contact",
       "/faq",

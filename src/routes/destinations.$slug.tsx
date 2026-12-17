@@ -8,6 +8,7 @@ import { useTours } from "@/lib/cms";
 import { getPublishedDestinationBySlug } from "@/lib/destinations.functions";
 import { mapDestination } from "@/lib/destinations";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/destinations/$slug")({
   loader: async ({ params, context }) => {
     const row = await getPublishedDestinationBySlug({
@@ -18,12 +19,12 @@ export const Route = createFileRoute("/destinations/$slug")({
   },
   head: ({ params, loaderData }) => {
     const d = loaderData?.destination;
-    const url = `https://tuktuk24lisbon.com/destinations/${params.slug}`;
+    const url = `${SITE_URL}/destinations/${params.slug}`;
     const canonical = d?.canonicalUrl || url;
-    const title = d?.seoTitle || (d ? `${d.name} Tuk Tuk Tours | Tuk Tuk 24 Lisbon` : "Destination | Tuk Tuk 24");
+    const title = d?.seoTitle || (d ? `${d.name} Tuk Tuk Tours | Tuk Tuk 24 Amsterdam` : "Destination | Tuk Tuk 24");
     const description =
       d?.metaDescription ||
-      (d?.intro ? d.intro.slice(0, 158) : "Private tuk-tuk tours with licensed local drivers in Lisbon, Portugal.");
+      (d?.intro ? d.intro.slice(0, 158) : "Private tuk-tuk tours with licensed local drivers in Amsterdam, Netherlands.");
     const shareImage = d?.ogImageUrl || d?.imageUrl;
 
     return {
@@ -49,12 +50,12 @@ export const Route = createFileRoute("/destinations/$slug")({
                 "@context": "https://schema.org",
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "https://tuktuk24lisbon.com/" },
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
                   {
                     "@type": "ListItem",
                     position: 2,
                     name: "Destinations",
-                    item: "https://tuktuk24lisbon.com/destinations",
+                    item: `${SITE_URL}/destinations`,
                   },
                   { "@type": "ListItem", position: 3, name: d.name, item: canonical },
                 ],
@@ -105,7 +106,7 @@ function DestinationPage() {
             <span className="text-ink">{d.name}</span>
           </nav>
 
-          <p className="eyebrow text-gold mb-3">Lisbon region</p>
+          <p className="eyebrow text-gold mb-3">Amsterdam region</p>
           <h1 className="font-display text-4xl md:text-5xl font-bold leading-tight max-w-3xl">
             {d.heading || `${d.name} by tuk-tuk`}
           </h1>
@@ -115,7 +116,7 @@ function DestinationPage() {
             <div className="mt-8 rounded-2xl overflow-hidden">
               <MediaImage
                 src={d.imageUrl}
-                alt={d.imageAlt || `${d.name}, Lisbon — Tuk Tuk 24 private tour`}
+                alt={d.imageAlt || `${d.name}, Amsterdam — Tuk Tuk 24 private tour`}
                 wrapperClassName="w-full aspect-[16/8]"
                 className="w-full h-full object-cover"
               />
@@ -173,7 +174,7 @@ function DestinationPage() {
               to="/tours"
               className="inline-flex items-center justify-center rounded-full bg-gold px-7 py-3.5 text-[12px] font-semibold uppercase tracking-widest text-white transition-colors hover:bg-ink"
             >
-              See all Lisbon tours →
+              See all Amsterdam tours →
             </Link>
           </div>
         </div>

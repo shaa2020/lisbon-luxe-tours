@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/SeoFieldsEditor";
 import { toast } from "sonner";
 
+import { SITE_URL } from "@/config/site";
 export const Route = createFileRoute("/admin/destinations")({
   component: DestinationsAdmin,
 });
@@ -180,7 +181,7 @@ function DestinationsAdmin() {
       <div className="mb-6">
         <h1 className="text-2xl font-display font-bold">Destination pages</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          One page per area you drive to — Alfama, Belém, Sintra, Cascais. These are the pages
+          One page per area you drive to — the Jordaan, the canal ring, Zaanse Schans, Volendam. These are the pages
           people find when they search for a place rather than a tour.
         </p>
       </div>
@@ -400,8 +401,8 @@ function DestinationsAdmin() {
           <SeoFieldsEditor
             value={seo}
             onChange={(patch) => setSeo((prev) => ({ ...prev, ...patch }))}
-            previewUrl={`https://tuktuk24lisbon.com/destinations/${form.slug || "your-page"}`}
-            fallbackTitle={form.name ? `${form.name} Tuk Tuk Tours | Tuk Tuk 24 Lisbon` : undefined}
+            previewUrl={`${SITE_URL}/destinations/${form.slug || "your-page"}`}
+            fallbackTitle={form.name ? `${form.name} Tuk Tuk Tours | Tuk Tuk 24 Amsterdam` : undefined}
             fallbackDescription={form.intro || undefined}
           />
 

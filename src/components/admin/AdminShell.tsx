@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { ROLE_LABELS, type Permission } from "@/lib/permissions";
 import { InstallAppButton } from "@/components/admin/InstallAppButton";
+import { BRAND_TAGLINE } from "@/config/site";
 
 
 type NavItem = {
@@ -236,7 +237,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
         />
         <div className="min-w-0">
           <p className="font-display text-lg font-bold leading-none truncate">{brandName}</p>
-          <p className="text-[11px] text-muted-foreground truncate">Lisbon Tours</p>
+          <p className="text-[11px] text-muted-foreground truncate">{BRAND_TAGLINE}</p>
         </div>
       </div>
 

@@ -14,6 +14,7 @@ import {
 } from "@/lib/bookings-admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 
+import { SITE_URL } from "@/config/site";
 type Booking = {
   id: string;
   customer_name: string;
@@ -63,7 +64,7 @@ export function BookingManagePanel({ booking }: { booking: Booking }) {
   const [reqPct, setReqPct] = useState(20);
   const totalCents = booking.total_estimate != null ? Math.round(Number(booking.total_estimate) * 100) : 0;
   const reqCents = totalCents ? Math.max(1, Math.round((totalCents * reqPct) / 100)) : 0;
-  const payUrl = `https://tuktuk24lisbon.com/booking/pay/${booking.id}`;
+  const payUrl = `${SITE_URL}/booking/pay/${booking.id}`;
   const waText = encodeURIComponent(
     `Hello ${booking.customer_name.split(" ")[0]}! To secure your Tuk Tuk 24 booking, please pay €${(reqCents / 100).toFixed(2)} here: ${payUrl}`,
   );

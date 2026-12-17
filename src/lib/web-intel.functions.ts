@@ -13,6 +13,7 @@ import {
   type UsageSnapshot,
 } from "./web-intel";
 
+import { SITE_DOMAIN } from "@/config/site";
 /** Everything here is manual: no background jobs, no scheduled Firecrawl usage. */
 
 const fc = () => import("./firecrawl.server");
@@ -235,7 +236,7 @@ export const runLeadSearch = createServerFn({ method: "POST" })
       const queries: string[] = [];
       for (const market of data.markets) {
         for (const type of data.leadTypes.slice(0, 4)) {
-          queries.push(`${type} ${MARKET_HINT[market] ?? ""} selling Portugal and Lisbon tours`);
+          queries.push(`${type} ${MARKET_HINT[market] ?? ""} selling Netherlands and Amsterdam tours`);
         }
       }
       const maxQueries = data.mode === "quick" ? 2 : data.mode === "standard" ? 4 : 6;
@@ -305,9 +306,10 @@ export const runLeadSearch = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "You qualify B2B travel-trade leads for TukTuk24, a private tuk tuk tour operator in Lisbon, Portugal. " +
+              "You qualify B2B travel-trade leads for TukTuk24, a private tuk tuk tour operator in Amsterdam, the Netherlands. " +
+              "(The output fields portugal_relevance and lisbon_relevance keep their legacy names: fill them with relevance to the Netherlands and to Amsterdam.) " +
               "Use ONLY the supplied public page content. Never invent a company name, email, phone or fact. " +
-              `If a field is unknown put exactly "${NOT_FOUND}". Set qualified=false for anything that is not a real travel business that could send clients to Lisbon (directories, blogs, job boards, competitors in Lisbon itself).`,
+              `If a field is unknown put exactly "${NOT_FOUND}". Set qualified=false for anything that is not a real travel business that could send clients to Amsterdam (directories, blogs, job boards, competitors in Amsterdam itself).`,
           },
           {
             role: "user",
@@ -371,7 +373,7 @@ export const runLeadSearch = createServerFn({ method: "POST" })
   });
 
 /* ------------------------------------------------------------------ */
-/* Traveller finder (real people asking for a Lisbon tour)             */
+/* Traveller finder (real people asking for an Amsterdam tour)             */
 /* ------------------------------------------------------------------ */
 
 const SOURCE_HINT: Record<string, string> = {
@@ -383,7 +385,7 @@ const SOURCE_HINT: Record<string, string> = {
 
 /** Pages that are offers, not requests — a traveller lead can never come from these. */
 const TRAVELLER_SKIP = [
-  "tuktuk24lisbon.com",
+  SITE_DOMAIN,
   "getyourguide.",
   "viator.",
   "booking.com",
@@ -464,7 +466,7 @@ export const runTravellerSearch = createServerFn({ method: "POST" })
       for (const source of data.sources) {
         for (const intent of data.intents.slice(0, 3)) {
           queries.push(
-            `${intent} Lisbon ${asks[queries.length % asks.length]} ${data.extra ?? ""} ${SOURCE_HINT[source] ?? ""}`.trim(),
+            `${intent} Amsterdam ${asks[queries.length % asks.length]} ${data.extra ?? ""} ${SOURCE_HINT[source] ?? ""}`.trim(),
           );
         }
       }
@@ -529,7 +531,7 @@ export const runTravellerSearch = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "You find real travellers who are publicly asking for a tour, guide or tuk tuk experience in Lisbon, for TukTuk24 (private tuk tuk tours in Lisbon). " +
+              "You find real travellers who are publicly asking for a tour, guide or tuk tuk experience in Amsterdam, for TukTuk24 (private tuk tuk tours in Amsterdam). " +
               "A lead is ONE public post or thread where a person asks for a tour, a guide or recommendations — never a company selling tours, never a review, never an article or listicle. Set qualified=false for those. " +
               "Use ONLY the supplied public page content. Never invent a name, date, group size or fact. " +
               "Use only the public display name or username shown on the post. NEVER collect or guess a personal email address, phone number, home address or any other private personal detail — leave those out entirely. " +
@@ -557,7 +559,7 @@ export const runTravellerSearch = createServerFn({ method: "POST" })
           audience: "traveller",
           company: String(l.display_name).slice(0, 200),
           country: clean(l.country),
-          city: "Lisbon",
+          city: "Amsterdam",
           website: null,
           domain: domainOf(l.source_url),
           business_type: "Traveller request",
@@ -776,8 +778,9 @@ export const runCompanyResearch = createServerFn({ method: "POST" })
             role: "system",
             content:
               (data.kind === "competitor"
-                ? "You analyse a competitor of TukTuk24, a private tuk tuk tour operator in Lisbon. "
-                : "You research a potential travel-trade partner for TukTuk24, a private tuk tuk tour operator in Lisbon. ") +
+                ? "You analyse a competitor of TukTuk24, a private tuk tuk tour operator in Amsterdam. "
+                : "You research a potential travel-trade partner for TukTuk24, a private tuk tuk tour operator in Amsterdam. ") +
+              "(The output fields portugal_relevance and lisbon_relevance keep their legacy names: fill them with relevance to the Netherlands and to Amsterdam.) " +
               `Use ONLY the supplied page content. Never invent contact details or facts. Unknown fields must be exactly "${NOT_FOUND}".`,
           },
           { role: "user", content: `Website: ${url}\n\nPage content:\n${home.slice(0, 40000)}` },
@@ -871,7 +874,7 @@ export const runInsightResearch = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              `You help TukTuk24 (private tuk tuk tours in Lisbon) with ${data.kind === "seo" ? "SEO" : "content"} research. ` +
+              `You help TukTuk24 (private tuk tuk tours in Amsterdam) with ${data.kind === "seo" ? "SEO" : "content"} research. ` +
               "Use ONLY the supplied public pages. Never invent facts, prices or statistics. Always list the source URLs you used.",
           },
           {

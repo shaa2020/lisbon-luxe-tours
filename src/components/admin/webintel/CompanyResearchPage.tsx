@@ -50,7 +50,7 @@ export function CompanyResearchPage({ kind }: { kind: "company" | "competitor" }
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={kind === "competitor" ? "https://example.com" : "Lisbon Travel Co or example.com"}
+            placeholder={kind === "competitor" ? "https://example.com" : "Amsterdam Travel Co or example.com"}
             className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
           />
         </label>
@@ -76,8 +76,8 @@ export function CompanyResearchPage({ kind }: { kind: "company" | "competitor" }
           <Field label="Website" value={result.website} link />
           <ListField label="Tourism services" values={result.tourism_services} />
           <ListField label="Locations served" values={result.locations_served} />
-          <Field label="Portugal relevance" value={result.portugal_relevance} />
-          <Field label="Lisbon relevance" value={result.lisbon_relevance} />
+          <Field label="Netherlands relevance" value={result.portugal_relevance} />
+          <Field label="Amsterdam relevance" value={result.lisbon_relevance} />
           <Field label="Public email" value={result.email} />
           <Field label="Public phone" value={result.phone} />
           <Field label="Contact page" value={result.contact_page} link />

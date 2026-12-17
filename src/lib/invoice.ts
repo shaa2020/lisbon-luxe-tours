@@ -92,7 +92,7 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   set("bold", 21, [255, 255, 255]);
   doc.text(brand.brandName, M, 52);
   set("normal", 8.5, [186, 200, 220]);
-  doc.text("PRIVATE TUK-TUK TOURS  ·  LISBON", M, 68);
+  doc.text("PRIVATE TUK-TUK TOURS  ·  AMSTERDAM", M, 68);
   doc.text(brand.business.addressLine1, M, 86);
   doc.text(brand.business.addressLine2, M, 98);
   doc.text(
@@ -231,7 +231,7 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   const notes = [
     "Thank you for booking with us. Meeting point details are sent on WhatsApp 24 hours before departure.",
     "Free cancellation up to 24 hours before the tour. Cancellations made less than 24 hours before the tour are non-refundable; for rescheduled bookings the original booked date and time is counted.",
-    "* Price includes VAT under the special tour-operator margin scheme (Decreto-Lei 221/85), so no separate VAT breakdown is issued.",
+    "* Price includes Dutch VAT (BTW). Contact us if you need a VAT breakdown for business expenses.",
   ];
   notes.forEach((note) => {
     const lines = doc.splitTextToSize(note, W - 2 * M);

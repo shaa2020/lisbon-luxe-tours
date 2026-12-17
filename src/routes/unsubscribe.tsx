@@ -8,10 +8,10 @@ export const Route = createFileRoute("/unsubscribe")({
   head: () => ({
     meta: [
       { title: "Email preferences · Tuk Tuk 24" },
-      { name: "description", content: "Manage the emails you receive from Tuk Tuk 24 Lisbon." },
+      { name: "description", content: "Manage the emails you receive from Tuk Tuk 24 Amsterdam." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Email preferences · Tuk Tuk 24" },
-      { property: "og:description", content: "Manage the emails you receive from Tuk Tuk 24 Lisbon." },
+      { property: "og:description", content: "Manage the emails you receive from Tuk Tuk 24 Amsterdam." },
     ],
   }),
   errorComponent: () => <Shell title="Something went wrong" body="Please try the link again later." />,
@@ -67,7 +67,7 @@ function UnsubscribePage() {
   if (state === "error") return <Shell title="Something went wrong" body="Please try again in a moment." />;
 
   return (
-    <Shell title="Unsubscribe" body="Stop receiving emails from Tuk Tuk 24 Lisbon?">
+    <Shell title="Unsubscribe" body="Stop receiving emails from Tuk Tuk 24 Amsterdam?">
       <button
         onClick={confirm}
         className="mt-6 inline-block px-7 py-3 rounded-full bg-ink text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-gold transition"
