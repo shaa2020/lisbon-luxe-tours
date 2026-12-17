@@ -1,19 +1,28 @@
 import { SITE_URL } from "@/config/site";
-export const LOCALES = ["en", "pt", "es"] as const;
-export type Locale = (typeof LOCALES)[number];
+/** Every language the code knows about. */
+export const SUPPORTED_LOCALES = ["en", "nl", "de"] as const;
+export type Locale = (typeof SUPPORTED_LOCALES)[number];
+
+/**
+ * Languages that are LIVE on the site (URL prefixes, switcher, sitemap, hreflang).
+ * Dutch and German switch on by adding them here AFTER the translation scripts
+ * have run — see AMSTERDAM-SETUP.md, "Turn on Dutch and German":
+ *   export const LOCALES: readonly Locale[] = ["en", "nl", "de"];
+ */
+export const LOCALES: readonly Locale[] = ["en"];
 export const DEFAULT_LOCALE: Locale = "en";
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: "EN",
-  pt: "PT",
-  es: "ES",
+  nl: "NL",
+  de: "DE",
 };
 
 /** html lang values for each locale */
 export const LOCALE_HTML_LANG: Record<Locale, string> = {
   en: "en",
-  pt: "pt-PT",
-  es: "es",
+  nl: "nl",
+  de: "de",
 };
 
 export function isLocale(v: string | undefined | null): v is Locale {

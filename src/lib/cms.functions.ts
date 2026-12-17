@@ -8,7 +8,7 @@ import {
   fetchSiteSettings,
 } from "./cms.server";
 
-const localeSchema = z.enum(["en", "pt", "es"]).default("en");
+const localeSchema = z.enum(["en", "nl", "de"]).default("en");
 const localeInput = z.object({ locale: localeSchema }).parse;
 
 export const getPublishedTours = createServerFn({ method: "GET" })

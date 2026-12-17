@@ -29,12 +29,14 @@ export const Route = createFileRoute("/amsterdam-cruise-port-tours")({
       { title: "Amsterdam Cruise Port Tours — Private Tuk Tuk Shore Excursions | TukTuk24" },
       {
         name: "description",
-        content: "Private shore excursions from Passenger Terminal Amsterdam: the canal ring, the Jordaan and the Museum Quarter by tuk-tuk, with pick-up at the terminal and a guaranteed return before all-aboard.",
+        content:
+          "Private shore excursions from Passenger Terminal Amsterdam: the canal ring, the Jordaan and the Museum Quarter by tuk-tuk, with pick-up at the terminal and a guaranteed return before all-aboard.",
       },
       { property: "og:title", content: "Amsterdam Cruise Port Tours by Tuk Tuk | TukTuk24" },
       {
         property: "og:description",
-        content: "Pick-up at Passenger Terminal Amsterdam, the canals and the Jordaan, back on board with time to spare.",
+        content:
+          "Pick-up at Passenger Terminal Amsterdam, the canals and the Jordaan, back on board with time to spare.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +72,9 @@ export const Route = createFileRoute("/amsterdam-cruise-port-tours")({
         "Book direct, no agency fee",
       ]}
       filterTours={(t) =>
-        /city|canal|jordaan|highlights|historic|museum|2 hour|3 hour/i.test(`${t.title} ${t.category} ${t.tagline}`)
+        /city|canal|jordaan|highlights|historic|museum|2 hour|3 hour/i.test(
+          `${t.title} ${t.category} ${t.tagline}`,
+        )
       }
       toursHeading="Shore excursions that fit a port day"
       toursSubheading="Short, private routes built for cruise passengers. Prices are per person with a minimum of 2 guests."

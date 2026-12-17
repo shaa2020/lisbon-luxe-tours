@@ -5,7 +5,7 @@ import {
   fetchPublishedDestinations,
 } from "./destinations.server";
 
-const localeSchema = z.enum(["en", "pt", "es"]).default("en");
+const localeSchema = z.enum(["en", "nl", "de"]).default("en");
 
 export const getPublishedDestinations = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ locale: localeSchema }).parse((data ?? {}) as Record<string, unknown>))

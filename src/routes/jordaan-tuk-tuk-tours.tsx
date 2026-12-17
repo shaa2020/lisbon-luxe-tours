@@ -30,15 +30,20 @@ const FAQS: LandingFaq[] = [
 export const Route = createFileRoute("/jordaan-tuk-tuk-tours")({
   head: () => ({
     meta: [
-      { title: "Jordaan Tuk Tuk Tours — Private Rides Through Amsterdam's Prettiest Quarter | TukTuk24" },
+      {
+        title:
+          "Jordaan Tuk Tuk Tours — Private Rides Through Amsterdam's Prettiest Quarter | TukTuk24",
+      },
       {
         name: "description",
-        content: "Private Jordaan tuk tuk tours in Amsterdam: the Prinsengracht and Bloemgracht, hidden hofjes, the Westerkerk and Noordermarkt. Local drivers, hotel pick-up.",
+        content:
+          "Private Jordaan tuk tuk tours in Amsterdam: the Prinsengracht and Bloemgracht, hidden hofjes, the Westerkerk and Noordermarkt. Local drivers, hotel pick-up.",
       },
       { property: "og:title", content: "Jordaan Tuk Tuk Tours in Amsterdam | TukTuk24" },
       {
         property: "og:description",
-        content: "Canals, gabled houses, hidden courtyards and markets — the Jordaan by private electric tuk-tuk with a local driver.",
+        content:
+          "Canals, gabled houses, hidden courtyards and markets — the Jordaan by private electric tuk-tuk with a local driver.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -74,7 +79,9 @@ export const Route = createFileRoute("/jordaan-tuk-tuk-tours")({
         "Hotel pick-up available",
       ]}
       filterTours={(t) =>
-        /jordaan|canal|city|highlights|historic|old town/i.test(`${t.title} ${t.category} ${t.tagline}`)
+        /jordaan|canal|city|highlights|historic|old town/i.test(
+          `${t.title} ${t.category} ${t.tagline}`,
+        )
       }
       toursHeading="Tours that cover the Jordaan"
       toursSubheading="Every route below passes through the Jordaan and the western canal belt. Prices are per person with a minimum of 2 guests."

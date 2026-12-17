@@ -25,12 +25,14 @@ export const Route = createFileRoute("/volendam-marken-private-tours")({
       { title: "Volendam & Marken Private Tours from Amsterdam | TukTuk24" },
       {
         name: "description",
-        content: "Private Volendam and Marken day trips from Amsterdam: the harbour, smoked fish, traditional costume, the Marken lighthouse and the countryside of Waterland. Hotel pick-up.",
+        content:
+          "Private Volendam and Marken day trips from Amsterdam: the harbour, smoked fish, traditional costume, the Marken lighthouse and the countryside of Waterland. Hotel pick-up.",
       },
       { property: "og:title", content: "Volendam & Marken Private Tours from Amsterdam" },
       {
         property: "og:description",
-        content: "Fishing villages, wooden houses and the Waterland polders — private, with hotel pick-up from Amsterdam.",
+        content:
+          "Fishing villages, wooden houses and the Waterland polders — private, with hotel pick-up from Amsterdam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -66,7 +68,9 @@ export const Route = createFileRoute("/volendam-marken-private-tours")({
         "Hotel pick-up & drop-off",
       ]}
       filterTours={(t) =>
-        /volendam|marken|edam|waterland|countryside|village|day trip/i.test(`${t.title} ${t.category} ${t.tagline}`)
+        /volendam|marken|edam|waterland|countryside|village|day trip/i.test(
+          `${t.title} ${t.category} ${t.tagline}`,
+        )
       }
       toursHeading="Village & countryside day trips"
       toursSubheading="Private trips out of Amsterdam. Prices are per person with a minimum of 2 guests."

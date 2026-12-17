@@ -2,8 +2,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const locale = process.argv[2];
-const NAMES = { pt: "European Portuguese (pt-PT)", es: "Spanish (Spain)" };
-if (!NAMES[locale]) throw new Error("usage: node scripts/i18n-translate.mjs pt|es");
+const NAMES = { nl: "Dutch (Netherlands)", de: "German (Germany)" };
+if (!NAMES[locale]) throw new Error("usage: node scripts/i18n-translate.mjs nl|de");
 
 const strings = JSON.parse(readFileSync("/tmp/strings.json", "utf8"));
 const existingPath = `src/lib/i18n/auto.${locale}.ts`;
@@ -33,8 +33,8 @@ for (let i = 0; i < todo.length; i += BATCH) {
         {
           role: "system",
           content:
-            `You translate website UI copy into ${NAMES[locale]} for a family-run private tuk-tuk tour company in Lisbon. ` +
-            "Keep the brand name 'Tuk Tuk 24', place names (Lisbon->Lisboa where natural in Portuguese/Spanish, Alfama, Belém, Sintra, Cascais, Cabo da Roca), prices, numbers, emoji, arrows (→) and punctuation. " +
+            `You translate website UI copy into ${NAMES[locale]} for a private tuk-tuk tour company in Amsterdam. ` +
+            "Keep the brand name 'Tuk Tuk 24', place names (Amsterdam, Jordaan, Zaanse Schans, Volendam, Marken, Keukenhof, Rijksmuseum; use the local form where natural), prices, numbers, emoji, arrows (→) and punctuation. " +
             "Keep the tone warm, natural and professional — never literal machine wording. Preserve capitalisation style (ALL CAPS stays ALL CAPS). Do not add or remove information. " +
             'Reply with JSON only: {"translations": {"<source>": "<translation>"}} containing every source string exactly as given as the key.',
         },

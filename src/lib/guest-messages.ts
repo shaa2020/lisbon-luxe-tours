@@ -50,7 +50,7 @@ export function fillTemplate(
     meeting_point: meeting,
     map_link: mapLink,
     guide_name: guide?.name || "our guide",
-    guide_phone: guide?.whatsapp || guide?.phone || "+351 our team",
+    guide_phone: guide?.whatsapp || guide?.phone || "our team",
     balance_due: euro(dueCents),
     balance_line: dueCents > 0 ? `Balance to pay on the day: ${euro(dueCents)}. ` : "",
     reference: b.booking_reference || String(b.id).slice(0, 8).toUpperCase(),

@@ -29,12 +29,14 @@ export const Route = createFileRoute("/zaanse-schans-private-tours")({
       { title: "Zaanse Schans Private Tours from Amsterdam — Windmills & Dutch Villages" },
       {
         name: "description",
-        content: "Private Zaanse Schans day trips from Amsterdam: working windmills, clog and cheese makers, wooden Zaan houses, with Volendam and Marken as options. Hotel pick-up, no coach groups.",
+        content:
+          "Private Zaanse Schans day trips from Amsterdam: working windmills, clog and cheese makers, wooden Zaan houses, with Volendam and Marken as options. Hotel pick-up, no coach groups.",
       },
       { property: "og:title", content: "Zaanse Schans Private Tours from Amsterdam" },
       {
         property: "og:description",
-        content: "Windmills, cheese, clogs and the old Dutch countryside — private, with hotel pick-up from Amsterdam.",
+        content:
+          "Windmills, cheese, clogs and the old Dutch countryside — private, with hotel pick-up from Amsterdam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +72,9 @@ export const Route = createFileRoute("/zaanse-schans-private-tours")({
         "Volendam & Marken option",
       ]}
       filterTours={(t) =>
-        /zaanse|windmill|countryside|village|volendam|marken|day trip/i.test(`${t.title} ${t.category} ${t.tagline}`)
+        /zaanse|windmill|countryside|village|volendam|marken|day trip/i.test(
+          `${t.title} ${t.category} ${t.tagline}`,
+        )
       }
       toursHeading="Windmill & countryside tours"
       toursSubheading="Private trips out of Amsterdam in a comfortable vehicle. Prices are per person with a minimum of 2 guests."

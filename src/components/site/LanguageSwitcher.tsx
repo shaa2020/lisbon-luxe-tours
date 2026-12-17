@@ -3,8 +3,8 @@ import { LOCALES, LOCALE_LABELS, localePath, splitLocalePath, type Locale } from
 
 const NAMES: Record<Locale, string> = {
   en: "English",
-  pt: "Português",
-  es: "Español",
+  nl: "Nederlands",
+  de: "Deutsch",
 };
 
 function switchTo(locale: Locale) {
@@ -14,9 +14,10 @@ function switchTo(locale: Locale) {
   window.location.assign(target);
 }
 
-/** Compact EN · PT · ES switcher. Full page load so server content reloads in the new language. */
+/** Compact language switcher (hidden while only one language is live). Full page load so server content reloads in the new language. */
 export function LanguageSwitcher({ className = "" }: { className?: string }) {
   const active = useLocale();
+  if (LOCALES.length < 2) return null;
   return (
     <div className={`flex items-center gap-1 ${className}`} role="group" aria-label="Language">
       {LOCALES.map((l, i) => (

@@ -29,12 +29,14 @@ export const Route = createFileRoute("/amsterdam-private-tours")({
       { title: "Amsterdam Private Tours by Tuk-Tuk — Canals, Jordaan & Museum Quarter" },
       {
         name: "description",
-        content: "Private tuk-tuk tours of Amsterdam: the UNESCO canal ring, the Jordaan, the Museum Quarter, De Pijp and the waterfront. Your group only, local drivers, hotel pick-up.",
+        content:
+          "Private tuk-tuk tours of Amsterdam: the UNESCO canal ring, the Jordaan, the Museum Quarter, De Pijp and the waterfront. Your group only, local drivers, hotel pick-up.",
       },
       { property: "og:title", content: "Amsterdam Private Tuk-Tuk Tours | TukTuk24" },
       {
         property: "og:description",
-        content: "The canal ring, the Jordaan and the Museum Quarter — private, with a local driver.",
+        content:
+          "The canal ring, the Jordaan and the Museum Quarter — private, with a local driver.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -69,9 +71,7 @@ export const Route = createFileRoute("/amsterdam-private-tours")({
         "Private — your group only",
         "Hotel pick-up available",
       ]}
-      filterTours={(t) =>
-        /./i.test(`${t.title} ${t.category} ${t.tagline}`)
-      }
+      filterTours={(t) => /./i.test(`${t.title} ${t.category} ${t.tagline}`)}
       toursHeading="Private Amsterdam tours"
       toursSubheading="Every tour is private to your group. Prices are per person with a minimum of 2 guests."
       sections={[

@@ -1,10 +1,10 @@
 import type { Locale } from "./core";
-import { AUTO_PT } from "./auto.pt";
-import { AUTO_ES } from "./auto.es";
+import { AUTO_NL } from "./auto.nl";
+import { AUTO_DE } from "./auto.de";
 
 const DICTS: Partial<Record<Locale, Record<string, string>>> = {
-  pt: AUTO_PT,
-  es: AUTO_ES,
+  nl: AUTO_NL,
+  de: AUTO_DE,
 };
 
 export function getAutoDict(locale: Locale): Record<string, string> | null {

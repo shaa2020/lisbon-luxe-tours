@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, isLocale, localePath, splitLocalePath, type Locale } fr
 export type LocaleState = { current: Locale };
 
 /**
- * Locale prefix routing (/pt, /es) without duplicating any route file.
+ * Locale prefix routing (/nl, /de) without duplicating any route file.
  *
  * `input`  — strips the locale prefix before the router matches a route.
  * `output` — puts the prefix back on every URL the router writes to history,

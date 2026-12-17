@@ -29,12 +29,14 @@ export const Route = createFileRoute("/keukenhof-tulip-tours")({
       { title: "Keukenhof & Tulip Field Private Tours from Amsterdam | TukTuk24" },
       {
         name: "description",
-        content: "Private Keukenhof tours from Amsterdam in tulip season: the gardens, the bulb fields around Lisse and the flower route, with hotel pick-up and no coach groups.",
+        content:
+          "Private Keukenhof tours from Amsterdam in tulip season: the gardens, the bulb fields around Lisse and the flower route, with hotel pick-up and no coach groups.",
       },
       { property: "og:title", content: "Keukenhof & Tulip Field Tours from Amsterdam" },
       {
         property: "og:description",
-        content: "Keukenhof gardens and the striped bulb fields of Lisse — private, with hotel pick-up from Amsterdam.",
+        content:
+          "Keukenhof gardens and the striped bulb fields of Lisse — private, with hotel pick-up from Amsterdam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

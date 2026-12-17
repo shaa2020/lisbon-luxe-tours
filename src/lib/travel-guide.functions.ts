@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { DEFAULT_LOCALE, LOCALES } from "./i18n/core";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./i18n/core";
 
-const localeInput = z.object({ locale: z.enum(LOCALES).optional() });
+const localeInput = z.object({ locale: z.enum(SUPPORTED_LOCALES).optional() });
 import {
   fetchGuideBySlug,
   fetchGuideCategories,
@@ -29,7 +29,7 @@ export const getPublishedGuideSlugs = createServerFn({ method: "GET" }).handler(
 
 export const getGuideBySlug = createServerFn({ method: "GET" })
   .inputValidator((data) =>
-    z.object({ slug: z.string().min(1).max(160), locale: z.enum(LOCALES).optional() }).parse(data),
+    z.object({ slug: z.string().min(1).max(160), locale: z.enum(SUPPORTED_LOCALES).optional() }).parse(data),
   )
   .handler(async ({ data }) => {
     return fetchGuideBySlug(data.slug, data.locale ?? DEFAULT_LOCALE);

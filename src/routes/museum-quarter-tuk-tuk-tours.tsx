@@ -29,12 +29,14 @@ export const Route = createFileRoute("/museum-quarter-tuk-tuk-tours")({
       { title: "Museum Quarter Tuk Tuk Tours — Rijksmuseum, Van Gogh & Vondelpark | TukTuk24" },
       {
         name: "description",
-        content: "Private tuk tuk tours of Amsterdam's Museum Quarter: the Rijksmuseum, Van Gogh Museum, Museumplein, Vondelpark and the Golden Bend. Local drivers, hotel pick-up.",
+        content:
+          "Private tuk tuk tours of Amsterdam's Museum Quarter: the Rijksmuseum, Van Gogh Museum, Museumplein, Vondelpark and the Golden Bend. Local drivers, hotel pick-up.",
       },
       { property: "og:title", content: "Museum Quarter Tuk Tuk Tours in Amsterdam | TukTuk24" },
       {
         property: "og:description",
-        content: "Rijksmuseum, Van Gogh Museum, Vondelpark and the Golden Bend — by private electric tuk-tuk.",
+        content:
+          "Rijksmuseum, Van Gogh Museum, Vondelpark and the Golden Bend — by private electric tuk-tuk.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +72,9 @@ export const Route = createFileRoute("/museum-quarter-tuk-tuk-tours")({
         "Drop-off for your museum slot",
       ]}
       filterTours={(t) =>
-        /museum|rijks|van gogh|vondel|city|highlights|grand/i.test(`${t.title} ${t.category} ${t.tagline}`)
+        /museum|rijks|van gogh|vondel|city|highlights|grand/i.test(
+          `${t.title} ${t.category} ${t.tagline}`,
+        )
       }
       toursHeading="Tours that cover the Museum Quarter"
       toursSubheading="Routes that pass Museumplein, Vondelpark and the Golden Bend. Prices are per person with a minimum of 2 guests."

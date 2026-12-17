@@ -36,7 +36,7 @@ export const Route = createFileRoute("/tours/pricing-guide")({
               name: "How much does a tuk-tuk tour in Amsterdam cost?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Our private tuk-tuk tours in Amsterdam are priced per person, with a minimum of 2 guests per booking. Short 1–2 hour city routes start at the lower end of our price list, while half-day and full-day trips to Sintra, Belém or Cascais cost more because of distance and driver time.",
+                text: "Our private tuk-tuk tours in Amsterdam are priced per person, with a minimum of 2 guests per booking. Short 1–2 hour city routes start at the lower end of our price list, while half-day and full-day trips to Zaanse Schans, Volendam or Keukenhof cost more because of distance and driver time.",
               },
             },
             {
