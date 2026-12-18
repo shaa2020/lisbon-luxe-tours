@@ -206,7 +206,7 @@ export function ReviewsSection({
           {reviews.map((r) => (
             <article
               key={r.id}
-              className="p-6 rounded-2xl border border-border bg-white hover:shadow-[0_10px_30px_rgba(30,58,95,0.06)] transition-shadow"
+              className="p-6 rounded-2xl border border-border bg-white hover:shadow-[0_10px_30px_rgba(10,10,10,0.06)] transition-shadow"
             >
               <div className="flex items-center justify-between mb-3">
                 <StarRating value={r.rating} readOnly size={16} />

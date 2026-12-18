@@ -33,7 +33,7 @@ export function DurationOptions({
             className={cn(
               "w-full text-left rounded-[4px] border px-4 py-3.5 transition-all duration-200",
               selected
-                ? "border-gold bg-gold/5 shadow-[0_2px_10px_rgba(43,182,247,0.15)]"
+                ? "border-gold bg-gold/5 shadow-[0_2px_10px_rgba(215,25,32,0.15)]"
                 : "border-border bg-paper hover:border-gold/60",
             )}
           >

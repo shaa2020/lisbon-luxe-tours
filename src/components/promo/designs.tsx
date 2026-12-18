@@ -124,7 +124,7 @@ const CTA_LIGHT =
 
 function ClassicGold(v: PromoViewProps) {
   return (
-    <Bar className="bg-gold text-white shadow-[0_-10px_34px_rgba(30,58,95,0.28)]">
+    <Bar className="bg-gold text-white shadow-[0_-10px_34px_rgba(10,10,10,0.28)]">
       <Text p={v.p} />
       <Code p={v.p} onCopy={v.onCopy} className={PILL_LIGHT} />
       <Cta p={v.p} onCta={v.onCta} className={CTA_LIGHT} />
@@ -256,7 +256,7 @@ function SplitColour(v: PromoViewProps) {
 
 function TilePattern(v: PromoViewProps) {
   return (
-    <Bar className="relative bg-[#0F2C4C] text-white [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.16)_1px,transparent_0)] [background-size:14px_14px]">
+    <Bar className="relative bg-[#0a0a0a] text-white [background-image:radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.16)_1px,transparent_0)] [background-size:14px_14px]">
       <Text p={v.p} sub="text-white/70" />
       <Code p={v.p} onCopy={v.onCopy} className={PILL_LIGHT} />
       <Cta p={v.p} onCta={v.onCta} className={CTA_LIGHT} />
@@ -278,7 +278,7 @@ function Glass(v: PromoViewProps) {
 
 function StickyFooterOffer(v: PromoViewProps) {
   return (
-    <div className="relative w-full bg-ink text-white shadow-[0_-8px_30px_rgba(30,58,95,0.3)]">
+    <div className="relative w-full bg-ink text-white shadow-[0_-8px_30px_rgba(10,10,10,0.3)]">
       <div className="container-x flex items-center gap-3 py-2.5 pr-9">
         <Tag className="w-4 h-4 text-gold shrink-0" />
         <div className="min-w-0 flex-1 text-left">
@@ -319,11 +319,11 @@ function InlineWrap({ children, className = "" }: { children: ReactNode; classNa
 function FeatureCard(v: PromoViewProps) {
   return (
     <InlineWrap>
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-white shadow-[0_18px_50px_rgba(30,58,95,0.08)] grid md:grid-cols-[1.1fr_1.4fr]">
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-white shadow-[0_18px_50px_rgba(10,10,10,0.08)] grid md:grid-cols-[1.1fr_1.4fr]">
         {v.p.image_url ? (
           <img src={v.p.image_url} alt="" className="h-48 md:h-full w-full object-cover" loading="lazy" />
         ) : (
-          <div className="h-32 md:h-full bg-[linear-gradient(140deg,#1E3A5F,#2BB6F7)]" />
+          <div className="h-32 md:h-full bg-[linear-gradient(140deg,#0a0a0a,#d71920)]" />
         )}
         <div className="p-6 md:p-9">
           {v.p.badge_text && (
@@ -386,7 +386,7 @@ function PosterStrip(v: PromoViewProps) {
         {v.p.image_url ? (
           <img src={v.p.image_url} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         ) : (
-          <div className="absolute inset-0 bg-[linear-gradient(120deg,#1E3A5F,#0F2C4C)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(120deg,#0a0a0a,#0a0a0a)]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent" />
         <div className="relative p-7 md:p-10 text-white max-w-2xl">

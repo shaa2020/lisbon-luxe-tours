@@ -219,8 +219,8 @@ function ManageBookingPage() {
                     className="flex items-center justify-between p-4 border border-border rounded-[2px] hover:border-gold transition-colors text-left"
                   >
                     <span className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-full bg-[#25D366]/10 grid place-items-center">
-                        <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                      <span className="w-8 h-8 rounded-full bg-ink/5 grid place-items-center">
+                        <MessageCircle className="w-4 h-4 text-ink" />
                       </span>
                       <span>
                         <span className="block text-sm font-medium text-ink">Message us</span>
@@ -280,7 +280,7 @@ function ManageBookingPage() {
                       </button>
                     </div>
                     {newGuests <= booking.guests && (
-                      <p className="text-xs text-red-600 mt-2">New guest count must be higher than current.</p>
+                      <p className="text-xs text-gold mt-2">New guest count must be higher than current.</p>
                     )}
                   </div>
                 )}

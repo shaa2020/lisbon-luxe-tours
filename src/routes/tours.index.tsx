@@ -218,7 +218,7 @@ function ToursPage() {
       </header>
 
       {/* STICKY FILTER BAR */}
-      <div className="sticky top-[78px] z-30 bg-white border-b border-border shadow-[0_4px_15px_rgba(30,58,95,0.05)]">
+      <div className="sticky top-[78px] z-30 bg-white border-b border-border shadow-[0_4px_15px_rgba(10,10,10,0.05)]">
         <div className="container-x py-4 flex flex-col gap-3">
           <div className="flex flex-row gap-2 items-center md:justify-between">
             <div className="relative flex-1 md:max-w-md">
@@ -548,7 +548,7 @@ function FilterChip({
       onClick={onClick}
       className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-widest transition-all border flex items-center gap-2 ${
         active
-          ? "bg-gold text-white border-gold shadow-[0_6px_15px_rgba(43,182,247,0.3)]"
+          ? "bg-gold text-white border-gold shadow-[0_6px_15px_rgba(215,25,32,0.3)]"
           : "bg-white border-border text-ink hover:border-gold hover:text-gold"
       }`}
     >
@@ -571,7 +571,7 @@ function TourGridCard({
   const included = (tour.included ?? []).slice(0, 3);
 
   return (
-    <article className="group bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(30,58,95,0.06)] hover:shadow-[0_20px_40px_rgba(30,58,95,0.12)] hover:-translate-y-1 transition-all duration-500 flex flex-col">
+    <article className="group bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(10,10,10,0.06)] hover:shadow-[0_20px_40px_rgba(10,10,10,0.12)] hover:-translate-y-1 transition-all duration-500 flex flex-col">
       <Link to="/tours/$slug" params={{ slug: tour.slug }} className="relative block aspect-[16/10] overflow-hidden">
         <MediaImage
           src={tour.image}
@@ -585,7 +585,7 @@ function TourGridCard({
           </span>
         )}
         {pricing.onSale && (
-          <span className={`absolute left-3 ${tour.featured ? "top-10" : "top-3"} bg-red-600 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-sm shadow-md`}>
+          <span className={`absolute left-3 ${tour.featured ? "top-10" : "top-3"} bg-gold text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-sm shadow-md`}>
             −{pricing.discountPct}% Sale
           </span>
         )}
@@ -643,7 +643,7 @@ function TourGridCard({
             <button
               type="button"
               onClick={onBook}
-              className="px-5 py-2.5 rounded-full bg-gold text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(43,182,247,0.3)]"
+              className="px-5 py-2.5 rounded-full bg-gold text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(215,25,32,0.3)]"
             >
               Book →
             </button>

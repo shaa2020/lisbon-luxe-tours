@@ -81,7 +81,7 @@ export function LandingPage(props: LandingPageProps) {
               <WhatsappInline
                 location={props.id + "_hero"}
                 message={props.whatsappMessage}
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-[#25D366] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-[#25D366]/20 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-white/40 text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-white/10 transition-colors"
               >
                 WhatsApp us
               </WhatsappInline>
@@ -131,7 +131,7 @@ export function LandingPage(props: LandingPageProps) {
         <ul className="space-y-2 max-w-2xl">
           {CANCELLATION_POLICY_BULLETS.map((b) => (
             <li key={b.text} className="flex gap-3 text-[15px] text-body">
-              <span className={b.ok ? "text-green-600" : "text-red-600"}>{b.ok ? "✓" : "✕"}</span>
+              <span className={b.ok ? "text-ink" : "text-gold"}>{b.ok ? "✓" : "✕"}</span>
               {b.text}
             </li>
           ))}
@@ -174,7 +174,7 @@ export function LandingPage(props: LandingPageProps) {
             <WhatsappInline
               location={props.id + "_footer"}
               message={props.whatsappMessage}
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-[#25D366] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-[#25D366]/20 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-white/40 text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-white/10 transition-colors"
             >
               WhatsApp us
             </WhatsappInline>

@@ -132,18 +132,18 @@ function Hero() {
 
       <div className="relative h-full container-x flex flex-col justify-end pt-[130px] pb-14 md:pb-20">
         <div className="max-w-2xl">
-          <p className="text-white/75 text-[13px] font-medium tracking-wide mb-4">
+          <p className="text-white/75 text-[13px] font-medium tracking-wide mb-4 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:100ms]">
             Private day tours · from Amsterdam
           </p>
-          <h1 className="font-display text-white font-semibold leading-[1.05] tracking-tight text-[40px] sm:text-[52px] md:text-[64px]">
+          <h1 className="font-display text-white font-semibold leading-[1.05] tracking-tight text-[40px] sm:text-[52px] md:text-[64px] animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:200ms]">
             See the Netherlands with your own driver.
           </h1>
-          <p className="mt-5 text-white/85 text-[16px] md:text-[18px] leading-relaxed max-w-xl">
+          <p className="mt-5 text-white/85 text-[16px] md:text-[18px] leading-relaxed max-w-xl animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:320ms]">
             Windmills, fishing villages, tulip fields and old Dutch towns. We pick you up at your
             hotel and drive at your pace. One price for your group of up to {GROUP_MAX_GUESTS}.
           </p>
 
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:440ms]">
             <Link
               to="/tours"
               onClick={() => trackBookingCtaClick("home_hero")}
@@ -160,7 +160,7 @@ function Hero() {
             </WhatsappInline>
           </div>
 
-          <dl className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 max-w-2xl border-t border-white/20 pt-6">
+          <dl className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 max-w-2xl border-t border-white/20 pt-6 animate-[fade-up_1s_var(--ease-out-expo)_both] [animation-delay:560ms]">
             {[
               { k: "From", v: fromPrice ? `€${fromPrice} / group` : "Group price" },
               { k: "Group size", v: `1–${GROUP_MAX_GUESTS} guests` },

@@ -346,7 +346,7 @@ function GuideArticlePage() {
                       onClick={() =>
                         trackEvent("guide_tour_click", { guide_slug: guide.slug, tour_slug: t.slug })
                       }
-                      className="group overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(30,58,95,0.12)]"
+                      className="group overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(10,10,10,0.12)]"
                     >
                       <div className="aspect-[4/3] overflow-hidden bg-cloud">
                         {t.image_url ? (

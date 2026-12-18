@@ -63,7 +63,7 @@ export function ExitPopup() {
         className="absolute inset-0 bg-ink/60 backdrop-blur-sm cursor-default"
         onClick={() => setOpen(false)}
       />
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-[0_40px_90px_rgba(10,20,35,0.35)] animate-[scale-in_0.5s_var(--ease-out-expo)_both]">
+      <div className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-[0_40px_90px_rgba(0,0,0,0.35)] animate-[scale-in_0.5s_var(--ease-out-expo)_both]">
         <button
           onClick={() => setOpen(false)}
           aria-label="Dismiss"
@@ -102,7 +102,7 @@ export function ExitPopup() {
             href={waHref}
             target="_blank"
             rel="noreferrer"
-            className="flex-1 inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-[#25D366] text-ink text-[12px] font-semibold uppercase tracking-widest hover:bg-[#25D366]/10 transition-colors"
+            className="flex-1 inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-ink/20 text-ink text-[12px] font-semibold uppercase tracking-widest hover:border-ink transition-colors"
           >
             WhatsApp us
           </a>

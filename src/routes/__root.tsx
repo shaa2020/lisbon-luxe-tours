@@ -16,6 +16,7 @@ import { AutoTranslate } from "@/components/site/AutoTranslate";
 import { Toaster } from "@/components/ui/sonner";
 import { ExitPopup } from "@/components/site/ExitPopup";
 import { PromoSlot } from "@/components/promo/PromoSlot";
+import { SiteMotion } from "@/components/site/SiteMotion";
 import { gtmHeadScript, GtmNoScript, GtmPageViews, gtagSrc, gtagInitScript } from "@/components/analytics/Gtm";
 
 import appCss from "../styles.css?url";
@@ -103,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
 
       { property: "og:image", content: `${SITE_URL}/social-banner.jpg` },
       { name: "twitter:image", content: `${SITE_URL}/social-banner.jpg` },
-      { name: "theme-color", content: "#1e3a5f" },
+      { name: "theme-color", content: "#0a0a0a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: `${BRAND_NAME}` },
@@ -229,7 +230,9 @@ function RootComponent() {
       <AutoTranslate />
       <AuthProvider>
         <GtmPageViews />
-        <Outlet />
+        <SiteMotion>
+          <Outlet />
+        </SiteMotion>
         <ExitPopup />
         <PromoSlot placement="overlay" />
         <Toaster />

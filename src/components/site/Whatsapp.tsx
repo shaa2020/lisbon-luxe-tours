@@ -41,7 +41,7 @@ export function WhatsappInline({
       onClick={() => trackWhatsappClick(location)}
       className={
         className ||
-        "inline-flex items-center justify-center gap-2 w-full py-3 rounded-[2px] border border-[#25D366] text-[#128C7E] text-[11px] uppercase tracking-[0.15em] font-medium hover:bg-[#25D366]/10 transition-colors"
+        "inline-flex items-center justify-center gap-2 w-full py-3 rounded-[2px] border border-ink/20 text-ink text-[11px] uppercase tracking-[0.15em] font-medium hover:border-ink transition-colors"
       }
     >
       <WhatsappIcon className="w-4 h-4" />
@@ -115,7 +115,7 @@ export function WhatsappFab() {
       </div>
 
       {showPrompt && (
-        <div className="hidden lg:block fixed bottom-24 right-6 z-40 max-w-[240px] rounded-xl bg-white border border-border shadow-[0_12px_40px_rgba(30,58,95,0.18)] p-3 animate-fade-in">
+        <div className="hidden lg:block fixed bottom-24 right-6 z-40 max-w-[240px] rounded-xl bg-white border border-border shadow-[0_12px_40px_rgba(10,10,10,0.18)] p-3 animate-fade-in">
           <button
             onClick={dismiss}
             aria-label="Dismiss WhatsApp message"
@@ -134,7 +134,7 @@ export function WhatsappFab() {
               trackWhatsappClick("smart_prompt");
               dismiss();
             }}
-            className="mt-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#128C7E]"
+            className="mt-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold"
           >
             <WhatsappIcon className="w-3.5 h-3.5" /> Start chat
           </a>
@@ -148,7 +148,7 @@ export function WhatsappFab() {
         rel="noreferrer"
         aria-label="Chat on WhatsApp"
         onClick={() => trackWhatsappClick("floating_button")}
-        className="hidden lg:flex fixed bottom-6 right-6 z-40 size-14 rounded-full bg-[#25D366] text-white items-center justify-center shadow-[0_10px_30px_rgba(37,211,102,0.4)] hover:scale-110 transition-transform"
+        className="hidden lg:flex fixed bottom-6 right-6 z-40 size-14 rounded-full bg-ink text-white items-center justify-center shadow-[0_10px_30px_rgba(10,10,10,0.3)] hover:bg-gold hover:scale-105 transition-[transform,background-color] duration-300"
       >
         <WhatsappIcon className="w-7 h-7" />
       </a>

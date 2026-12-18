@@ -70,7 +70,7 @@ function JournalPage() {
             <Link
               to="/journal/$slug"
               params={{ slug: featured.slug }}
-              className="grid lg:grid-cols-[1.2fr_0.8fr] overflow-hidden rounded-xl bg-white border border-border shadow-[0_10px_30px_rgba(30,58,95,0.08)]"
+              className="grid lg:grid-cols-[1.2fr_0.8fr] overflow-hidden rounded-xl bg-white border border-border shadow-[0_10px_30px_rgba(10,10,10,0.08)]"
             >
               <div className="aspect-[16/11] lg:aspect-auto min-h-[280px]">
                 <MediaImage src={featured.image} alt={featured.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover" />
@@ -95,7 +95,7 @@ function JournalPage() {
               {rest.map((post) => (
                 <article
                   key={post.slug}
-                  className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(30,58,95,0.06)]"
+                  className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(10,10,10,0.06)]"
                 >
                   <Link to="/journal/$slug" params={{ slug: post.slug }} className="block aspect-[16/10] overflow-hidden">
                     <MediaImage src={post.image} alt={post.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover transition-transform duration-700 hover:scale-105" />

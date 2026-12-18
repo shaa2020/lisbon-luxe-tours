@@ -172,9 +172,9 @@ function ContactPage() {
         {/* Form / success */}
         <div>
           {sent ? (
-            <div className="bg-gradient-to-br from-ink to-[#0f2945] text-white p-10 md:p-14 rounded-2xl text-center">
+            <div className="bg-gradient-to-br from-ink to-[#0a0a0a] text-white p-10 md:p-14 rounded-2xl text-center">
               <div className="w-16 h-16 rounded-full bg-gold/20 border border-gold grid place-items-center mx-auto mb-6">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2bb6f7" strokeWidth="2">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d71920" strokeWidth="2">
                   <path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
@@ -189,7 +189,7 @@ function ContactPage() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="bg-white border border-border rounded-2xl p-6 md:p-8 space-y-5 shadow-[0_10px_40px_rgba(30,58,95,0.08)]"
+              className="bg-white border border-border rounded-2xl p-6 md:p-8 space-y-5 shadow-[0_10px_40px_rgba(10,10,10,0.08)]"
             >
               <p className="eyebrow text-gold">Inquiry</p>
               <h3 className="font-display text-2xl font-bold text-ink !mt-1">Plan my Amsterdam trip</h3>
@@ -226,7 +226,7 @@ function ContactPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full bg-gold text-white py-4 rounded-full text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(43,182,247,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(30,58,95,0.35)] transition-all disabled:opacity-60"
+                className="w-full bg-gold text-white py-4 rounded-full text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(215,25,32,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(10,10,10,0.35)] transition-all disabled:opacity-60"
               >
                 {sending ? "Sending…" : "Send Inquiry →"}
               </button>
@@ -243,7 +243,7 @@ function ContactPage() {
       <style>{`
         .form-input {
           width: 100%;
-          background: #f5f7fa;
+          background: #f5f5f5;
           border: 1px solid var(--border);
           color: var(--ink);
           border-radius: 0.5rem;
@@ -252,7 +252,7 @@ function ContactPage() {
           outline: none;
           transition: border-color 0.2s;
         }
-        .form-input::placeholder { color: rgba(30, 58, 95, 0.4); }
+        .form-input::placeholder { color: rgba(10,10,10, 0.4); }
         .form-input:focus { border-color: var(--gold); background: #ffffff; }
       `}</style>
     </div>
@@ -283,7 +283,7 @@ function Field({
     <label className="block">
       <span className="text-[11px] font-semibold uppercase tracking-widest text-ink/60 block mb-2">{label}</span>
       {children}
-      {error && <span className="text-[12px] text-red-600 block mt-1.5">{error}</span>}
+      {error && <span className="text-[12px] text-gold block mt-1.5">{error}</span>}
     </label>
   );
 }

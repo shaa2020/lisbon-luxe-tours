@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Saudade — Portkey-inspired travel design system
- * Palette: white paper, deep navy ink, sky blue accent, soft cloud surface
- * Typography: Poppins (display) + Open Sans (body) + Poppins Mono fallback for eyebrows
+ * Amsterdam design system
+ * Palette: black, red and white only (greys are tints of black)
+ * Typography: Poppins (display) + Fira Sans (body)
  */
 
 @theme inline {
@@ -38,7 +38,7 @@
 
   --font-serif: "DM Serif Display", ui-serif, Georgia, serif;
   --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "DM Serif Display", ui-serif, Georgia, serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: 0.25rem;
@@ -68,13 +68,13 @@
 }
 
 :root {
-  /* Portkey palette */
+  /* Black / red / white */
   --paper: #ffffff;
-  --cloud: #f5f7fa;
-  --ink: #1e3a5f;          /* deep navy — primary text & dark bg */
-  --gold: #2bb6f7;         /* sky blue — primary accent (kept name for compat) */
-  --gold-muted: #56c9ff;
-  --body: #5d6d7e;
+  --cloud: #f5f5f5;        /* light tint of black for quiet surfaces */
+  --ink: #0a0a0a;          /* black — primary text & dark bg */
+  --gold: #d71920;         /* red — the one accent (token name kept for compat) */
+  --gold-muted: #e8484e;
+  --body: #525252;         /* body text: grey from black, 7.8:1 on white */
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -90,10 +90,10 @@
   --muted-foreground: var(--body);
   --accent: var(--gold);
   --accent-foreground: #ffffff;
-  --destructive: oklch(0.55 0.22 25);
+  --destructive: #b3121a;
   --destructive-foreground: #ffffff;
-  --border: rgba(30, 58, 95, 0.10);
-  --input: rgba(30, 58, 95, 0.15);
+  --border: rgba(10, 10, 10, 0.10);
+  --input: rgba(10, 10, 10, 0.16);
   --ring: var(--gold);
   --radius: 0.5rem;
 }
@@ -116,13 +116,13 @@
     padding-bottom: calc(var(--tt24-bottom-stack, 0px) + var(--tt24-sticky-bar, 0px));
   }
   img, svg, video { max-width: 100%; height: auto; }
-  ::selection { background: color-mix(in srgb, var(--gold) 30%, transparent); color: var(--ink); }
+  ::selection { background: var(--gold); color: #ffffff; }
   /* :where() keeps specificity at 0 so Tailwind text-* utilities can override */
   :where(h1, h2, h3, h4, h5) {
     font-family: var(--font-display);
     color: var(--ink);
-    font-weight: 400;
-    letter-spacing: -0.015em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -165,4 +165,86 @@ body {
 @keyframes tt24-slide-in {
   from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion. One easing and a few durations for the whole site, so everything
+ * moves the same way. See src/components/site/SiteMotion.tsx.
+ * ------------------------------------------------------------------------- */
+:root {
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 200ms;
+  --dur-base: 320ms;
+}
+
+/* Scroll reveal: .motion is set by JS just before the element is watched */
+.motion {
+  opacity: 0;
+  transform: translateY(22px);
+}
+.motion.motion-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s var(--ease-smooth) var(--motion-delay, 0ms),
+    transform 0.9s var(--ease-smooth) var(--motion-delay, 0ms);
+}
+
+@layer base {
+  /* Calm default transitions for interactive elements; any transition-*
+     utility on an element still wins. */
+  :where(a, button, [role="button"], input, select, textarea, summary) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-smooth);
+  }
+  /* A small press on buttons and button-styled links */
+  :where(button, a[class*="rounded"]):not(:disabled):active {
+    transform: scale(0.98);
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  /* Accordions (FAQ) open smoothly in browsers that support it */
+  :where(details)::details-content {
+    transition: content-visibility var(--dur-base) allow-discrete, height var(--dur-base) var(--ease-smooth);
+    height: 0;
+    overflow: clip;
+  }
+  :where(details[open])::details-content {
+    height: auto;
+  }
+  html {
+    interpolate-size: allow-keywords;
+  }
+}
+
+/* Red underline that grows from the left on nav links */
+.link-underline {
+  background-image: linear-gradient(var(--gold), var(--gold));
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 3px;
+  transition: background-size var(--dur-base) var(--ease-smooth), color var(--dur-base) var(--ease-smooth);
+}
+.link-underline:hover,
+.link-underline[data-status="active"] {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion {
+    opacity: 1;
+    transform: none;
+  }
 }

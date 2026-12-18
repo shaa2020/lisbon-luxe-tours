@@ -7,7 +7,7 @@
   "scope": "/admin",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0b2a5b",
+  "theme_color": "#0a0a0a",
   "icons": [
     {
       "src": "/admin-icon-192.png",

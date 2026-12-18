@@ -164,7 +164,7 @@ function JournalPostPage() {
           </div>
 
           <div className="container-x">
-            <div className="overflow-hidden rounded-xl border border-border shadow-[0_10px_30px_rgba(30,58,95,0.08)]">
+            <div className="overflow-hidden rounded-xl border border-border shadow-[0_10px_30px_rgba(10,10,10,0.08)]">
               <MediaImage src={post.image} alt={post.title} loading="eager" wrapperClassName="w-full" className="w-full h-[260px] sm:h-[340px] md:h-[480px] object-cover" />
             </div>
           </div>
@@ -198,7 +198,7 @@ function JournalPostPage() {
                 {related.map((entry) => (
                   <article
                     key={entry.slug}
-                    className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(30,58,95,0.06)]"
+                    className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(10,10,10,0.06)]"
                   >
                     <Link to="/journal/$slug" params={{ slug: entry.slug }} className="block aspect-[16/10] overflow-hidden">
                       <MediaImage src={entry.image} alt={entry.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover" />

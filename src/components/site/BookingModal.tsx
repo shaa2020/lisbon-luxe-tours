@@ -328,8 +328,8 @@ export function BookingModal({
               </DialogHeader>
 
               {/* Cancellation notice */}
-              <p className="flex items-start gap-2.5 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-[12px] leading-snug text-emerald-800">
-                <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" />
+              <p className="flex items-start gap-2.5 rounded-lg bg-cloud border border-ink/10 px-4 py-3 text-[12px] leading-snug text-ink">
+                <Check className="w-4 h-4 mt-0.5 shrink-0 text-ink" />
                 <span>
                   <span className="font-semibold">Free cancellation</span> up to 24 hours before
                   your tour. Later cancellations are non-refundable.
@@ -550,7 +550,7 @@ export function BookingModal({
                   <button
                     type="submit"
                     disabled={paying || !date || !time || !name || !contact || !isPhone(phone)}
-                    className="w-full px-5 py-3.5 rounded-full bg-[#25D366] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-ink transition disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_6px_15px_rgba(37,211,102,0.35)]"
+                    className="w-full px-5 py-3.5 rounded-full bg-ink text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-gold transition disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_6px_15px_rgba(10,10,10,0.2)]"
                   >
                     Reserve via WhatsApp
                   </button>

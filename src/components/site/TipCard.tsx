@@ -85,7 +85,7 @@ export function TipCard({
         </button>
       </div>
 
-      {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-xs text-gold">{error}</p>}
     </section>
   );
 }

@@ -36,7 +36,7 @@ export function Footer() {
       <div className="bg-cloud/70">
         <div className="container-x py-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2bb6f7" strokeWidth="1.5">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d71920" strokeWidth="1.5">
               <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
               <path d="M22 2 12 12" strokeLinecap="round" />
             </svg>

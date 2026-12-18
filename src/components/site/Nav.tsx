@@ -34,7 +34,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
   return (
     <>
     <PromoTopBar />
-    <header style={{ top: "var(--tt24-top-promo, 0px)" }} className="fixed inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-border shadow-[0_2px_20px_rgba(30,58,95,0.06)]">
+    <header style={{ top: "var(--tt24-top-promo, 0px)" }} className="fixed inset-x-0 z-50 bg-white/95 backdrop-blur-md border-b border-border shadow-[0_2px_20px_rgba(10,10,10,0.06)]">
       {/* Top utility strip — desktop only */}
       <div className="hidden md:block bg-ink text-white">
         <div className="container-x flex items-center justify-between h-9 text-[11px]">
@@ -73,7 +73,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
             <Link
               key={`${l.label}-${i}`}
               to={l.to}
-              className="text-[13px] font-semibold uppercase tracking-wider text-ink hover:text-gold transition-colors"
+              className="link-underline text-[13px] font-semibold uppercase tracking-wider text-ink hover:text-gold"
               activeProps={{ className: "text-gold" }}
               activeOptions={{ exact: l.to === "/" }}
             >
@@ -85,7 +85,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
         <div className="flex items-center gap-2">
           <Link
             to="/contact"
-            className="hidden md:inline-flex items-center px-5 lg:px-6 py-2.5 lg:py-3 rounded-full bg-gold text-white text-[11px] lg:text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(43,182,247,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(30,58,95,0.35)] transition-all"
+            className="hidden md:inline-flex items-center px-5 lg:px-6 py-2.5 lg:py-3 rounded-full bg-gold text-white text-[11px] lg:text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(215,25,32,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(10,10,10,0.35)] transition-all"
           >
             Inquiry
           </Link>
@@ -112,7 +112,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-border shadow-lg max-h-[calc(100vh-68px)] overflow-y-auto">
+        <div className="lg:hidden bg-white border-t border-border shadow-lg max-h-[calc(100vh-68px)] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-300 ease-out">
           <div className="container-x py-5 flex flex-col gap-1">
             {links.map((l, i) => (
               <Link
@@ -127,7 +127,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
             <Link
               to="/contact"
               onClick={() => setMobileOpen(false)}
-              className="mt-4 inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(43,182,247,0.35)]"
+              className="mt-4 inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(215,25,32,0.35)]"
             >
               Send Inquiry
             </Link>

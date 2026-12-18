@@ -122,9 +122,9 @@ function PayBalancePage() {
   return (
     <main className="min-h-[80vh] bg-muted/40 py-12 px-4">
       <div className="max-w-lg mx-auto">
-        <div className="rounded-t-2xl bg-[#1e3a5f] px-6 py-5 text-white">
+        <div className="rounded-t-2xl bg-[#0a0a0a] px-6 py-5 text-white">
           <p className="text-lg font-bold">{BRAND_NAME}</p>
-          <p className="text-[11px] tracking-widest text-sky-200 mt-0.5">
+          <p className="text-[11px] tracking-widest text-white/70 mt-0.5">
             PRIVATE DAY TOURS · AMSTERDAM
           </p>
         </div>
@@ -132,7 +132,7 @@ function PayBalancePage() {
         <div className="rounded-b-2xl border border-t-0 border-border bg-card px-6 py-7 shadow-sm">
           {data.dueCents <= 0 || data.paymentStatus === "paid" ? (
             <div className="text-center py-4">
-              <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
+              <CheckCircle2 className="w-10 h-10 text-ink mx-auto" />
               <h1 className="mt-3 font-display text-2xl text-foreground">
                 You're all paid, {data.customerFirstName}
               </h1>
@@ -266,7 +266,7 @@ function PayBalancePage() {
                 </>
 
               ) : (
-                <div className="mt-6 rounded-xl border border-amber-300/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+                <div className="mt-6 rounded-xl border border-ink/15 bg-cloud px-4 py-3 text-sm text-ink">
                   {data.paymentsMessage}
                 </div>
               )}

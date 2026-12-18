@@ -63,7 +63,7 @@ function AboutPage() {
           <MediaImage
             src={pick(0)}
             alt="A quiet morning on an Amsterdam canal"
-            wrapperClassName="relative rounded-2xl shadow-[0_20px_50px_rgba(30,58,95,0.15)] w-full h-[460px]"
+            wrapperClassName="relative rounded-2xl shadow-[0_20px_50px_rgba(10,10,10,0.15)] w-full h-[460px]"
             className="w-full h-[460px] object-cover"
           />
         </div>

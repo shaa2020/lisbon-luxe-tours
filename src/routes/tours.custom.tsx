@@ -247,7 +247,7 @@ function CustomBuilderPage() {
                               onClick={() => toggle(c.id, cat)}
                               className={`text-left rounded-xl border p-4 transition-all ${
                                 isSel
-                                  ? "border-gold bg-gold/5 shadow-[0_4px_16px_rgba(43,182,247,0.15)]"
+                                  ? "border-gold bg-gold/5 shadow-[0_4px_16px_rgba(215,25,32,0.15)]"
                                   : "border-border bg-white hover:border-gold/50"
                               }`}
                             >

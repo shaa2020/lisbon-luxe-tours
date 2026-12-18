@@ -104,7 +104,7 @@ function GuideHubPage() {
                 key={c.id}
                 to="/amsterdam-guide/category/$slug"
                 params={{ slug: c.slug }}
-                className="group rounded-xl border border-border bg-white p-5 transition-shadow hover:shadow-[0_14px_36px_rgba(30,58,95,0.1)]"
+                className="group rounded-xl border border-border bg-white p-5 transition-shadow hover:shadow-[0_14px_36px_rgba(10,10,10,0.1)]"
               >
                 <h3 className="font-display text-lg font-bold group-hover:text-gold transition-colors">
                   {c.name}

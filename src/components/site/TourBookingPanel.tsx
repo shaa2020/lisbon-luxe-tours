@@ -324,7 +324,7 @@ export function TourBookingPanel({
 
 
   return (
-    <div className="bg-paper border border-border shadow-[0_4px_24px_rgba(30,58,95,0.06)] rounded-[4px] overflow-hidden">
+    <div className="bg-paper border border-border shadow-[0_4px_24px_rgba(10,10,10,0.06)] rounded-[4px] overflow-hidden">
       {/* Price header */}
       <div className="p-6 pb-4">
         <div className="flex justify-between items-baseline mb-1.5">
@@ -695,7 +695,7 @@ export function TourBookingPanel({
               <button
                 onClick={() => { trackBookingCtaClick("tour_booking_panel", tour); setShowContact(true); }}
                 disabled={paying || requesting || !canContinue}
-                className="w-full bg-ink text-paper py-4 rounded-[2px] font-medium tracking-[0.2em] text-xs uppercase hover:bg-gold transition-colors shadow-[0_8px_20px_rgba(30,58,95,0.18)] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+                className="w-full bg-ink text-paper py-4 rounded-[2px] font-medium tracking-[0.2em] text-xs uppercase hover:bg-gold transition-colors shadow-[0_8px_20px_rgba(10,10,10,0.18)] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
               >
                 Continue to Booking
               </button>
