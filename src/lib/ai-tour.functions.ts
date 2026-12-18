@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { assertPermission } from "./roles";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { aiEndpoint, aiHttpError, aiNotConfiguredError } from "@/lib/ai-provider.server";
 
 export type AiItineraryItem = {
   time: string;
@@ -113,18 +114,14 @@ STRICT RULES:
 - included / not_included: only items that are reasonable for this kind of tour and consistent with the notes.`;
 
 async function callGateway(messages: { role: string; content: string }[]) {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("AI is not configured (missing key).");
+  const ai = aiEndpoint();
+  if (!ai) throw aiNotConfiguredError();
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch(ai.url, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Lovable-API-Key": key,
-      "X-Lovable-AIG-SDK": "fetch",
-    },
+    headers: ai.headers,
     body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
+      model: ai.model,
       messages,
       response_format: {
         type: "json_schema",
@@ -135,10 +132,7 @@ async function callGateway(messages: { role: string; content: string }[]) {
 
   if (!res.ok) {
     const body = await res.text();
-    if (res.status === 429) throw new Error("AI is busy right now. Please try again in a moment.");
-    if (res.status === 402)
-      throw new Error("AI credits are exhausted. Add credits in Lovable to continue.");
-    throw new Error(`AI request failed (${res.status}). ${body.slice(0, 300)}`);
+    throw aiHttpError(res.status, body);
   }
 
   const json = (await res.json()) as {

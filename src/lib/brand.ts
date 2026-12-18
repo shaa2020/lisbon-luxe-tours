@@ -2,7 +2,6 @@ import { createContext, createElement, useContext, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPublicSiteSettings } from "./cms.functions";
-import defaultLogoAsset from "@/assets/tuktuk24-logo-original.png.asset.json";
 import { DEFAULT_GROUP_TIERS, parseGroupTiers, type GroupTier } from "./pricing";
 import { versionedUrl } from "./media";
 
@@ -21,7 +20,8 @@ import {
 } from "@/config/site";
 export const DEFAULT_BRAND_NAME = BRAND_NAME;
 export const DEFAULT_BRAND_TAGLINE = BRAND_TAGLINE;
-export const DEFAULT_BRAND_LOGO = defaultLogoAsset.url;
+/** No bundled logo: the business name is shown as text until a logo is uploaded in Admin → Settings. */
+export const DEFAULT_BRAND_LOGO: string | null = null;
 
 export const DEFAULT_BUSINESS = {
   contactEmail: CONTACT_EMAIL,

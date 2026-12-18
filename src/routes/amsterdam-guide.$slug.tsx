@@ -33,6 +33,7 @@ type LoaderResult = {
     duration: string;
     price_from: number;
     sale_price: number | null;
+    per_person_pricing?: boolean | null;
     image_url: string | null;
     tagline: string | null;
   }[];
@@ -367,7 +368,7 @@ function GuideArticlePage() {
                         <h3 className="font-display text-lg font-bold group-hover:text-gold transition-colors">
                           {t.title}
                         </h3>
-                        <p className="mt-3 font-semibold text-ink">From €{price.current} <span className="font-normal text-body text-xs">{t.perPersonPricing === true ? "per person" : "per group"}</span></p>
+                        <p className="mt-3 font-semibold text-ink">From €{price.current} <span className="font-normal text-body text-xs">{t.per_person_pricing === true ? "per person" : "per group"}</span></p>
                       </div>
                     </Link>
                   );

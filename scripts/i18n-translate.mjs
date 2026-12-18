@@ -18,17 +18,20 @@ try {
 }
 
 const todo = strings.filter((s) => !existing[s]);
-const KEY = process.env.LOVABLE_API_KEY;
+// Free Google Gemini key (https://aistudio.google.com/apikey), or any OpenAI-compatible API via AI_BASE_URL.
+const KEY = process.env.AI_API_KEY;
+const AI_URL = process.env.AI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const AI_MODEL = process.env.AI_MODEL || "gemini-2.5-flash";
 const out = { ...existing };
 const BATCH = 40;
 
 for (let i = 0; i < todo.length; i += BATCH) {
   const batch = todo.slice(i, i + BATCH);
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch(AI_URL, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
     body: JSON.stringify({
-      model: "openai/gpt-6-astra",
+      model: AI_MODEL,
       messages: [
         {
           role: "system",

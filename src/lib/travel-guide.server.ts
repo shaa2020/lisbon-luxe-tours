@@ -101,7 +101,7 @@ export async function fetchGuideBySlug(slug: string, locale: Locale = DEFAULT_LO
       ? supabaseAdmin
           .from("tours")
           .select(
-            "id, slug, title, category, duration, price_from, sale_price, image_url, tagline, highlights, published",
+            "id, slug, title, category, duration, price_from, sale_price, per_person_pricing, image_url, tagline, highlights, published",
           )
           .in("id", tourIds)
           .eq("published", true)

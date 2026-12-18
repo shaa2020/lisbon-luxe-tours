@@ -6,7 +6,10 @@ if (!NAMES[locale]) throw new Error("usage: node scripts/i18n-content.mjs nl|de"
 
 const URL_BASE = process.env.SUPABASE_URL;
 const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const AI = process.env.LOVABLE_API_KEY;
+// Free Google Gemini key (https://aistudio.google.com/apikey), or any OpenAI-compatible API via AI_BASE_URL.
+const AI = process.env.AI_API_KEY;
+const AI_URL = process.env.AI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const AI_MODEL = process.env.AI_MODEL || "gemini-2.5-flash";
 
 const TRANSLATABLE = {
   tours: {
@@ -49,11 +52,11 @@ async function rest(path, init = {}) {
 }
 
 async function translateJson(payload) {
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch(AI_URL, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${AI}` },
     body: JSON.stringify({
-      model: "openai/gpt-6-astra",
+      model: AI_MODEL,
       messages: [
         {
           role: "system",

@@ -9,6 +9,7 @@
  */
 
 import { usageStatus, type UsageSnapshot } from "./web-intel";
+import { aiEndpoint, aiHttpError, aiNotConfiguredError } from "@/lib/ai-provider.server";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/firecrawl/v2";
 
@@ -188,23 +189,19 @@ export function extractContacts(markdown: string) {
   return { email: emails[0] ?? null, phone: phones[0] ?? null };
 }
 
-/** AI qualification / analysis through the Lovable AI gateway (not Firecrawl). */
+/** AI qualification / analysis through the configured AI provider (not Firecrawl). */
 export async function callAI(
   messages: { role: string; content: string }[],
   schema: { name: string; schema: Record<string, unknown> },
 ): Promise<any> {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("AI is not configured.");
+  const ai = aiEndpoint();
+  if (!ai) throw aiNotConfiguredError();
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch(ai.url, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Lovable-API-Key": key,
-      "X-Lovable-AIG-SDK": "fetch",
-    },
+    headers: ai.headers,
     body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
+      model: ai.model,
       messages,
       response_format: { type: "json_schema", json_schema: { ...schema, strict: false } },
     }),
@@ -212,9 +209,7 @@ export async function callAI(
 
   if (!res.ok) {
     const body = await res.text();
-    if (res.status === 429) throw new Error("AI is busy right now. Please try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits are exhausted. Add credits in Lovable to continue.");
-    throw new Error(`AI request failed (${res.status}). ${body.slice(0, 200)}`);
+    throw aiHttpError(res.status, body);
   }
 
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };

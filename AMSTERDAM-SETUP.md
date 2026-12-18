@@ -2,7 +2,8 @@
 
 This branch is the **Amsterdam edition** of the Lisbon website, rebuilt for **private day tours
 by car**: one price per group of up to 6 guests. It has the same booking engine, admin panel,
-payments, driver app and e-mails as the Lisbon site.
+payments, driver app and e-mails as the Lisbon site, and runs **without Lovable**: free
+Cloudflare Workers for the website and a free Supabase project for the database.
 
 > Do **not** merge this branch into the Lisbon `main` branch: that would turn the Lisbon site into
 > the Amsterdam site. It belongs in its own project.
@@ -60,61 +61,100 @@ Everything else (links, e-mails, SEO, robots.txt, sitemap) follows automatically
 "Amsterdam Private Tours" in `public/llms.txt`, `public/manifest*.json` and
 `supabase/seed/amsterdam-seed.sql` (static files that can't read the config).
 
-## Step 2 — Create the Amsterdam project in Lovable
+## Step 2 — Database: a free Supabase project
 
-The site runs on Lovable (Lovable Cloud gives it its database, logins, file storage, payments
-and e-mail). The Amsterdam site needs its **own** project, so its bookings and customers stay
-separate from Lisbon's.
+1. At [supabase.com](https://supabase.com) create a project (free plan, region **Frankfurt /
+   eu-central-1**). The free plan allows 2 active projects per account; a free project pauses
+   after 7 days without visits and is woken up from the dashboard.
+2. **SQL Editor → New query**: paste `supabase/install/install.sql` and run it. It creates every
+   table, security rule, storage bucket and scheduled job. (Rebuild it after changing
+   migrations: `python3 scripts/make-install-sql.py`.)
+3. New query: paste `supabase/seed/amsterdam-seed.sql` and run it **once** (tours, prices,
+   pickup points, FAQs, e-mail texts). It refuses to run on a database that has bookings.
+4. Note from **Project Settings → API**: the Project URL, the publishable (anon) key and the
+   `service_role` key. The service_role key is secret: it only goes into Cloudflare (step 3).
 
-1. In Lovable, open the Lisbon project and choose **Remix** (project settings). This makes a copy
-   with its own, empty backend.
-2. In the new project, connect GitHub (**GitHub → Connect**) so it gets its own repository.
-3. Replace that new repository's code with this branch. The new repository only holds the
-   remix copy of Lisbon, so overwriting it loses nothing. Either ask Claude Code to do it once
-   the repository exists, or run:
-   ```bash
-   git clone <new-repo-url> amsterdam && cd amsterdam
-   git fetch https://github.com/shaa2020/lisbon-luxe-tours.git claude/upbeat-dirac-tas0bl
-   git reset --hard FETCH_HEAD
-   git push --force
+## Step 3 — Website: free Cloudflare Workers
+
+Cloudflare's free plan allows commercial use and 100,000 requests a day.
+
+1. Sign up at [cloudflare.com](https://dash.cloudflare.com/sign-up) (free).
+2. **Workers & Pages → Create → Import a repository**, connect GitHub and pick the Amsterdam
+   repository.
+3. Build settings: build command `bun run build`, deploy command `npx wrangler deploy`.
+4. **Settings → Variables and secrets**. Add these as *build variables* (needed while building)
+   **and** as runtime variables:
+
+   | Name | Value |
+   |---|---|
+   | `VITE_SUPABASE_URL`, `SUPABASE_URL` | Project URL |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PUBLISHABLE_KEY` | publishable (anon) key |
+   | `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_PROJECT_ID` | the project ref (the part before `.supabase.co`) |
+
+   And these as runtime **secrets** (encrypted):
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_SERVICE_ROLE_KEY` | service_role key |
+   | `CRON_SECRET` | a long random string (e.g. from a password manager) |
+   | `GUIDE_SESSION_SECRET` | another long random string |
+   | `GATEWAY_SECRET_ENC_KEY` | another long random string (encrypts payment keys) |
+   | `RESEND_API_KEY` *or* `BREVO_API_KEY` | e-mail, see step 5 |
+   | `AI_API_KEY` | optional: free Google Gemini key for the admin AI tools ([get one](https://aistudio.google.com/apikey)) |
+
+5. Deploy. The site is live at `https://amsterdam-tours.<your-account>.workers.dev`.
+6. Back in Supabase → SQL Editor, tell the scheduled jobs where the site is (same `CRON_SECRET`):
+   ```sql
+   select vault.create_secret('https://amsterdam-tours.<your-account>.workers.dev', 'site_url');
+   select vault.create_secret('<your CRON_SECRET>', 'cron_secret');
    ```
-   Lovable picks up the push and rebuilds.
+   Until then e-mails stay queued and reminders don't run. When you move to your own domain,
+   update it: `select vault.update_secret((select id from vault.secrets where name = 'site_url'), 'https://<your domain>');`
+7. Supabase → **Authentication → URL Configuration**: set the Site URL to the site address and
+   add `https://<site address>/**` to the redirect URLs.
 
-## Step 3 — Load the Amsterdam starter content
+## Step 4 — Your admin account
 
-Once the new project's database exists, run `supabase/seed/amsterdam-seed.sql` **once**. Either
-ask the Lovable chat *"Run the SQL in supabase/seed/amsterdam-seed.sql on the database"*, or
-paste it into **Cloud → Database → SQL editor**.
+1. Supabase → **Authentication → Users → Add user**: your e-mail and a strong password
+   (tick *Auto confirm*).
+2. SQL Editor:
+   ```sql
+   insert into public.user_roles (user_id, role)
+   select id, 'owner' from auth.users where email = 'you@example.com';
+   ```
+3. Sign in at `/admin/login`. Add the rest of your team under **Admin → Team**.
 
-The script refuses to run on a database that already has bookings, so it can't overwrite live
-data.
+No account is created by the migrations: the old Lisbon admin login is not part of this install.
 
-## Step 4 — Admin account
+## Step 5 — E-mail (free)
 
-The old migrations create the same admin login as Lisbon, with the password that is stored in
-the repository. **This repository is public**, so:
+Booking confirmations, reminders and team alerts go out through one of:
 
-1. Sign in at `/admin/login` with that account, or use **Forgot password**.
-2. Change the password straight away, and add your Amsterdam team under **Admin → Team**.
-3. Do the same on the **Lisbon** site: that password has been visible on GitHub.
+- **Resend** (free: 3,000 e-mails/month): needs your own domain, verified in Resend
+  (Domains → Add). Use this once you have a domain. Secret: `RESEND_API_KEY`.
+- **Brevo** (free: 300 e-mails/day): works before you have a domain, with one verified sender
+  address. Secrets: `BREVO_API_KEY`, and `BREVO_SENDER` = `Your Name <you@yourmail.com>`.
+  Mail from a gmail/outlook address via Brevo often lands in spam; switch to Resend with your
+  domain as soon as you can.
 
-## Step 5 — Settings, photos and payments (Admin panel)
+Login and password-reset e-mails for the admin come from Supabase itself (free, a few per hour).
+
+## Step 6 — Settings, photos and payments (Admin panel)
 
 - **Admin → Settings**: contact e-mail, phone, WhatsApp, Google review link, owner notification
-  e-mail (it still points at the Lisbon inbox), footer legal line, hotel pick-up fee (seeded at
-  €25), and the **hero slides and photos**. The site ships with no photos: upload Amsterdam photos
-  for the hero, the About page and each tour (**Admin → Tours**).
-- **Admin → Meetup points**: check the three meeting points.
-- **Payments**: connect Stripe (or PayPal / Mollie) for the Amsterdam business. Mollie is the
-  most common choice in the Netherlands (iDEAL).
-- **Cloud → Emails**: set up the sending domain `notify.<your domain>`.
-- **Admin → API**: create an API key if you want TeamInbox to show Amsterdam bookings (step 8).
+  e-mail, footer legal line, and the **hero slides and photos**. The site ships with no photos:
+  upload them for the hero, the About page and each tour (**Admin → Tours**). Upload a logo
+  here too; until then your business name is shown as text.
+- **Admin → Meetup points**: check the pickup points.
+- **Payments**: **Mollie** (iDEAL, cards; no monthly fee, you pay per transaction) or PayPal.
+  Stripe in this code ran through Lovable and is not available on this install.
 
-## Step 6 — Connect your domain
+## Your own domain (later)
 
-In Lovable: **Project settings → Domains → Connect domain**. Enter the same domain you put in
-`SITE_DOMAIN`, add both the bare domain and `www`, and set the DNS records Lovable shows you at
-your registrar. Then check:
+Buy a domain (about €10/year), then in Cloudflare: **Workers & Pages → amsterdam-tours →
+Settings → Domains & Routes → Add → Custom domain**. Put the domain in `src/config/site.ts`
+(`SITE_DOMAIN`), update `site_url` in Vault (step 3.6) and the Supabase URL configuration
+(step 3.7), and verify the domain in Resend for e-mail. Then check:
 
 - `https://<your domain>/robots.txt` shows your domain in the Sitemap line
 - `https://<your domain>/sitemap.xml` lists the Amsterdam pages
@@ -122,13 +162,16 @@ your registrar. Then check:
 
 ## Step 7 — Turn on Dutch and German (optional, recommended)
 
-The translation scripts use Lovable's AI key, which only exists inside Lovable. Ask the Lovable
-chat:
+The translation scripts use the same free Gemini key (`AI_API_KEY`). On your computer (or ask
+Claude Code), with `AI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set:
 
-> Run `node scripts/i18n-extract.mjs > /tmp/strings.json`, then `node scripts/i18n-translate.mjs nl`
-> and `node scripts/i18n-translate.mjs de`, then `node scripts/i18n-content.mjs nl` and
-> `node scripts/i18n-content.mjs de`. Then in `src/lib/i18n/core.ts` set
-> `export const LOCALES: readonly Locale[] = ["en", "nl", "de"];`
+```bash
+node scripts/i18n-extract.mjs > /tmp/strings.json
+node scripts/i18n-translate.mjs nl && node scripts/i18n-translate.mjs de
+node scripts/i18n-content.mjs nl && node scripts/i18n-content.mjs de
+```
+
+Then in `src/lib/i18n/core.ts` set `export const LOCALES: readonly Locale[] = ["en", "nl", "de"];`
 
 That adds `/nl` and `/de` versions of every page, the language switcher, and hreflang tags.
 Until then the site is English only and the switcher stays hidden.
@@ -147,4 +190,4 @@ there, follow `docs/guides/amsterdam-workspace.md` in the `tuktuk-connect-hub` r
 - [ ] WhatsApp button opens your number
 - [ ] Footer shows your KvK/BTW
 - [ ] Every tour has a photo and a price you agree with
-- [ ] Old Lisbon admin password changed on both sites
+- [ ] Old Lisbon admin password changed on the Lisbon site (it is visible in the public Lisbon repo)
