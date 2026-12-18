@@ -61,18 +61,19 @@ Everything else (links, e-mails, SEO, robots.txt, sitemap) follows automatically
 "Amsterdam Private Tours" in `public/llms.txt`, `public/manifest*.json` and
 `supabase/seed/amsterdam-seed.sql` (static files that can't read the config).
 
-## Step 2 — Database: a free Supabase project
+## Step 2 — Database: a free Supabase project ✅ done
 
-1. At [supabase.com](https://supabase.com) create a project (free plan, region **Frankfurt /
-   eu-central-1**). The free plan allows 2 active projects per account; a free project pauses
-   after 7 days without visits and is woken up from the dashboard.
-2. **SQL Editor → New query**: paste `supabase/install/install.sql` and run it. It creates every
-   table, security rule, storage bucket and scheduled job. (Rebuild it after changing
-   migrations: `python3 scripts/make-install-sql.py`.)
-3. New query: paste `supabase/seed/amsterdam-seed.sql` and run it **once** (tours, prices,
-   pickup points, FAQs, e-mail texts). It refuses to run on a database that has bookings.
-4. Note from **Project Settings → API**: the Project URL, the publishable (anon) key and the
-   `service_role` key. The service_role key is secret: it only goes into Cloudflare (step 3).
+Already set up: Supabase project **amsterdam-tours** (`neezvtlvsyvqsitvsccu`, Frankfurt, free
+plan) with every table, security rule, the `media` storage bucket, the scheduled jobs and the
+Amsterdam starter content. The cron secret is stored in its Vault.
+
+Its public URL and publishable key are already in `.env` and `wrangler.jsonc`. The one value you
+need from it is the **service_role key**: Supabase → Project Settings → API Keys → *Legacy API
+keys* → `service_role` → Reveal. It is secret: it only goes into Cloudflare.
+
+For another fresh install: run `supabase/install/install.sql`, then
+`supabase/seed/amsterdam-seed.sql`, in the SQL Editor (rebuild the first with
+`python3 scripts/make-install-sql.py` after changing migrations).
 
 ## Step 3 — Website: free Cloudflare Workers
 
@@ -82,31 +83,23 @@ Cloudflare's free plan allows commercial use and 100,000 requests a day.
 2. **Workers & Pages → Create → Import a repository**, connect GitHub and pick the Amsterdam
    repository.
 3. Build settings: build command `bun run build`, deploy command `npx wrangler deploy`.
-4. **Settings → Variables and secrets**. Add these as *build variables* (needed while building)
-   **and** as runtime variables:
-
-   | Name | Value |
-   |---|---|
-   | `VITE_SUPABASE_URL`, `SUPABASE_URL` | Project URL |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PUBLISHABLE_KEY` | publishable (anon) key |
-   | `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_PROJECT_ID` | the project ref (the part before `.supabase.co`) |
-
-   And these as runtime **secrets** (encrypted):
+4. **Settings → Variables and secrets**. The Supabase URL and publishable key are already in the
+   code. Add these as **secrets** (type *Secret*):
 
    | Name | Value |
    |---|---|
    | `SUPABASE_SERVICE_ROLE_KEY` | service_role key |
-   | `CRON_SECRET` | a long random string (e.g. from a password manager) |
+   | `CRON_SECRET` | the value Claude gave you (it must match the `cron_secret` stored in Supabase Vault) |
    | `GUIDE_SESSION_SECRET` | another long random string |
    | `GATEWAY_SECRET_ENC_KEY` | another long random string (encrypts payment keys) |
    | `RESEND_API_KEY` *or* `BREVO_API_KEY` | e-mail, see step 5 |
    | `AI_API_KEY` | optional: free Google Gemini key for the admin AI tools ([get one](https://aistudio.google.com/apikey)) |
 
 5. Deploy. The site is live at `https://amsterdam-tours.<your-account>.workers.dev`.
-6. Back in Supabase → SQL Editor, tell the scheduled jobs where the site is (same `CRON_SECRET`):
+6. Back in Supabase → SQL Editor, tell the scheduled jobs where the site is (the matching
+   `cron_secret` is already stored):
    ```sql
    select vault.create_secret('https://amsterdam-tours.<your-account>.workers.dev', 'site_url');
-   select vault.create_secret('<your CRON_SECRET>', 'cron_secret');
    ```
    Until then e-mails stay queued and reminders don't run. When you move to your own domain,
    update it: `select vault.update_secret((select id from vault.secrets where name = 'site_url'), 'https://<your domain>');`
