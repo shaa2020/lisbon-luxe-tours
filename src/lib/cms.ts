@@ -158,7 +158,7 @@ export function mapTour(row: TourRow): Tour {
     duration: row.duration,
     priceFrom: row.price_from,
     salePrice: row.sale_price,
-    perPersonPricing: row.per_person_pricing !== false,
+    perPersonPricing: row.per_person_pricing === true,
     image_url: row.image_url,
     image: versionedUrl(tourImage(row.slug, row.image_url), row.updated_at) ?? "",
     tagline: row.tagline ?? "",
@@ -266,11 +266,11 @@ export function useBlogPost(slug: string) {
 }
 
 export const tourCategories = [
-  { slug: "tuk-tuk", title: "Amsterdam Tuk Tuk Tours" },
   { slug: "countryside", title: "Windmills & Countryside" },
-  { slug: "museum", title: "Museum Quarter Tours" },
-  { slug: "keukenhof", title: "Tulip Season Tours" },
-  { slug: "sunset", title: "Sunset Tours" },
+  { slug: "cities", title: "Dutch Cities" },
+  { slug: "keukenhof", title: "Tulip Season" },
+  { slug: "city", title: "Amsterdam City Tours" },
+  { slug: "cruise", title: "Cruise Shore Excursions" },
   { slug: "airport", title: "Airport Transfers" },
   { slug: "custom", title: "Custom Tours" },
 ];

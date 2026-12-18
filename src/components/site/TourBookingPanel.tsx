@@ -25,11 +25,12 @@ import { checkDiscountCode } from "@/lib/discounts.functions";
 import { WhatsappInline } from "@/components/site/Whatsapp";
 import { StarRating } from "@/components/site/StarRating";
 import { useReviewStatsBySlug } from "@/lib/reviews";
-import { quote, MIN_GUESTS, MAX_GUESTS } from "@/lib/pricing";
+import { quote, guestLimits, priceUnitLabel, GROUP_MAX_GUESTS } from "@/lib/pricing";
 import { DurationOptions } from "@/components/site/DurationOptions";
 import { activeOptions, optionPrice, type TourOption } from "@/lib/tour-options";
 import { useCheckoutDraft, readResumeParams } from "@/lib/checkout-draft";
 import { useEffect } from "react";
+import { BRAND_NAME } from "@/config/site";
 
 const TIME_SLOTS = ["09:00", "10:30", "13:00", "15:00", "17:00", "18:30"];
 
@@ -63,13 +64,13 @@ export function TourBookingPanel({
     : basePricing;
   const durationLabel = chosen?.durationLabel || tour.duration;
   const { hotelPickupFeeCents, groupTiers, groupDiscountEnabled, business, bookingCutoffHours } = useSiteBrand();
-  const perPersonPricing = tour.perPersonPricing !== false;
-  const minGuests = perPersonPricing ? MIN_GUESTS : 1;
+  const perPersonPricing = tour.perPersonPricing === true;
+  const { min: minGuests, max: maxGuests } = guestLimits(perPersonPricing);
   const pickupFee = Math.max(0, Math.round((hotelPickupFeeCents || 0) / 100));
 
   const [date, setDate] = useState<Date | undefined>();
   const [time, setTime] = useState<string>(TIME_SLOTS[1]);
-  const [guests, setGuests] = useState(tour.perPersonPricing === false ? 1 : MIN_GUESTS);
+  const [guests, setGuests] = useState(perPersonPricing ? minGuests : 2);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -340,7 +341,7 @@ export function TourBookingPanel({
           )}
         </div>
         <p className="text-body text-xs tracking-tight">
-          {perPersonPricing ? "per person · minimum 2 guests" : "per transfer · price per vehicle"}
+          {priceUnitLabel(perPersonPricing)}
         </p>
         {rating && rating.count > 0 && (
           <div className="mt-2 flex items-center gap-2">
@@ -445,7 +446,7 @@ export function TourBookingPanel({
                   type="button"
                   disabled={full}
                   onClick={() => setTime(t)}
-                  title={full ? "Fully booked" : info ? `${info.left} tuk-tuk(s) left` : undefined}
+                  title={full ? "Fully booked" : info ? `${info.left} car(s) left` : undefined}
                   className={cn(
                     "py-2.5 min-h-[44px] text-xs rounded-[2px] border transition-colors",
                     full
@@ -479,7 +480,7 @@ export function TourBookingPanel({
                 <div className="rounded-lg border border-gold/40 bg-gold/5 p-3 text-[12px] text-ink">
                   <p>{tooSoonMessage(bookingCutoffHours)}</p>
                   <a
-                    href={whatsappHref(business.whatsappPhone, `Hi TukTuk24! I'd like to check last-minute availability for ${tour.title} on ${date ? format(date, "d MMM") : ""} at ${time} for ${guests} guests. Do you have a tuk-tuk available?`)}
+                    href={whatsappHref(business.whatsappPhone, `Hi ${BRAND_NAME}! I'd like to check last-minute availability for ${tour.title} on ${date ? format(date, "d MMM") : ""} at ${time} for ${guests} guests. Do you have a car available?`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-2 font-semibold text-gold underline"
@@ -513,7 +514,7 @@ export function TourBookingPanel({
               <span className="text-sm font-medium text-ink w-4 text-center">{guests}</span>
               <button
                 type="button"
-                onClick={() => setGuests(Math.min(MAX_GUESTS, guests + 1))}
+                onClick={() => setGuests(Math.min(maxGuests, guests + 1))}
                 aria-label="Increase guests"
                 className="w-6 h-6 flex items-center justify-center text-body hover:text-ink transition-colors"
               >
@@ -521,10 +522,14 @@ export function TourBookingPanel({
               </button>
             </div>
           </div>
-          {perPersonPricing && (
+          {perPersonPricing ? (
             <p className="text-[11px] text-body mt-1.5">
-              €{pricing.current} per person × {guests} = €{guestsTotal.toFixed(2)} · minimum 2 guests
+              €{pricing.current} per person × {guests} = €{guestsTotal.toFixed(2)} · minimum {minGuests} guests
               {q.tierPct > 0 && ` · group saving −${q.tierPct}%`}
+            </p>
+          ) : (
+            <p className="text-[11px] text-body mt-1.5">
+              Same price for 1 to {GROUP_MAX_GUESTS} guests. Larger group? Message us.
             </p>
           )}
         </div>
@@ -574,7 +579,7 @@ export function TourBookingPanel({
           <div className="space-y-1 text-[11px] text-body">
             <div className="flex justify-between">
               <span>
-                {perPersonPricing ? `€${pricing.current} per person × ${guests}` : "Private transfer"}
+                {perPersonPricing ? `€${pricing.current} per person × ${guests}` : `Private group · ${guests} ${guests === 1 ? "guest" : "guests"}`}
               </span>
               <span>€{guestsTotal.toFixed(2)}</span>
             </div>
@@ -723,7 +728,7 @@ export function TourBookingPanel({
 
             <WhatsappInline
               location="tour_booking_panel"
-              message={`Hi! I'd like to ask about the ${tour.title} tuk-tuk tour.`}
+              message={`Hi! I'd like to ask about the ${tour.title} private tour.`}
             />
 
             <div className="rounded-[2px] border border-gold/30 bg-gold/[0.04] p-4">

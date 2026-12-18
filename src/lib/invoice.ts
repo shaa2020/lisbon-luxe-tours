@@ -92,7 +92,7 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   set("bold", 21, [255, 255, 255]);
   doc.text(brand.brandName, M, 52);
   set("normal", 8.5, [186, 200, 220]);
-  doc.text("PRIVATE TUK-TUK TOURS  ·  AMSTERDAM", M, 68);
+  doc.text("PRIVATE DAY TOURS  ·  AMSTERDAM", M, 68);
   doc.text(brand.business.addressLine1, M, 86);
   doc.text(brand.business.addressLine2, M, 98);
   doc.text(

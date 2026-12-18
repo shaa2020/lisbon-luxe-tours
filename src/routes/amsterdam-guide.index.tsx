@@ -6,10 +6,10 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 import { GuideCard } from "@/components/guide/GuideCard";
 import { useGuideCategories, usePublishedGuides } from "@/lib/travel-guide";
 
-import { SITE_URL } from "@/config/site";
-const TITLE = "Amsterdam Travel Guide — Itineraries, Tips & Day Trips | Tuk Tuk 24";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
+const TITLE = `Amsterdam Travel Guide — Itineraries, Tips & Day Trips | ${BRAND_NAME}`;
 const DESCRIPTION =
-  "A practical Amsterdam travel guide written by local tuk-tuk drivers: itineraries, neighbourhoods, day trips, transport, prices and honest tips for your visit.";
+  "A practical Amsterdam travel guide written by our local driver-guides: itineraries, neighbourhoods, day trips, transport, prices and honest tips for your visit.";
 const URL = `${SITE_URL}/amsterdam-guide`;
 
 export const Route = createFileRoute("/amsterdam-guide/")({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/amsterdam-guide/")({
           name: "Amsterdam Travel Guide",
           description: DESCRIPTION,
           url: URL,
-          publisher: { "@type": "Organization", name: "Tuk Tuk 24" },
+          publisher: { "@type": "Organization", name: `${BRAND_NAME}` },
         }),
       },
     ],

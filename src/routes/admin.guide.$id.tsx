@@ -15,7 +15,7 @@ import {
 } from "@/lib/travel-guide";
 import { toast } from "sonner";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/admin/guide/$id")({
   component: GuideEditorPage,
 });
@@ -56,7 +56,7 @@ const empty: Form = {
   hero_image_url: "",
   hero_image_alt: "",
   hero_image_caption: "",
-  author: "Tuk Tuk 24",
+  author: `${BRAND_NAME}`,
   reading_time: 5,
   status: "draft",
   featured: false,
@@ -164,7 +164,7 @@ function GuideEditorPage() {
         hero_image_url: data.hero_image_url ?? "",
         hero_image_alt: data.hero_image_alt ?? "",
         hero_image_caption: data.hero_image_caption ?? "",
-        author: data.author ?? "Tuk Tuk 24",
+        author: data.author ?? `${BRAND_NAME}`,
         reading_time: data.reading_time ?? 5,
         status: data.status,
         featured: data.featured,

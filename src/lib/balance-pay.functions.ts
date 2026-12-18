@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHost } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { BRAND_NAME } from "@/config/site";
 
 const idInput = z.object({ id: z.string().uuid() });
 const checkoutInput = idInput.extend({
@@ -69,7 +70,7 @@ export const createBalanceCheckout = createServerFn({ method: "POST" })
 
     const payment = await createPayment(supabaseAdmin, {
       amountCents: chargeCents + tipCents,
-      description: `${booking.tour_title || "Tuk Tuk 24 tour"} — ${isDeposit ? "deposit payment" : "balance payment"}${tipCents > 0 ? " + guide tip" : ""}`,
+      description: `${booking.tour_title || `${BRAND_NAME} tour`} — ${isDeposit ? "deposit payment" : "balance payment"}${tipCents > 0 ? " + guide tip" : ""}`,
       origin,
       metadata: {
         booking_id: data.id,

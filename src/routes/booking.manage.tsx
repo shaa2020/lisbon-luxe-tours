@@ -8,12 +8,12 @@ import { getBookingForManage, requestBookingChange } from "@/lib/booking-changes
 import { CANCELLATION_POLICY_FULL } from "@/lib/cancellation";
 import { Calendar, Users, Loader2, ArrowLeft, MessageCircle, Plus, Clock } from "lucide-react";
 
-import { WHATSAPP_PHONE } from "@/config/site";
+import { WHATSAPP_PHONE, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/booking/manage")({
   component: ManageBookingPage,
   head: () => ({
     meta: [
-      { title: "Manage your booking · Tuk Tuk 24" },
+      { title: `Manage your booking · ${BRAND_NAME}` },
       { name: "robots", content: "noindex" },
     ],
   }),

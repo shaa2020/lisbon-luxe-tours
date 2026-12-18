@@ -6,11 +6,12 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { toast } from "sonner";
 import { Plus, Trash2, ChevronUp, ChevronDown, Eye, EyeOff, Save, MapPin } from "lucide-react";
 import type { MeetupPoint } from "@/lib/meetup-points";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/meetup-points")({
   component: MeetupPointsAdmin,
   head: () => ({
-    meta: [{ title: "Meetup points · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Meetup points · ${BRAND_NAME} admin` }, { name: "robots", content: "noindex" }],
   }),
 });
 
@@ -180,7 +181,7 @@ function MeetupPointsAdmin() {
         <div>
           <h1 className="font-display text-2xl font-bold text-slate-900">Meetup points</h1>
           <p className="text-sm text-slate-500">
-            Where guests meet the tuk tuk when they don&apos;t book hotel pickup.
+            Where guests meet their driver when they don&apos;t book hotel pickup.
           </p>
         </div>
         <button
@@ -203,7 +204,7 @@ function MeetupPointsAdmin() {
               <Field label="Longitude" value={newPoint.longitude} onChange={(v) => setNewPoint({ ...newPoint, longitude: v })} placeholder="-9.1364" />
             </div>
             <div className="sm:col-span-2">
-              <Field label="Instructions for guests" value={newPoint.instructions} onChange={(v) => setNewPoint({ ...newPoint, instructions: v })} placeholder="Meet near the designated TukTuk meeting area." textarea />
+              <Field label="Instructions for guests" value={newPoint.instructions} onChange={(v) => setNewPoint({ ...newPoint, instructions: v })} placeholder="Meet near the designated meeting area." textarea />
             </div>
           </div>
           <div className="mt-4 flex gap-2">

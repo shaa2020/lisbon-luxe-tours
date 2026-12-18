@@ -14,7 +14,7 @@ import {
 } from "@/lib/bookings-admin.functions";
 import { supabase } from "@/integrations/supabase/client";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 type Booking = {
   id: string;
   customer_name: string;
@@ -66,7 +66,7 @@ export function BookingManagePanel({ booking }: { booking: Booking }) {
   const reqCents = totalCents ? Math.max(1, Math.round((totalCents * reqPct) / 100)) : 0;
   const payUrl = `${SITE_URL}/booking/pay/${booking.id}`;
   const waText = encodeURIComponent(
-    `Hello ${booking.customer_name.split(" ")[0]}! To secure your Tuk Tuk 24 booking, please pay €${(reqCents / 100).toFixed(2)} here: ${payUrl}`,
+    `Hello ${booking.customer_name.split(" ")[0]}! To secure your ${BRAND_NAME} booking, please pay €${(reqCents / 100).toFixed(2)} here: ${payUrl}`,
   );
   const waHref = booking.phone
     ? `https://wa.me/${String(booking.phone).replace(/\D/g, "")}?text=${waText}`

@@ -12,12 +12,13 @@ import {
   deleteGuideSettlement,
 } from "@/lib/commission.functions";
 import { euro } from "@/lib/booking-ledger";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/commission")({
   component: CommissionPage,
   head: () => ({
     meta: [
-      { title: "Commission · Tuk Tuk 24 admin" },
+      { title: `Commission · ${BRAND_NAME} admin` },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

@@ -297,7 +297,7 @@ function EditModal({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-medium text-muted-foreground">Price per person (€)</label>
+              <label className="text-xs font-medium text-muted-foreground">Price for the group (€)</label>
               <input
                 type="number"
                 min={0}
@@ -310,7 +310,7 @@ function EditModal({
                 }
                 className="w-full mt-1 px-3 py-2 rounded-lg border border-border bg-background text-sm"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Charged per guest · minimum 2 guests</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Added once to the group total (1–6 guests)</p>
             </div>
             
             <div className="col-span-2">

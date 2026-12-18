@@ -20,7 +20,7 @@ import { gtmHeadScript, GtmNoScript, GtmPageViews, gtagSrc, gtagInitScript } fro
 
 import appCss from "../styles.css?url";
 
-import { CITY, CONTACT_EMAIL, COUNTRY_CODE, SITE_URL, WHATSAPP_PHONE } from "@/config/site";
+import { CITY, CONTACT_EMAIL, COUNTRY_CODE, SITE_URL, WHATSAPP_PHONE, BRAND_NAME } from "@/config/site";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
@@ -91,13 +91,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Tuk Tuk 24" },
+      { title: `${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Tuk Tuk 24 — private tuk-tuk and minivan tours in Amsterdam, Zaanse Schans, Volendam and Keukenhof.",
+          `${BRAND_NAME} — private day tours from Amsterdam by car. One price per group of up to 6: Zaanse Schans, Volendam, Keukenhof, Delft and more.`,
       },
-      { property: "og:site_name", content: "Tuk Tuk 24" },
+      { property: "og:site_name", content: `${BRAND_NAME}` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
 
@@ -106,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
       { name: "theme-color", content: "#1e3a5f" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Tuk Tuk 24" },
+      { name: "apple-mobile-web-app-title", content: `${BRAND_NAME}` },
       { name: "google-site-verification", content: "4JQk2KhK0pEZsoCDlJR4Edx0b9W5O2eLIh6Eq4Qvzzk" },
     ],
     links: [
@@ -136,7 +136,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
             {
               "@type": "TravelAgency",
               "@id": `${SITE_URL}/#org`,
-              name: "Tuk Tuk 24",
+              name: `${BRAND_NAME}`,
               url: `${SITE_URL}`,
               telephone: WHATSAPP_PHONE,
               email: CONTACT_EMAIL,
@@ -148,14 +148,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
               },
               areaServed: [
                 "Amsterdam",
-                "Jordaan",
-                "Grachtengordel",
-                "De Pijp",
-                "Museumkwartier",
                 "Zaanse Schans",
                 "Volendam",
                 "Marken",
+                "Edam",
                 "Keukenhof",
+                "Giethoorn",
+                "Delft",
+                "The Hague",
+                "Kinderdijk",
                 "Netherlands",
               ],
             },
@@ -163,7 +164,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; loca
               "@type": "WebSite",
               "@id": `${SITE_URL}/#website`,
               url: `${SITE_URL}`,
-              name: "Tuk Tuk 24",
+              name: `${BRAND_NAME}`,
               publisher: { "@id": `${SITE_URL}/#org` },
               potentialAction: {
                 "@type": "SearchAction",

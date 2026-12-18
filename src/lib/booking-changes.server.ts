@@ -81,9 +81,9 @@ export async function calculateModificationAmount(
         price_cents: number;
         extra_per_guest_cents: number;
       }[];
-      const perPerson = selections.reduce((s, c) => s + (c.price_cents || 0), 0);
-      const guests = Math.max(2, options.newGuests);
-      const newAmount = perPerson * guests + pickupCents;
+      // Custom tours are priced per group, so the guest count doesn't change the price.
+      const groupPrice = selections.reduce((s, c) => s + (c.price_cents || 0), 0);
+      const newAmount = groupPrice + pickupCents;
       return {
         newGuests: options.newGuests,
         newAmountCents: newAmount,
@@ -96,7 +96,7 @@ export async function calculateModificationAmount(
     if (booking.tour_slug) {
       const { data: tour } = await supabase
         .from("tours")
-        .select("price_from, sale_price")
+        .select("price_from, sale_price, per_person_pricing")
         .eq("slug", booking.tour_slug)
         .maybeSingle();
       const priceFrom = tour?.price_from || 0;
@@ -105,8 +105,8 @@ export async function calculateModificationAmount(
         typeof salePrice === "number" && salePrice > 0 && salePrice < priceFrom
           ? salePrice * 100
           : priceFrom * 100;
-      const guests = Math.max(2, options.newGuests);
-      const newAmount = baseCents * guests + pickupCents;
+      const perPerson = (tour as { per_person_pricing?: boolean } | null)?.per_person_pricing === true;
+      const newAmount = (perPerson ? baseCents * Math.max(2, options.newGuests) : baseCents) + pickupCents;
       return {
         newGuests: options.newGuests,
         newAmountCents: newAmount,

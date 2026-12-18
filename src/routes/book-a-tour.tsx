@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd, type LandingFaq } from "@/components/site/LandingPage";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 const FAQS: LandingFaq[] = [
   {
-    q: "How do I book a tuk-tuk tour in Amsterdam?",
+    q: "How do I book a private tour in Amsterdam?",
     a: "Pick a tour, choose your date and number of guests, and pay online by card, Apple Pay, Google Pay or PayPal. You can also pay a 20% deposit and settle the rest on the day.",
   },
   {
@@ -13,7 +13,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: "Is hotel pick-up included?",
-    a: "Pick-up from your hotel or apartment is an optional add-on at checkout. Otherwise we meet you at an agreed central Amsterdam meeting point.",
+    a: "Day trips start and end at your hotel or apartment in central Amsterdam. You can also choose one of our central meeting points at checkout.",
   },
   {
     q: "Can I cancel or change my booking?",
@@ -24,13 +24,13 @@ const FAQS: LandingFaq[] = [
 export const Route = createFileRoute("/book-a-tour")({
   head: () => ({
     meta: [
-      { title: "Book a Tuk-Tuk Tour in Amsterdam — Instant Confirmation" },
+      { title: "Book a Private Tour from Amsterdam — Instant Confirmation" },
       {
         name: "description",
         content:
-          "Book a private Amsterdam tuk-tuk tour online in under two minutes. Real prices per person, instant confirmation, free cancellation up to 24 hours before.",
+          "Book a private tour from Amsterdam online in under two minutes. One price per group, instant confirmation, free cancellation up to 24 hours before.",
       },
-      { property: "og:title", content: "Book a Tuk-Tuk Tour in Amsterdam" },
+      { property: "og:title", content: "Book a Private Tour from Amsterdam" },
       {
         property: "og:description",
         content:
@@ -47,9 +47,9 @@ export const Route = createFileRoute("/book-a-tour")({
     <LandingPage
       id="lp_book_a_tour"
       eyebrow="Booking"
-      h1="Book a Private Tuk-Tuk Tour in Amsterdam"
-      intro="Choose a tour, pick your date and confirm in a couple of minutes. Prices are per person with a two-guest minimum, your driver is local, and every tour is private to your group."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like to book a tour — can you check availability?"
+      h1="Book a Private Day Tour from Amsterdam"
+      intro="Choose a tour, pick your date and confirm in a couple of minutes. One price covers your whole group of up to 6, your driver-guide is local, and every tour is private to your group."
+      whatsappMessage={`Hi ${BRAND_NAME}! I'd like to book a tour — can you check availability?`}
       bullets={[
         "Instant online confirmation",
         "Pay in full or 20% deposit",
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/book-a-tour")({
         "Private group, local driver",
       ]}
       toursHeading="Pick the tour you want to book"
-      toursSubheading="Every tour below can be booked online right now. Prices shown are per person with a minimum of two guests."
+      toursSubheading="Every tour below can be booked online right now. Prices shown are for your whole group of up to 6 guests."
       sections={[
         {
           title: "Booking takes about two minutes",

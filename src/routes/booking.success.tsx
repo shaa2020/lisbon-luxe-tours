@@ -5,7 +5,7 @@ import { z } from "zod";
 import { confirmCheckout } from "@/lib/checkout.functions";
 import { trackBookingCompleted } from "@/lib/analytics";
 
-import { SITE_DOMAIN } from "@/config/site";
+import { SITE_DOMAIN, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/booking/success")({
   // PayPal returns ?token=<order id>; Stripe/Mollie return ?session_id=
   validateSearch: z.object({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/booking/success")({
   component: SuccessPage,
   head: () => ({
     meta: [
-      { title: "Booking confirmed · Tuk Tuk 24" },
+      { title: `Booking confirmed · ${BRAND_NAME}` },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -258,7 +258,7 @@ function calRange(dateStr: string) {
 }
 
 function calTitle(s: SuccessState) {
-  return `${s.tour || "Tuk Tuk 24 tour"} · Amsterdam`;
+  return `${s.tour || `${BRAND_NAME} tour`} · Amsterdam`;
 }
 
 function calDetails(s: SuccessState) {
@@ -288,7 +288,7 @@ function downloadIcs(s: SuccessState) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Tuk Tuk 24//Booking//EN",
+    `PRODID:-//${BRAND_NAME}//Booking//EN`,
     "BEGIN:VEVENT",
     `UID:${s.bookingId || Date.now()}@${SITE_DOMAIN}`,
     `DTSTAMP:${start}`,
@@ -303,7 +303,7 @@ function downloadIcs(s: SuccessState) {
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = "tuktuk24-booking.ics";
+  a.download = "tour-booking.ics";
   a.click();
   URL.revokeObjectURL(url);
 }

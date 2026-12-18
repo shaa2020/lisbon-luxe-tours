@@ -5,20 +5,21 @@ import { useTours } from "@/lib/cms";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { WhatsappFab } from "@/components/site/Whatsapp";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Tuk Tuk 24 Amsterdam" },
+      { title: `About — ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "A small, local tuk-tuk company based in Amsterdam. Local drivers, electric tuk-tuks, private tours only.",
+          "A small, local company in Amsterdam running private day tours by car. Local driver-guides, one price per group of up to 6.",
       },
-      { property: "og:title", content: "About Tuk Tuk 24" },
+      { property: "og:title", content: `About ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "The people and tuk-tuks behind our Amsterdam tours.",
+        content: "The people behind our private day tours from Amsterdam.",
       },
       { property: "og:url", content: "/about" },
     ],
@@ -40,7 +41,7 @@ function AboutPage() {
       {/* Page header */}
       <header className="relative pt-[120px] pb-12">
         <div className="relative h-[320px] md:h-[380px] overflow-hidden">
-          <MediaImage src={aboutImageUrl} alt="Tuk Tuk 24 electric tuk-tuk beside an Amsterdam canal" loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
+          <MediaImage src={aboutImageUrl} alt={`${BRAND_NAME} private tour car in the Dutch countryside`} loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-ink/55" />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
             <p className="eyebrow text-white/80 mb-3">◆  Who we are</p>
@@ -48,8 +49,8 @@ function AboutPage() {
               Local drivers.<br />Real Amsterdam.
             </h1>
             <p className="text-white/85 max-w-xl">
-              Tuk Tuk 24 is a small tuk-tuk company based in Amsterdam. We drive the canals and
-              neighbourhoods we know best, at a pace that lets you actually see the place.
+              {BRAND_NAME} runs private day tours from Amsterdam by car. One driver-guide, one
+              group of up to 6, and a day planned around what you want to see.
             </p>
           </div>
         </div>
@@ -69,16 +70,16 @@ function AboutPage() {
         <div>
           <p className="eyebrow text-gold mb-3">How we started</p>
           <h2 className="font-display text-3xl md:text-4xl font-bold text-ink mb-6 leading-tight">
-            One tuk-tuk, one neighborhood, then the rest of the city.
+            A local driver, a comfortable car, and the whole country within reach.
           </h2>
           <p className="text-body leading-relaxed mb-5">
-            We started with a single electric tuk-tuk and a simple idea: show Amsterdam the way
-            we'd show a friend visiting for the weekend. The Jordaan in the morning before the
-            crowds, an apple-pie stop we actually eat at, and the canals at golden hour.
+            The Netherlands is small, and the best of it sits less than an hour from Amsterdam:
+            working windmills, fishing harbours, tulip fields, Delft and The Hague. We pick you up
+            at your hotel, drive you there in comfort and bring you back when you're ready.
           </p>
           <p className="text-body leading-relaxed">
-            Every route is planned around you — how much time you have, what you're up for,
-            whether you want to walk more or ride more. Ask us anything on the day.
+            Every day is planned around you: how much time you have, what you want to see and how
+            fast you like to go. You pay one price for the whole group, not per person.
           </p>
         </div>
       </section>
@@ -89,16 +90,14 @@ function AboutPage() {
           <div className="text-center mb-14">
             <p className="eyebrow text-gold mb-3">Our fleet</p>
             <h2 className="font-display text-3xl md:text-4xl font-bold text-white">
-              A few vehicles, all kept in shape.
+              Clean, comfortable and private.
             </h2>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
             {[
-              { t: "Electric Tuk-Tuk", d: "Up to 6 guests · Open-air · Silent along the canals." },
-              { t: "Premium Tuk-Tuk", d: "4 guests · Convertible roof · Heated seats for winter mornings." },
-              { t: "Luxury SUV", d: "Up to 4 guests · Leather interior · Climate controlled." },
-              { t: "Mercedes V-Class", d: "Up to 7 guests · Captain chairs · WiFi · Long-distance comfort." },
+              { t: "Private car", d: "Up to 4 guests · Air-conditioned · Luggage space · Child seats on request." },
+              { t: "Private van", d: "5 to 6 guests · Air-conditioned · Room to stretch on longer day trips." },
             ].map((v) => (
               <div
                 key={v.t}
@@ -127,9 +126,9 @@ function AboutPage() {
       <section className="container-x py-20 md:py-24">
         <div className="grid md:grid-cols-3 gap-10 text-center">
           {[
-            { k: "10+", v: "Years driving tours" },
-            { k: "100%", v: "Electric tuk-tuks" },
-            { k: "24h", v: "WhatsApp reply, usually faster" },
+            { k: "1–6", v: "Guests, one price per group" },
+            { k: "100%", v: "Private, never shared" },
+            { k: "24h", v: "Free cancellation" },
           ].map((s) => (
             <div key={s.v} className="p-8 rounded-2xl bg-cloud/60 border border-border hover:border-gold/40 transition-colors">
               <p className="font-display font-bold text-5xl md:text-6xl text-gold mb-2">{s.k}</p>
@@ -149,9 +148,9 @@ function AboutPage() {
             </h2>
             <ul className="space-y-4">
               {[
-                { t: "Private, always.", d: "You book, you ride. No shared groups, no strangers on the bench next to you." },
+                { t: "Private, always.", d: "Only your group in the car. No shared departures, no strangers." },
                 { t: "Local drivers.", d: "Born and raised here. Ask them where to eat afterwards — they'll actually know." },
-                { t: "Flat price.", d: "The number on the site is the number you pay. No commissions added at the end." },
+                { t: "One group price.", d: "The price covers your whole group of up to 6. No per-person surprises, no commissions added at the end." },
                 { t: "Free 24h cancel.", d: "Free cancellation up to 24 hours before the tour — full refund. Cancellations within 24 hours are non-refundable. If you reschedule and later cancel, refund eligibility is calculated from the original booked date and time, not the rescheduled one." },
               ].map((v) => (
                 <li key={v.t} className="flex gap-4">
@@ -168,7 +167,7 @@ function AboutPage() {
             <MediaImage src={pick(1)} alt="Windmills at Zaanse Schans" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
             <MediaImage src={pick(2)} alt="Sunset over the Amsterdam canal ring" wrapperClassName="rounded-2xl h-64 w-full mt-10 rounded-2xl" className="h-64 w-full object-cover" />
             <MediaImage src={pick(3)} alt="Gabled canal houses in the Jordaan" wrapperClassName="rounded-2xl h-64 w-full -mt-6 rounded-2xl" className="h-64 w-full object-cover" />
-            <MediaImage src={pick(4)} alt="Tuk Tuk 24 van ready for a private day trip from Amsterdam" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
+            <MediaImage src={pick(4)} alt={`${BRAND_NAME} van ready for a private day trip from Amsterdam`} wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
           </div>
         </div>
       </section>

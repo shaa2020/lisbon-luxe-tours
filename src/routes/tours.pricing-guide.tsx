@@ -6,10 +6,10 @@ import { useTours, tourPricing } from "@/lib/cms";
 import { useSiteBrand } from "@/lib/brand";
 import { CANCELLATION_POLICY_BULLETS } from "@/lib/cancellation";
 
-import { SITE_URL } from "@/config/site";
-const TITLE = "How Much Does an Amsterdam Tuk-Tuk Tour Cost? 2026 Prices | TukTuk24";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
+const TITLE = `How Much Does a Private Day Tour from Amsterdam Cost? 2026 Prices | ${BRAND_NAME}`;
 const DESCRIPTION =
-  "Real 2026 Amsterdam tuk-tuk prices: our full per-person price list, what changes the price, private vs shared, hotel pick-up fees, and why booking direct costs less than the big booking sites.";
+  "Our 2026 prices for private day tours from Amsterdam by car: one price per group of up to 6, what changes the price, private vs coach tours, and why booking direct costs less.";
 const URL = `${SITE_URL}/tours/pricing-guide`;
 
 export const Route = createFileRoute("/tours/pricing-guide")({
@@ -33,18 +33,18 @@ export const Route = createFileRoute("/tours/pricing-guide")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "How much does a tuk-tuk tour in Amsterdam cost?",
+              name: "How much does a private day tour from Amsterdam cost?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Our private tuk-tuk tours in Amsterdam are priced per person, with a minimum of 2 guests per booking. Short 1–2 hour city routes start at the lower end of our price list, while half-day and full-day trips to Zaanse Schans, Volendam or Keukenhof cost more because of distance and driver time.",
+                text: "Every tour has one price for the whole group, from 1 up to 6 guests. Half-day trips such as Zaanse Schans sit at the lower end of our price list, full days to Giethoorn, Delft and The Hague or Kinderdijk at the top. The full list with current prices is on this page.",
               },
             },
             {
               "@type": "Question",
-              name: "Is the price per person or per tuk-tuk?",
+              name: "Is the price per person or per group?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Prices are per person, with a minimum of 2 guests. The tuk-tuk is still private to your group — a two-person booking pays twice the listed per-person rate, and each extra guest adds one more person to the total.",
+                text: "Per group. One price covers the car, the driver-guide and your whole group of 1 to 6 guests. Two people pay the same as six.",
               },
             },
             {
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/tours/pricing-guide")({
               name: "Is hotel pick-up included?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Hotel pick-up and drop-off is optional and charged as a small flat add-on at checkout. You can also meet your driver at a central meeting point at no extra cost.",
+                text: "Yes. Day trips start and end at your hotel or apartment in central Amsterdam. You can also meet your driver at a central meeting point.",
               },
             },
             {
@@ -92,18 +92,17 @@ function PricingGuidePage() {
         <div className="container-x max-w-3xl">
           <p className="eyebrow text-gold mb-3">Pricing guide</p>
           <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-ink leading-tight mb-6">
-            What an Amsterdam tuk-tuk tour really costs
+            What a private day tour from Amsterdam costs
           </h1>
           <p className="text-body leading-relaxed text-lg">
-            Most people searching for a tuk-tuk in Amsterdam find a price with no
-            context: is it per person or per vehicle, does it include Zaanse Schans,
-            is pick-up extra? This page lays out our own prices in full, plus
-            the things that actually move the number up or down.
+            Tour prices online rarely say what they include: is it per person or
+            per car, is pick-up extra, how many can come? This page lays out our
+            prices in full, and what moves the number up or down.
             {cheapest && dearest ? (
               <>
                 {" "}
                 Today our tours run from <strong>€{cheapest}</strong> to{" "}
-                <strong>€{dearest}</strong> per person, minimum 2 guests.
+                <strong>€{dearest}</strong> per group of up to 6.
               </>
             ) : null}
           </p>
@@ -112,8 +111,8 @@ function PricingGuidePage() {
             Our current price list
           </h2>
           <p className="text-body leading-relaxed mb-5">
-            Prices are per person, with a minimum of 2 guests per booking. A
-            two-person booking pays twice the listed rate.
+            Every price covers the whole group, from 1 up to 6 guests. The last
+            column shows what that works out at each when 6 of you travel.
           </p>
 
           {isLoading ? (
@@ -134,7 +133,10 @@ function PricingGuidePage() {
                     <th className="p-3 font-semibold">Tour</th>
                     <th className="p-3 font-semibold">Duration</th>
                     <th className="p-3 font-semibold whitespace-nowrap">
-                      Price (per person)
+                      Price per group
+                    </th>
+                    <th className="p-3 font-semibold whitespace-nowrap">
+                      Each, for 6
                     </th>
                   </tr>
                 </thead>
@@ -165,6 +167,9 @@ function PricingGuidePage() {
                             <strong>€{p.current}</strong>
                           )}
                         </td>
+                        <td className="p-3 whitespace-nowrap text-body/80">
+                          {tour.perPersonPricing ? "—" : `€${Math.round(p.current / 6)}`}
+                        </td>
                       </tr>
                     );
                   })}
@@ -178,31 +183,28 @@ function PricingGuidePage() {
           </h2>
           <ul className="list-disc pl-5 text-body leading-relaxed space-y-2">
             <li>
-              <strong>Duration.</strong> Tuk-tuk tours are sold by time. A one
-              or two hour loop of the canal ring costs a fraction of a full day, simply
-              because the driver's day is the real cost.
+              <strong>Duration.</strong> A half day costs less than a full day,
+              simply because the driver's day is the real cost.
             </li>
             <li>
-              <strong>Distance outside Amsterdam.</strong> Zaanse Schans, Volendam,
-              Marken and Keukenhof need a larger vehicle and motorway driving,
-              so they sit at the top of the price list. The canal ring, the
-              Jordaan and the Museum Quarter stay inside the city and stay cheaper.
+              <strong>Distance.</strong> Zaanse Schans and Volendam are 20 to 30
+              minutes away. Giethoorn, Kinderdijk, Delft and The Hague are further,
+              so those full days sit at the top of the price list.
             </li>
             <li>
-              <strong>Number of vehicles.</strong> A tuk-tuk seats a small
-              group. Larger parties need a second tuk-tuk, which doubles the
-              vehicle cost — not the per-person cost.
+              <strong>Group size.</strong> It doesn't change the price: 1 to 6
+              guests pay the same. Groups larger than 6 need a second vehicle,
+              which we quote separately.
             </li>
             <li>
-              <strong>Hotel pick-up.</strong> Door-to-door pick-up and drop-off
-              is optional{pickupFee ? <> and adds a flat €{pickupFee}</> : null}.
+              <strong>Hotel pick-up.</strong> Pick-up and drop-off at your hotel in
+              central Amsterdam{pickupFee ? <> adds a flat €{pickupFee}</> : <> is included</>}.
               Meeting your driver at a central point is free.
             </li>
             <li>
-              <strong>Season and time of day.</strong> Sunset slots and peak
-              summer weekends book out first. The price is the same, but the
-              choice of times narrows, so booking early is what saves you money
-              on alternatives.
+              <strong>Season.</strong> Tulip season and summer weekends book out
+              first. The price is the same, but the choice of dates narrows, so
+              book early.
             </li>
             <li>
               <strong>Entrance tickets.</strong> Museum and attraction tickets
@@ -212,20 +214,19 @@ function PricingGuidePage() {
           </ul>
 
           <h2 className="font-display text-2xl font-semibold text-ink mt-12 mb-4">
-            Private vs shared tuk-tuk tours
+            Private car vs coach tours
           </h2>
           <p className="text-body leading-relaxed">
-            Shared or "hop-on" style tuk-tuk offers advertise a low per-person
-            headline price, and they can work out cheaper if you are travelling
-            alone. The trade-off is a fixed route, a fixed departure time and
-            strangers in the vehicle.
+            Coach tours advertise a low price per seat, and they can work out
+            cheaper if you are travelling alone. The trade-off is a fixed route,
+            a fixed timetable and 40 strangers on the bus.
           </p>
           <p className="text-body leading-relaxed mt-3">
-            Everything we run is private. You get the whole tuk-tuk, the driver
-            adapts the route to what you want to see, and you can stop for
-            photos, a slice of apple pie or a canal view whenever you like. For two
-            or more people, a private tuk-tuk is usually within a few euros per
-            person of a shared seat — and it's a completely different day.
+            Everything we run is private. You get the whole car, the driver
+            adapts the day to what you want to see, and you stop wherever you
+            like. For a family or a group of friends, splitting one group price
+            often costs about the same as coach seats, and it's a completely
+            different day.
           </p>
 
           <h2 className="font-display text-2xl font-semibold text-ink mt-12 mb-4">
@@ -250,11 +251,10 @@ function PricingGuidePage() {
             Getting the best value
           </h2>
           <p className="text-body leading-relaxed">
-            If you have half a day, a longer city tour almost always beats two
-            short ones: you skip the repeated set-up time and cover the canal
-            ring, the Jordaan and the Museum Quarter in one run. If you want the
-            windmills and the fishing villages, do them on separate days rather than squeezing both into
-            one booking. And if none of the fixed routes fit,{" "}
+            The more of you share the car, the less each person pays, so a full
+            car of 6 is the best value. A full day that combines the windmills
+            with Volendam and Marken costs less than two separate half days. And
+            if none of the fixed routes fit,{" "}
             <Link to="/tours/custom" className="text-gold hover:underline">
               build a custom tour and see the price update as you choose
             </Link>
@@ -266,7 +266,7 @@ function PricingGuidePage() {
               to="/tours"
               className="text-gold text-sm font-semibold hover:underline"
             >
-              See all Amsterdam tours and prices →
+              See all tours and prices →
             </Link>
             <Link
               to="/contact"

@@ -1,4 +1,4 @@
-import { SITE_DOMAIN } from "@/config/site";
+import { SITE_DOMAIN, BRAND_NAME } from "@/config/site";
 import * as React from 'react'
 import { render } from '@react-email/render'
 import { createFileRoute } from '@tanstack/react-router'
@@ -19,7 +19,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "TukTuk24"
+const SITE_NAME = `${BRAND_NAME}`
 const ROOT_DOMAIN = SITE_DOMAIN
 
 // Sample data for preview mode ONLY (not used in actual email sending).

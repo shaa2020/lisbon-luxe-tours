@@ -1,5 +1,6 @@
 import { trackWhatsappClick } from "@/lib/analytics";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { priceUnitLabel, priceUnitShort } from "@/lib/pricing";
 import { useMemo, useState } from "react";
 import { Nav } from "@/components/site/Nav";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -16,17 +17,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLocale } from "@/lib/i18n/context";
 import { applyClientTranslations } from "@/lib/i18n/overlay-browser";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/tours/")({
   head: () => ({
     meta: [
-      { title: "Private Amsterdam Tuk-Tuk & Day Tours — Prices, Times, Pick-up" },
+      { title: "Private Day Tours from Amsterdam — Prices, Times, Pick-up" },
       {
         name: "description",
         content:
-          "Every private tour we run in Amsterdam, Zaanse Schans, Volendam and Keukenhof — with real prices, durations, what's included, pick-up details and our cancellation policy.",
+          "Every private day tour we run from Amsterdam, with one price per group of up to 6, durations, what's included, hotel pick-up and our cancellation policy.",
       },
-      { property: "og:title", content: "Private Amsterdam Tours — Tuk Tuk 24" },
+      { property: "og:title", content: `Private Day Tours from Amsterdam — ${BRAND_NAME}` },
       {
         property: "og:description",
         content:
@@ -135,7 +136,7 @@ function ToursPage() {
     () => ({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Private tours by Tuk Tuk 24 in Amsterdam",
+      name: `Private tours by ${BRAND_NAME} in Amsterdam`,
       itemListElement: tours.map((t, i) => {
         const p = tourPricing(t);
         const s = statsBySlug[t.slug];
@@ -179,7 +180,7 @@ function ToursPage() {
         <div className="relative h-[300px] md:h-[360px] overflow-hidden">
           <MediaImage
             src={heroImageUrl}
-            alt="A Tuk Tuk 24 electric tuk-tuk on a cobbled Amsterdam street"
+            alt={`A ${BRAND_NAME} private tour car in the Dutch countryside`}
             loading="eager"
             fetchPriority="high"
             wrapperClassName="absolute inset-0"
@@ -187,15 +188,13 @@ function ToursPage() {
           />
           <div className="absolute inset-0 bg-ink/60" />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
-            <p className="eyebrow text-white/80 mb-3">Amsterdam · Jordaan · Zaanse Schans · Volendam</p>
+            <p className="eyebrow text-white/80 mb-3">Zaanse Schans · Volendam · Keukenhof · Delft</p>
             <h1 className="font-display font-bold text-white text-4xl md:text-6xl mb-4 leading-[1.05] max-w-3xl [text-shadow:0_2px_18px_rgba(0,0,0,0.35)]">
-              Private tuk tuk tours in Amsterdam
-              {tours.length > 0 ? `, all ${tours.length} of them` : ""}, driven by people who live
-              here.
+              Private day tours from Amsterdam, with a driver who lives here.
             </h1>
             <p className="text-white/85 max-w-xl text-sm md:text-base leading-relaxed">
-              Every tour below is private — your group only. Prices are per person with a minimum
-              of 2 guests, and we tell you the route before you pay.
+              Every tour below is private: your group only, one price for 1 to 6 guests, and we
+              tell you the route before you pay.
             </p>
           </div>
         </div>
@@ -207,7 +206,7 @@ function ToursPage() {
               "Private groups only — never shared",
               `Hotel pick-up & drop-off · €${pickupFee}`,
               "Free cancellation up to 24h before",
-              "Licensed local drivers · electric tuk-tuks",
+              "Licensed local driver-guides · comfortable private cars",
             ].map((t) => (
               <div key={t} className="flex items-start gap-2">
                 <span className="text-gold mt-[1px]">✓</span>
@@ -385,7 +384,7 @@ function ToursPage() {
           <p className="text-body/80 mb-6">
             Want the full breakdown?{" "}
             <Link to="/tours/pricing-guide" className="text-gold font-semibold hover:underline">
-              Read our guide to Amsterdam tuk-tuk tour prices
+              Read our guide to private day tour prices
             </Link>
             .
           </p>
@@ -397,19 +396,19 @@ function ToursPage() {
               },
               {
                 q: "Rain",
-                a: "Tuk-tuks have side covers and the premium ones have a roof. If the forecast is genuinely bad we'll message you the day before and you can move the date for free.",
+                a: "Tours run in any weather: you travel in a closed, heated car. If a storm is forecast we'll message you the day before and you can move the date for free.",
               },
               {
                 q: "Luggage",
-                a: "Small bags and daypacks travel fine. Full suitcases only on the van and SUV — tell us in the notes and we'll send the right vehicle.",
+                a: "Daypacks are no problem. For full suitcases, for example on the way to the airport, tell us in the notes and we'll send a vehicle with enough space.",
               },
               {
                 q: "Kids & accessibility",
-                a: "Children are welcome; tell us their ages and we'll bring a booster. Tuk-tuks have a step up, so for limited mobility we recommend the SUV or van instead — just ask.",
+                a: "Children are welcome; tell us their ages and we'll bring a booster. If anyone has limited mobility, tell us when you book and we'll plan stops with short walks.",
               },
               {
                 q: "Payment",
-                a: "Card and the usual local methods at checkout. Prices are per person with a minimum of 2 guests — no hidden booking fee at the end.",
+                a: "Card and the usual local methods at checkout. One price per group of up to 6, with no hidden booking fee at the end.",
               },
               {
                 q: "Languages",
@@ -609,7 +608,7 @@ function TourGridCard({
 
         <ul className="space-y-1.5 mb-4 flex-1">
           <li className="flex gap-2 text-[12px] text-body">
-            <span className="text-gold">·</span> {tour.duration} · private tour, minimum 2 guests
+            <span className="text-gold">·</span> {tour.duration} · {priceUnitShort(tour.perPersonPricing)}
           </li>
           {included.map((i) => (
             <li key={i} className="flex gap-2 text-[12px] text-body">
@@ -623,14 +622,14 @@ function TourGridCard({
 
         <div className="flex items-end justify-between pt-5 border-t border-border">
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-body mb-1">Price per person</p>
+            <p className="text-[10px] uppercase tracking-widest text-body mb-1">{tour.perPersonPricing ? "Price per person" : "Price per group"}</p>
             <div className="flex items-baseline gap-2 flex-wrap">
               <p className="font-display font-bold text-2xl text-gold leading-none">€{pricing.current}</p>
               {pricing.onSale && (
                 <p className="text-sm text-body/60 line-through leading-none">€{pricing.original}</p>
               )}
             </div>
-            <p className="text-[11px] text-body mt-1">per person · minimum 2 guests</p>
+            <p className="text-[11px] text-body mt-1">{priceUnitLabel(tour.perPersonPricing)}</p>
             <p className="text-[10px] text-body/70 mt-1">Free cancellation up to 24h before</p>
           </div>
           <div className="flex gap-2 shrink-0">

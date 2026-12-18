@@ -69,7 +69,7 @@ export function PickupSelector({
   const [searching, setSearching] = useState(false);
 
   const feeLabel = useMemo(
-    () => `+€${(pickupFeeCents / 100).toFixed(0)}`,
+    () => (pickupFeeCents > 0 ? `+€${(pickupFeeCents / 100).toFixed(0)}` : "Included"),
     [pickupFeeCents],
   );
 
@@ -259,7 +259,7 @@ export function PickupSelector({
                 <Check className="w-4 h-4 text-gold" /> {value.placeName}
               </p>
               <p className="text-[12px] text-body">{value.address}</p>
-              <p className="mt-1 text-[11px] text-body">Pickup fee {feeLabel}</p>
+              <p className="mt-1 text-[11px] text-body">{pickupFeeCents > 0 ? `Pickup fee ${feeLabel}` : "Pickup included"}</p>
             </div>
           )}
 

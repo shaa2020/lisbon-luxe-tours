@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd, type LandingFaq } from "@/components/site/LandingPage";
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 
 const URL = `${SITE_URL}/keukenhof-tulip-tours`;
 
@@ -26,7 +26,7 @@ const FAQS: LandingFaq[] = [
 export const Route = createFileRoute("/keukenhof-tulip-tours")({
   head: () => ({
     meta: [
-      { title: "Keukenhof & Tulip Field Private Tours from Amsterdam | TukTuk24" },
+      { title: `Keukenhof & Tulip Field Private Tours from Amsterdam | ${BRAND_NAME}` },
       {
         name: "description",
         content:
@@ -64,7 +64,7 @@ export const Route = createFileRoute("/keukenhof-tulip-tours")({
       eyebrow="Tulip season"
       h1="Private Keukenhof & Tulip Field Tours"
       intro="For about eight weeks each spring the fields between Haarlem and Leiden turn into stripes of red, yellow and purple, and Keukenhof opens its seven million bulbs. A private driver gets you there early, takes you through the open fields the coaches skip, and brings you back when you are ready."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private Keukenhof / tulip field tour — what's available?"
+      whatsappMessage={`Hi ${BRAND_NAME}! I'd like a private Keukenhof / tulip field tour — what's available?`}
       bullets={[
         "Keukenhof gardens",
         "Bulb fields around Lisse",
@@ -75,7 +75,7 @@ export const Route = createFileRoute("/keukenhof-tulip-tours")({
         /keukenhof|tulip|flower|bulb|spring|lisse/i.test(`${t.title} ${t.category} ${t.tagline}`)
       }
       toursHeading="Tulip-season tours"
-      toursSubheading="Available while Keukenhof is open (roughly mid-March to mid-May). Prices are per person with a minimum of 2 guests."
+      toursSubheading="Available while Keukenhof is open (roughly mid-March to mid-May). Prices are per group, for 1 to 6 guests."
       sections={[
         {
           title: "When to go",

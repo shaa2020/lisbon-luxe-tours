@@ -4,7 +4,7 @@ import { Copy, ExternalLink, KeyRound, MessageCircle, Pause, Play, RotateCcw } f
 import { toast } from "sonner";
 import { listGuideLinks, resetGuideLink, setGuidePaused, setGuidePin } from "@/lib/guide-dispatch.functions";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 function ago(iso: string | null) {
   if (!iso) return "Never opened";
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -38,7 +38,7 @@ export function GuideLinks() {
         {rows.map((s: any) => {
           const link = s.dispatch_token ? url(s.dispatch_token) : null;
           const wa = (s.whatsapp || s.phone || "").replace(/[^\d]/g, "");
-          const text = encodeURIComponent(`Hi ${String(s.name).split(" ")[0]}, here is your TukTuk24 Guide app. Open it, tap Install, and unlock with the PIN I'll give you:\n${link}`);
+          const text = encodeURIComponent(`Hi ${String(s.name).split(" ")[0]}, here is your ${BRAND_NAME} Guide app. Open it, tap Install, and unlock with the PIN I'll give you:\n${link}`);
           const locked = s.pin_locked_until && new Date(s.pin_locked_until) > new Date();
           return (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">

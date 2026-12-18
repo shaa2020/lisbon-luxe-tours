@@ -56,7 +56,7 @@ export const LEAD_AUDIENCES = [
   {
     value: "traveller",
     label: "🧳 Travellers asking for a tour",
-    description: "Real people publicly asking for an Amsterdam tour, guide or tuk tuk",
+    description: "Real people publicly asking for a private tour or driver from Amsterdam",
   },
 ] as const;
 
@@ -74,7 +74,7 @@ export type TravellerSource = (typeof TRAVELLER_SOURCES)[number]["value"];
 
 /** What the traveller is asking for. */
 export const TRAVELLER_INTENTS = [
-  "Tuk tuk tour in Amsterdam",
+  "private tour in Amsterdam",
   "Private tour guide in Amsterdam",
   "Amsterdam city tour",
   "Zaanse Schans day trip",

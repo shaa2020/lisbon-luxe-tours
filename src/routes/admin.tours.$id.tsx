@@ -18,7 +18,7 @@ import {
   type SeoFormValue,
 } from "@/components/admin/SeoFieldsEditor";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/admin/tours/$id")({
   validateSearch: (search: Record<string, unknown>): { ai?: true } =>
     search['ai'] === true || search['ai'] === "1" || search['ai'] === 1 ? { ai: true } : {},
@@ -50,11 +50,11 @@ const empty: TourForm = {
   slug: "",
   title: "",
   category: "",
-  category_slug: "tuk-tuk",
+  category_slug: "countryside",
   duration: "",
   price_from: 0,
   sale_price: null,
-  per_person_pricing: true,
+  per_person_pricing: false,
   image_url: null,
   tagline: "",
   description: "",
@@ -148,7 +148,7 @@ function TourEditPage() {
         duration: data.duration,
         price_from: data.price_from,
         sale_price: data.sale_price ?? null,
-        per_person_pricing: (data as { per_person_pricing?: boolean }).per_person_pricing !== false,
+        per_person_pricing: (data as { per_person_pricing?: boolean }).per_person_pricing === true,
         image_url: data.image_url,
         tagline: data.tagline ?? "",
         description: data.description ?? "",
@@ -220,7 +220,7 @@ function TourEditPage() {
         form.sale_price === null || form.sale_price === undefined || Number(form.sale_price) <= 0
           ? null
           : Number(form.sale_price),
-      per_person_pricing: form.per_person_pricing !== false,
+      per_person_pricing: form.per_person_pricing === true,
       image_url: form.image_url,
       tagline: form.tagline,
       description: form.description,
@@ -328,7 +328,7 @@ function TourEditPage() {
                 className={input}
               />
             </Field>
-            <Field label="Price per person (€)">
+            <Field label={form.per_person_pricing ? "Price per person (€)" : "Price per group (€)"}>
               <input
                 type="number"
                 min={0}
@@ -347,7 +347,7 @@ function TourEditPage() {
             </Field>
           </div>
 
-          <Field label="Sale price per person (€) — leave empty for no sale">
+          <Field label="Sale price (€) — leave empty for no sale">
             <input
               type="number"
               min={0}
@@ -382,16 +382,16 @@ function TourEditPage() {
           <label className="flex items-start gap-3 p-4 rounded-xl border border-border bg-muted/30 cursor-pointer">
             <input
               type="checkbox"
-              checked={form.per_person_pricing !== false}
+              checked={form.per_person_pricing === true}
               onChange={(e) => update("per_person_pricing", e.target.checked)}
               className="mt-1"
             />
             <span className="text-sm">
               <span className="font-medium">Priced per person</span>
               <span className="block text-xs text-muted-foreground mt-0.5">
-                On: the price above is charged for each guest, with a 2-guest minimum and any
-                group discount tiers applied automatically. Off: the price is a flat rate for
-                the whole vehicle (use this for airport transfers).
+                Off (recommended): the price above covers the whole private group, from 1 up to
+                6 guests. On: the price is charged for each guest, with a 2-guest minimum and
+                any group discount tiers applied automatically.
               </span>
             </span>
           </label>
@@ -457,7 +457,7 @@ function TourEditPage() {
             value={seo}
             onChange={(patch) => setSeo((prev) => ({ ...prev, ...patch }))}
             previewUrl={`${SITE_URL}/tours/${form.slug || "your-tour"}`}
-            fallbackTitle={form.title ? `${form.title} | Tuk Tuk 24 Amsterdam` : undefined}
+            fallbackTitle={form.title ? `${form.title} | ${BRAND_NAME}` : undefined}
             fallbackDescription={form.tagline || form.description?.slice(0, 158) || undefined}
           />
         </div>

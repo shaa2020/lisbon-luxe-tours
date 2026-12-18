@@ -71,8 +71,8 @@ export function Footer() {
             <BrandLogo wordmarkClassName="text-2xl text-ink" />
           </div>
           <p className="text-sm text-body leading-relaxed mb-6 max-w-xs">
-            Boutique private tours of Amsterdam, its canals and the Dutch countryside — built day by day,
-            guest by guest, by a small team that lives here.
+            Private day tours from Amsterdam by car, for groups of up to 6 at one price per group.
+            Run by a small local team.
           </p>
           <p className="eyebrow text-ink/40">© {new Date().getFullYear()} {brandName} · Amsterdam, Netherlands</p>
         </div>
@@ -143,14 +143,12 @@ export function Footer() {
           <h4 className="font-display font-semibold text-ink mb-4">Where we go</h4>
           <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-body">
             <li><Link to="/amsterdam-private-tours" className="hover:text-gold transition-colors">Private tours in Amsterdam</Link></li>
-            <li><Link to="/jordaan-tuk-tuk-tours" className="hover:text-gold transition-colors">Jordaan tuk tuk tours</Link></li>
-            <li><Link to="/museum-quarter-tuk-tuk-tours" className="hover:text-gold transition-colors">Museum Quarter tuk tuk tours</Link></li>
             <li><Link to="/zaanse-schans-private-tours" className="hover:text-gold transition-colors">Zaanse Schans private tours</Link></li>
             <li><Link to="/volendam-marken-private-tours" className="hover:text-gold transition-colors">Volendam & Marken tours</Link></li>
             <li><Link to="/keukenhof-tulip-tours" className="hover:text-gold transition-colors">Keukenhof tulip tours</Link></li>
             <li><Link to="/amsterdam-cruise-port-tours" className="hover:text-gold transition-colors">Cruise port shore excursions</Link></li>
             <li><Link to="/book-direct" className="hover:text-gold transition-colors">Book direct & save</Link></li>
-            <li><Link to="/tours/pricing-guide" className="hover:text-gold transition-colors">Tuk tuk tour prices</Link></li>
+            <li><Link to="/tours/pricing-guide" className="hover:text-gold transition-colors">private tour prices</Link></li>
           </ul>
         </div>
       </div>

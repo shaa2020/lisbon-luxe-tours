@@ -4,20 +4,21 @@ import { MediaImage } from "@/components/site/MediaImage";
 import { Footer } from "@/components/site/Footer";
 import { WhatsappFab } from "@/components/site/Whatsapp";
 import { useBlogPosts } from "@/lib/cms";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/journal/")({
   head: () => ({
     meta: [
-      { title: "Journal — Tuk Tuk 24 Travel Stories & Amsterdam Guides" },
+      { title: `Journal — ${BRAND_NAME} Travel Stories & Amsterdam Guides` },
       {
         name: "description",
         content:
-          "Read Tuk Tuk 24's Amsterdam journal with practical guides, canal-side tips, countryside day trips and seasonal travel advice.",
+          `Read ${BRAND_NAME}'s Amsterdam journal with practical guides, canal-side tips, countryside day trips and seasonal travel advice.`,
       },
-      { property: "og:title", content: "Journal — Tuk Tuk 24" },
+      { property: "og:title", content: `Journal — ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "Notes, tips and route ideas from our Amsterdam tuk-tuk drivers.",
+        content: "Notes, tips and route ideas from our local driver-guides.",
       },
       { property: "og:url", content: "/journal" },
     ],
@@ -37,7 +38,7 @@ function JournalPage() {
 
       <section className="pt-[94px] md:pt-[118px] pb-10 md:pb-14 bg-cloud/45">
         <div className="container-x">
-          <p className="eyebrow text-gold mb-3">Tuk Tuk 24 Journal</p>
+          <p className="eyebrow text-gold mb-3">{BRAND_NAME} Journal</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-ink max-w-3xl leading-[1.02]">
             Amsterdam stories, planning notes and local travel advice.
           </h1>

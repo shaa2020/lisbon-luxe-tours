@@ -96,7 +96,7 @@ export const DICT_EN: Record<string, string> = {
   "booking.selectDuration": "Select duration",
 
   // Footer
-  "footer.tagline": "Private tuk tuk tours in Amsterdam",
+  "footer.tagline": "Private tours in Amsterdam",
   "footer.explore": "Explore",
   "footer.contact": "Contact",
   "footer.legal": "Legal",

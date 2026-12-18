@@ -6,7 +6,7 @@ import { estimateContentResearchCredits, estimateSeoResearchCredits } from "@/li
 import { runInsightResearch } from "@/lib/web-intel.functions";
 
 const SEO_SUGGESTIONS = [
-  "Amsterdam tuk tuk tours",
+  "Amsterdam private tours",
   "private tour Amsterdam",
   "Amsterdam tours",
   "Zaanse Schans private tour",
@@ -57,7 +57,7 @@ export function InsightResearchPage({ kind }: { kind: "seo" | "content" }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={kind === "seo" ? "Amsterdam tuk tuk tours" : "Best things to do in Amsterdam"}
+            placeholder={kind === "seo" ? "Amsterdam private tours" : "Best things to do in Amsterdam"}
             className="mt-1 w-full rounded-lg border bg-background px-3 py-2"
           />
         </label>

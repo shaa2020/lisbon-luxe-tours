@@ -20,7 +20,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { quote } from "@/lib/pricing";
+import { quote, guestLimits, priceUnitLabel } from "@/lib/pricing";
 import { useSiteBrand } from "@/lib/brand";
 import { useServerFn } from "@tanstack/react-start";
 import { createCheckoutSession } from "@/lib/checkout.functions";
@@ -33,6 +33,7 @@ import { pickupSummary, type PickupSelection } from "@/lib/meetup-points";
 import { useCheckoutDraft } from "@/lib/checkout-draft";
 import { isTooSoon, tooSoonMessage } from "@/lib/booking-cutoff";
 import { whatsappHref } from "@/components/site/Whatsapp";
+import { BRAND_NAME } from "@/config/site";
 
 const TIME_SLOTS = ["09:00", "10:30", "13:00", "15:00", "17:00", "18:30"];
 
@@ -122,7 +123,8 @@ export function BookingModal({
     ? { current: optionPrice(selectedOption), original: selectedOption.price }
     : basePricing;
   const durationLabel = selectedOption?.durationLabel || tour.duration;
-  const perPersonPricing = tour.perPersonPricing !== false;
+  const perPersonPricing = tour.perPersonPricing === true;
+  const limits = guestLimits(perPersonPricing);
   const q = quote({
     perPerson: pricing.current,
     guests,
@@ -157,7 +159,7 @@ export function BookingModal({
     e.preventDefault();
     const waNumber = (business.whatsappPhone || "").replace(/[^\d]/g, "");
     const lines = [
-      `Hello Tuk Tuk 24! I'd like to book a tour.`,
+      `Hello ${BRAND_NAME}! I'd like to book a tour.`,
       ``,
       `Tour: ${tour.title}`,
       `Duration: ${durationLabel}`,
@@ -411,7 +413,7 @@ export function BookingModal({
                 <div className="rounded-lg border border-gold/40 bg-gold/5 p-3 text-[12px] text-ink">
                   <p>{tooSoonMessage(bookingCutoffHours)}</p>
                   <a
-                    href={whatsappHref(business.whatsappPhone, `Hi TukTuk24! I'd like to check last-minute availability for ${tour.title} on ${date ? format(date, "d MMM") : ""} at ${time} for ${guests} guests. Do you have a tuk-tuk available?`)}
+                    href={whatsappHref(business.whatsappPhone, `Hi ${BRAND_NAME}! I'd like to check last-minute availability for ${tour.title} on ${date ? format(date, "d MMM") : ""} at ${time} for ${guests} guests. Do you have a car available?`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-2 inline-flex items-center gap-2 font-semibold text-gold underline"
@@ -432,20 +434,18 @@ export function BookingModal({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setGuests(Math.max(2, guests - 1))}
+                      onClick={() => setGuests(Math.max(limits.min, guests - 1))}
                       className="w-8 h-8 rounded-full border border-border text-ink hover:border-gold hover:text-gold transition"
                     >−</button>
                     <button
                       type="button"
-                      onClick={() => setGuests(Math.min(20, guests + 1))}
+                      onClick={() => setGuests(Math.min(limits.max, guests + 1))}
                       className="w-8 h-8 rounded-full border border-border text-ink hover:border-gold hover:text-gold transition"
                     >+</button>
                   </div>
                 </div>
                 <p className="text-[11px] text-body mt-2">
-                  {perPersonPricing
-                    ? `€${pricing.current} per person · minimum 2 guests`
-                    : `€${pricing.current} per transfer · price per vehicle`}
+                  €{pricing.current} {priceUnitLabel(perPersonPricing)}
                 </p>
               </div>
 
@@ -489,7 +489,7 @@ export function BookingModal({
                   <span>
                     {perPersonPricing
                       ? `€${pricing.current} per person × ${q.guests} guests`
-                      : "Private transfer"}
+                      : `Private group · ${q.guests} ${q.guests === 1 ? "guest" : "guests"}`}
                   </span>
                   <span>€{q.guestsSubtotal.toFixed(2)}</span>
                 </div>

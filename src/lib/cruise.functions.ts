@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertRole } from "./roles";
 
-import { CRUISE_SOURCE_URL, TIMEZONE } from "@/config/site";
+import { CRUISE_SOURCE_URL, TIMEZONE, BRAND_NAME } from "@/config/site";
 /**
  * Cruise ship arrivals for the local port (see CRUISE_SOURCE_URL in src/config/site.ts). The schedule is pulled on demand (admin presses
  * "Refresh") from CruiseDig's public port page, and admins can add,
@@ -67,7 +67,7 @@ async function fetchPages(kind: "arrivals" | "departures", pages: number) {
   const all: Parsed[] = [];
   for (let p = 0; p < pages; p++) {
     const res = await fetch(`${SOURCE_BASE}/${kind}?page=${p}`, {
-      headers: { "User-Agent": "Mozilla/5.0 (TukTuk24 admin schedule check)" },
+      headers: { "User-Agent": `Mozilla/5.0 (${BRAND_NAME} admin schedule check)` },
     });
     if (!res.ok) {
       if (p === 0) throw new Error(`Cruise schedule source unavailable (${res.status})`);

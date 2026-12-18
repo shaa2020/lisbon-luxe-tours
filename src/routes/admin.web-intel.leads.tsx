@@ -27,11 +27,12 @@ import {
   runTravellerSearch,
   setResearchLeadStatus,
 } from "@/lib/web-intel.functions";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/web-intel/leads")({
   component: LeadFinder,
   head: () => ({
-    meta: [{ title: "Lead Finder · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Lead Finder · ${BRAND_NAME} admin` }, { name: "robots", content: "noindex" }],
   }),
 });
 
@@ -64,7 +65,7 @@ function LeadFinder() {
   const [types, setTypes] = useState<string[]>(["Travel agencies"]);
 
   // Traveller (B2C) filters
-  const [intents, setIntents] = useState<string[]>(["Tuk tuk tour in Amsterdam"]);
+  const [intents, setIntents] = useState<string[]>(["private tour in Amsterdam"]);
   const [sources, setSources] = useState<string[]>(["reddit", "forums"]);
   const [extra, setExtra] = useState("");
   const [recency, setRecency] = useState<(typeof RECENCY)[number]["value"]>("qdr:m");

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertRole } from "./roles";
+import { BRAND_NAME } from "@/config/site";
 
 /** Public VAPID key the browser needs to subscribe this device. */
 export const getPushPublicKey = createServerFn({ method: "GET" }).handler(async () => {
@@ -81,7 +82,7 @@ export const sendTestPush = createServerFn({ method: "POST" })
     const result = await sendAdminPush(
       supabaseAdmin as never,
       {
-        title: "TukTuk24 — test alert",
+        title: `${BRAND_NAME} — test alert`,
         body: "Notifications are working on this device.",
         url: "/admin",
         tag: "test",

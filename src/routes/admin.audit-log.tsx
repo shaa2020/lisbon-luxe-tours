@@ -4,11 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { History, Search, RefreshCw } from "lucide-react";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/audit-log")({
   component: AuditLogAdmin,
   head: () => ({
-    meta: [{ title: "Activity log · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Activity log · ${BRAND_NAME} admin` }, { name: "robots", content: "noindex" }],
   }),
 });
 

@@ -17,6 +17,7 @@ import {
 
 import { toast } from "sonner";
 import { CheckCircle2, XCircle, CreditCard, Wallet, Banknote, HandCoins } from "lucide-react";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/settings")({
   component: AdminSettings,
@@ -82,7 +83,7 @@ function AdminSettings() {
     },
   });
 
-  const [brandName, setBrandName] = useState("Tuk Tuk 24");
+  const [brandName, setBrandName] = useState(`${BRAND_NAME}`);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [savingBrand, setSavingBrand] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -135,7 +136,7 @@ function AdminSettings() {
   useEffect(() => {
     const d: any = brand.data;
     if (!d) return;
-    setBrandName(d.brand_name || "Tuk Tuk 24");
+    setBrandName(d.brand_name || `${BRAND_NAME}`);
     setLogoUrl(d.logo_url ?? null);
     setHeroImage(d.hero_image_url ?? null);
     setAboutImage(d.about_image_url ?? null);
@@ -191,7 +192,7 @@ function AdminSettings() {
     setSavingBrand(true);
     const { error } = await supabase
       .from("site_settings")
-      .upsert({ id: true, brand_name: brandName.trim() || "Tuk Tuk 24", logo_url: logoUrl });
+      .upsert({ id: true, brand_name: brandName.trim() || `${BRAND_NAME}`, logo_url: logoUrl });
     setSavingBrand(false);
     if (error) return toast.error(error.message);
     toast.success("Brand updated");
@@ -545,7 +546,7 @@ function AdminSettings() {
             </span>
           </label>
           <label className="block space-y-1">
-            <span className="text-xs font-medium text-foreground">Tuk tuks available per time slot</span>
+            <span className="text-xs font-medium text-foreground">Cars available per time slot</span>
             <input
               type="number"
               min={1}
@@ -719,7 +720,7 @@ function AdminSettings() {
               value={biz.exit_popup_headline}
               onChange={(e) => setBiz((b) => ({ ...b, exit_popup_headline: e.target.value }))}
               className={input}
-              placeholder="Before you go — Amsterdam is better from a tuk-tuk"
+              placeholder="Before you go — Amsterdam is better with a local driver"
             />
           </label>
 

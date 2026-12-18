@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHost } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { BRAND_NAME } from "@/config/site";
 
 const tipInput = z.object({
   /** Private guest link token — acts as the key for this booking. */
@@ -69,7 +70,7 @@ export const createTipPayment = createServerFn({ method: "POST" })
 
     const payment = await createPayment(supabaseAdmin, {
       amountCents: data.amount_cents,
-      description: "Tip for your Tuk Tuk 24 guide",
+      description: `Tip for your ${BRAND_NAME} guide`,
       origin,
       redirectPath: "/tip/thanks",
       lineItems: [

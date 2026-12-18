@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Locale } from "@/lib/i18n/core";
 import { applyClientTranslations } from "@/lib/i18n/overlay-browser";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 type Faq = { id: string; question: string; answer: string };
 
 const FALLBACK: Faq[] = [
@@ -22,7 +22,7 @@ const FALLBACK: Faq[] = [
   },
   {
     id: "fallback-book",
-    question: "How do I book a tuk-tuk tour in Amsterdam?",
+    question: "How do I book a private day tour?",
     answer:
       "You can book directly through any tour page, by using our Build Your Tour designer, on WhatsApp, or by contacting us. We reply within four hours.",
   },
@@ -46,13 +46,13 @@ export const Route = createFileRoute("/faq")({
   loader: ({ context }) => context.queryClient.ensureQueryData(faqsQuery(context.locale.current)),
   head: () => ({
     meta: [
-      { title: "FAQ — Tuk Tuk 24 Amsterdam Tours" },
+      { title: `FAQ — ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Answers to the most common questions about our private tuk-tuk and luxury tours in Amsterdam, Zaanse Schans, Volendam and Keukenhof.",
+          "Answers to the most common questions about our private day tours by car from Amsterdam: group prices, pick-up, cancellation and more.",
       },
-      { property: "og:title", content: "FAQ — Tuk Tuk 24 Amsterdam Tours" },
+      { property: "og:title", content: `FAQ — ${BRAND_NAME}` },
       {
         property: "og:description",
         content: "Everything you need to know before booking your Amsterdam tour.",

@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd, type LandingFaq } from "@/components/site/LandingPage";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 const URL = `${SITE_URL}/book-direct`;
 
 const FAQS: LandingFaq[] = [
   {
-    q: "Is it cheaper to book an Amsterdam tuk-tuk tour directly?",
-    a: "Booking platforms add their own fees and commission on top of the tour. When you book with TukTuk24 directly there is no agency booking fee — you pay the operator price.",
+    q: "Is it cheaper to book a private tour directly?",
+    a: `Booking platforms add their own fees and commission on top of the tour. When you book with ${BRAND_NAME} directly there is no agency booking fee — you pay the operator price.`,
   },
   {
     q: "Do I have to pay everything upfront?",
@@ -19,7 +19,7 @@ const FAQS: LandingFaq[] = [
   },
   {
     q: "Is the tour private?",
-    a: "Always. The tuk-tuk and driver are for your group only, and the route can be adjusted as you go.",
+    a: "Always. The car and driver are for your group only, and the route can be adjusted as you go.",
   },
   {
     q: "Can you pick us up at our hotel or the cruise terminal?",
@@ -30,16 +30,16 @@ const FAQS: LandingFaq[] = [
 export const Route = createFileRoute("/book-direct")({
   head: () => ({
     meta: [
-      { title: "Book Amsterdam Tuk Tuk Tours Direct — No Agency Fees | TukTuk24" },
+      { title: `Book Private Day Tours from Amsterdam Direct — No Agency Fees | ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Skip GetYourGuide & Viator fees. Book your private Amsterdam tuk-tuk tour direct with local drivers — pay from a 20% deposit, hotel or cruise pick-up, WhatsApp support.",
+          "Skip GetYourGuide & Viator fees. Book your private day tour from Amsterdam direct with local drivers — pay from a 20% deposit, hotel or cruise pick-up, WhatsApp support.",
       },
-      { property: "og:title", content: "Book Amsterdam Tuk Tuk Tours Direct — No Agency Fees" },
+      { property: "og:title", content: "Book Private Day Tours from Amsterdam Direct — No Agency Fees" },
       {
         property: "og:description",
-        content: "Private tuk-tuk tours in Amsterdam with local drivers. Deposit from 20%, hotel & cruise pick-up, direct WhatsApp.",
+        content: "Private tours in Amsterdam with local drivers. Deposit from 20%, hotel & cruise pick-up, direct WhatsApp.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -52,9 +52,9 @@ export const Route = createFileRoute("/book-direct")({
     <LandingPage
       id="lp_book_direct"
       eyebrow="Book direct & save"
-      h1="Book Your Amsterdam Tuk-Tuk Tour Direct"
-      intro="Found us on a booking platform? Booking straight with TukTuk24 means no agency booking fee, a flexible deposit, and a direct line to the local driver who'll show you Amsterdam."
-      whatsappMessage="Hi TukTuk24! I'd like to book a tuk-tuk tour directly — what's available?"
+      h1="Book Your Private Day Tour Direct"
+      intro={`Found us on a booking platform? Booking straight with ${BRAND_NAME} means no agency booking fee, a flexible deposit, and a direct line to the local driver who will show you the Netherlands.`}
+      whatsappMessage={`Hi ${BRAND_NAME}! I'd like to book a private tour directly — what's available?`}
       bullets={[
         "No agency booking fee",
         "Deposit from 20%",

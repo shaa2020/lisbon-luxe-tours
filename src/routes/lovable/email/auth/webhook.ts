@@ -1,4 +1,4 @@
-import { EMAIL_SENDER_DOMAIN, SITE_DOMAIN } from "@/config/site";
+import { EMAIL_SENDER_DOMAIN, SITE_DOMAIN, BRAND_NAME } from "@/config/site";
 import * as React from 'react'
 import { render } from '@react-email/render'
 import { parseEmailWebhookPayload } from '@lovable.dev/email-js'
@@ -32,7 +32,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "TukTuk24"
+const SITE_NAME = `${BRAND_NAME}`
 const SENDER_DOMAIN = EMAIL_SENDER_DOMAIN
 const ROOT_DOMAIN = SITE_DOMAIN
 const FROM_DOMAIN = SITE_DOMAIN

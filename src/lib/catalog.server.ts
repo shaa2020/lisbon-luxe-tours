@@ -183,7 +183,7 @@ export async function quoteTourCents(
   const q = quote({
     perPerson: perPersonEuros,
     guests: input.guests,
-    perPersonPricing: (tour as never as { per_person_pricing?: boolean }).per_person_pricing !== false,
+    perPersonPricing: (tour as never as { per_person_pricing?: boolean }).per_person_pricing === true,
     pickupFee: pickupFeeCents / 100,
     pickupRequested: input.pickupRequested,
     tiers: parseGroupTiers((settings as never as { group_discount_tiers?: unknown })?.group_discount_tiers),

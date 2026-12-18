@@ -97,7 +97,7 @@ export const EMPTY_PROMOTION: Omit<Promotion, "id" | "created_at" | "updated_at"
   target: "all",
   target_slug: null,
   headline: "Book direct and save 10%",
-  subtext: "Private tuk-tuk tours with local drivers — free cancellation up to 24h.",
+  subtext: "Private tours with local drivers — free cancellation up to 24h.",
   code: null,
   cta_label: "See tours",
   cta_url: "/tours",

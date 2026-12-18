@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { BRAND_NAME } from "@/config/site";
 
 type OAuthApi = {
   getAuthorizationDetails: (id: string) => Promise<{ data: any; error: any }>;
@@ -72,7 +73,7 @@ function Consent() {
     <main className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-sm">
         <h1 className="font-display text-xl font-bold text-foreground">
-          Connect {clientName} to TukTuk24
+          Connect {clientName} to {BRAND_NAME}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {clientName} will be able to read and manage your tours, bookings and enquiries as you.

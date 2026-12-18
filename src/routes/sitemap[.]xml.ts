@@ -39,8 +39,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/book-a-tour", changefreq: "weekly", priority: "0.9" },
           { path: "/amsterdam-private-tours", changefreq: "weekly", priority: "0.9" },
           { path: "/zaanse-schans-private-tours", changefreq: "weekly", priority: "0.9" },
-          { path: "/jordaan-tuk-tuk-tours", changefreq: "monthly", priority: "0.8" },
-          { path: "/museum-quarter-tuk-tuk-tours", changefreq: "monthly", priority: "0.8" },
           { path: "/volendam-marken-private-tours", changefreq: "monthly", priority: "0.8" },
           { path: "/keukenhof-tulip-tours", changefreq: "monthly", priority: "0.8" },
           { path: "/amsterdam-cruise-port-tours", changefreq: "weekly", priority: "0.9" },

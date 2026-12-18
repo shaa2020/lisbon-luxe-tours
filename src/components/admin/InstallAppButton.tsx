@@ -23,7 +23,7 @@ export function useAdminInstall() {
 
     const appleTitle = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]');
     const previousTitle = appleTitle?.getAttribute("content") ?? null;
-    if (appleTitle) appleTitle.setAttribute("content", "TT24 Admin");
+    if (appleTitle) appleTitle.setAttribute("content", "Admin");
 
     const appleIcon = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
     const previousIcon = appleIcon?.getAttribute("href") ?? null;

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { toast } from "sonner";
 import { Mail, Trash2 } from "lucide-react";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/messages")({
   component: MessagesInbox,
@@ -71,8 +72,8 @@ function MessagesInbox() {
   };
 
   const mailto = (m: Message) => {
-    const subject = m.subject ? `Re: ${m.subject}` : "Re: your message to Tuk Tuk 24";
-    const body = `Hi ${m.name},\n\nThanks for reaching out.\n\n— Tuk Tuk 24\n\n---\n> ${m.message.split("\n").join("\n> ")}`;
+    const subject = m.subject ? `Re: ${m.subject}` : `Re: your message to ${BRAND_NAME}`;
+    const body = `Hi ${m.name},\n\nThanks for reaching out.\n\n— ${BRAND_NAME}\n\n---\n> ${m.message.split("\n").join("\n> ")}`;
     return `mailto:${m.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 

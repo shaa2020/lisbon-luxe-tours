@@ -100,7 +100,7 @@ export const Route = createFileRoute("/api/v1/booking-requests")({
           201,
         );
       }),
-      // GET: list booking requests for external team tools (Tuktukconnect).
+      // GET: list booking requests for external team tools (Carconnect).
       GET: withApi({ scope: "CREATE_BOOKING_REQUEST" }, async ({ request, url }) => {
         const limitRaw = Number(url.searchParams.get("limit") ?? 50);
         const limit = Number.isFinite(limitRaw)

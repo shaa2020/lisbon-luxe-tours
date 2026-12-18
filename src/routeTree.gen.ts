@@ -11,8 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as JordaanTukTukToursRouteImport } from './routes/jordaan-tuk-tuk-tours'
-import { Route as MuseumQuarterTukTukToursRouteImport } from './routes/museum-quarter-tuk-tuk-tours'
 import { Route as BookATourRouteImport } from './routes/book-a-tour'
 import { Route as BookDirectRouteImport } from './routes/book-direct'
 import { Route as BuildYourOwnTourRouteImport } from './routes/build-your-own-tour'
@@ -140,16 +138,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JordaanTukTukToursRoute = JordaanTukTukToursRouteImport.update({
-  id: '/jordaan-tuk-tuk-tours',
-  path: '/jordaan-tuk-tuk-tours',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MuseumQuarterTukTukToursRoute = MuseumQuarterTukTukToursRouteImport.update({
-  id: '/museum-quarter-tuk-tuk-tours',
-  path: '/museum-quarter-tuk-tuk-tours',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookATourRoute = BookATourRouteImport.update({
@@ -753,8 +741,6 @@ const ApiV1ToursSlugSlugRoute = ApiV1ToursSlugSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/jordaan-tuk-tuk-tours': typeof JordaanTukTukToursRoute
-  '/museum-quarter-tuk-tuk-tours': typeof MuseumQuarterTukTukToursRoute
   '/book-a-tour': typeof BookATourRoute
   '/book-direct': typeof BookDirectRoute
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
@@ -877,8 +863,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/jordaan-tuk-tuk-tours': typeof JordaanTukTukToursRoute
-  '/museum-quarter-tuk-tuk-tours': typeof MuseumQuarterTukTukToursRoute
   '/book-a-tour': typeof BookATourRoute
   '/book-direct': typeof BookDirectRoute
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
@@ -1002,8 +986,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/jordaan-tuk-tuk-tours': typeof JordaanTukTukToursRoute
-  '/museum-quarter-tuk-tuk-tours': typeof MuseumQuarterTukTukToursRoute
   '/book-a-tour': typeof BookATourRoute
   '/book-direct': typeof BookDirectRoute
   '/build-your-own-tour': typeof BuildYourOwnTourRoute
@@ -1128,8 +1110,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/jordaan-tuk-tuk-tours'
-    | '/museum-quarter-tuk-tuk-tours'
     | '/book-a-tour'
     | '/book-direct'
     | '/build-your-own-tour'
@@ -1252,8 +1232,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/jordaan-tuk-tuk-tours'
-    | '/museum-quarter-tuk-tuk-tours'
     | '/book-a-tour'
     | '/book-direct'
     | '/build-your-own-tour'
@@ -1376,8 +1354,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/jordaan-tuk-tuk-tours'
-    | '/museum-quarter-tuk-tuk-tours'
     | '/book-a-tour'
     | '/book-direct'
     | '/build-your-own-tour'
@@ -1501,8 +1477,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  JordaanTukTukToursRoute: typeof JordaanTukTukToursRoute
-  MuseumQuarterTukTukToursRoute: typeof MuseumQuarterTukTukToursRoute
   BookATourRoute: typeof BookATourRoute
   BookDirectRoute: typeof BookDirectRoute
   BuildYourOwnTourRoute: typeof BuildYourOwnTourRoute
@@ -1636,20 +1610,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jordaan-tuk-tuk-tours': {
-      id: '/jordaan-tuk-tuk-tours'
-      path: '/jordaan-tuk-tuk-tours'
-      fullPath: '/jordaan-tuk-tuk-tours'
-      preLoaderRoute: typeof JordaanTukTukToursRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/museum-quarter-tuk-tuk-tours': {
-      id: '/museum-quarter-tuk-tuk-tours'
-      path: '/museum-quarter-tuk-tuk-tours'
-      fullPath: '/museum-quarter-tuk-tuk-tours'
-      preLoaderRoute: typeof MuseumQuarterTukTukToursRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book-a-tour': {
@@ -2495,8 +2455,6 @@ const ApiV1ConversationsIdRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  JordaanTukTukToursRoute: JordaanTukTukToursRoute,
-  MuseumQuarterTukTukToursRoute: MuseumQuarterTukTukToursRoute,
   BookATourRoute: BookATourRoute,
   BookDirectRoute: BookDirectRoute,
   BuildYourOwnTourRoute: BuildYourOwnTourRoute,

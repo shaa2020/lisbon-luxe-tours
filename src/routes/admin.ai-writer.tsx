@@ -178,7 +178,7 @@ function AiWriterPage() {
               <label className="text-xs font-semibold text-muted-foreground">Topic *</label>
               <textarea
                 className={`${input} mt-1 min-h-20`}
-                placeholder="e.g. Best canal views in Amsterdam to visit by tuk tuk"
+                placeholder="e.g. Best canal views in Amsterdam to visit on a day trip"
                 value={brief.topic}
                 onChange={(e) => update("topic", e.target.value)}
               />
@@ -188,7 +188,7 @@ function AiWriterPage() {
                 <label className="text-xs font-semibold text-muted-foreground">Primary keyword</label>
                 <input
                   className={`${input} mt-1`}
-                  placeholder="tuk tuk tour amsterdam"
+                  placeholder="private tour amsterdam"
                   value={brief.primaryKeyword}
                   onChange={(e) => update("primaryKeyword", e.target.value)}
                 />

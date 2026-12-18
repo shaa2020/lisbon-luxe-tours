@@ -8,7 +8,7 @@ import { useTours } from "@/lib/cms";
 import { getPublishedDestinationBySlug } from "@/lib/destinations.functions";
 import { mapDestination } from "@/lib/destinations";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/destinations/$slug")({
   loader: async ({ params, context }) => {
     const row = await getPublishedDestinationBySlug({
@@ -21,10 +21,10 @@ export const Route = createFileRoute("/destinations/$slug")({
     const d = loaderData?.destination;
     const url = `${SITE_URL}/destinations/${params.slug}`;
     const canonical = d?.canonicalUrl || url;
-    const title = d?.seoTitle || (d ? `${d.name} Tuk Tuk Tours | Tuk Tuk 24 Amsterdam` : "Destination | Tuk Tuk 24");
+    const title = d?.seoTitle || (d ? `${d.name} Private Tours | ${BRAND_NAME}` : `Destination | ${BRAND_NAME}`);
     const description =
       d?.metaDescription ||
-      (d?.intro ? d.intro.slice(0, 158) : "Private tuk-tuk tours with licensed local drivers in Amsterdam, Netherlands.");
+      (d?.intro ? d.intro.slice(0, 158) : "Private tours with licensed local drivers in Amsterdam, Netherlands.");
     const shareImage = d?.ogImageUrl || d?.imageUrl;
 
     return {
@@ -108,7 +108,7 @@ function DestinationPage() {
 
           <p className="eyebrow text-gold mb-3">Amsterdam region</p>
           <h1 className="font-display text-4xl md:text-5xl font-bold leading-tight max-w-3xl">
-            {d.heading || `${d.name} by tuk-tuk`}
+            {d.heading || `${d.name} with a private driver`}
           </h1>
           {d.intro && <p className="mt-4 max-w-2xl text-body leading-relaxed">{d.intro}</p>}
 
@@ -116,7 +116,7 @@ function DestinationPage() {
             <div className="mt-8 rounded-2xl overflow-hidden">
               <MediaImage
                 src={d.imageUrl}
-                alt={d.imageAlt || `${d.name}, Amsterdam — Tuk Tuk 24 private tour`}
+                alt={d.imageAlt || `${d.name}, Amsterdam — ${BRAND_NAME} private tour`}
                 wrapperClassName="w-full aspect-[16/8]"
                 className="w-full h-full object-cover"
               />

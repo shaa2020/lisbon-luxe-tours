@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd, type LandingFaq } from "@/components/site/LandingPage";
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 
 const URL = `${SITE_URL}/volendam-marken-private-tours`;
 
@@ -22,7 +22,7 @@ const FAQS: LandingFaq[] = [
 export const Route = createFileRoute("/volendam-marken-private-tours")({
   head: () => ({
     meta: [
-      { title: "Volendam & Marken Private Tours from Amsterdam | TukTuk24" },
+      { title: `Volendam & Marken Private Tours from Amsterdam | ${BRAND_NAME}` },
       {
         name: "description",
         content:
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/volendam-marken-private-tours")({
       eyebrow="Volendam & Marken"
       h1="Private Volendam & Marken Tours from Amsterdam"
       intro="Volendam's harbour and Marken's green wooden houses sit on the old Zuiderzee coast, half an hour from Amsterdam through the flat, canal-cut polders of Waterland. A private driver links them at your pace, with stops for smoked eel, cheese and photos."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private Volendam & Marken tour — what's available?"
+      whatsappMessage={`Hi ${BRAND_NAME}! I'd like a private Volendam & Marken tour — what's available?`}
       bullets={[
         "Volendam harbour & Marken island",
         "Waterland polder villages",
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/volendam-marken-private-tours")({
         )
       }
       toursHeading="Village & countryside day trips"
-      toursSubheading="Private trips out of Amsterdam. Prices are per person with a minimum of 2 guests."
+      toursSubheading="Private trips out of Amsterdam. Prices are per group, for 1 to 6 guests."
       sections={[
         {
           title: "What you see",

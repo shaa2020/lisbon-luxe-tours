@@ -22,7 +22,7 @@ function Page() {
           addLabel="Add tour"
           defaults={{
             name: "",
-            vehicle_type: "Private Tuk Tuk",
+            vehicle_type: "Private Car",
             duration_hours: 2,
             base_price: 0,
             max_guests: 6,

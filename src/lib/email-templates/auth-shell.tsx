@@ -9,8 +9,9 @@ import {
   Section,
   Text,
 } from '@react-email/components'
+import { BRAND_NAME } from "@/config/site";
 
-/** Shared brand styling for all authentication emails (Tuk Tuk 24). */
+/** Shared brand styling for all authentication emails (brand from src/config/site.ts). */
 export const authStyles = {
   main: {
     backgroundColor: '#ffffff',
@@ -91,7 +92,7 @@ export function AuthLayout({
   heading: string
   children: React.ReactNode
 }) {
-  const brand = siteName || 'Tuk Tuk 24'
+  const brand = siteName || `${BRAND_NAME}`
   return (
     <Html lang="en" dir="ltr">
       <Head />
@@ -100,7 +101,7 @@ export function AuthLayout({
         <Container style={authStyles.container}>
           <Section style={authStyles.brandBar}>
             <Text style={authStyles.brandText}>{brand}</Text>
-            <Text style={authStyles.brandSub}>PRIVATE TUK TUK TOURS · AMSTERDAM</Text>
+            <Text style={authStyles.brandSub}>PRIVATE DAY TOURS · AMSTERDAM</Text>
           </Section>
           <Section style={authStyles.content}>
             <Heading style={authStyles.h1}>{heading}</Heading>

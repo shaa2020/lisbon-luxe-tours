@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { COUNTRY_CODE, SITE_URL } from "@/config/site";
+import { COUNTRY_CODE, SITE_URL, BRAND_NAME } from "@/config/site";
 export type PlaceResult = {
   placeId: string;
   name: string;
@@ -99,7 +99,7 @@ export const searchPlaces = createServerFn({ method: "POST" })
     url.searchParams.set("accept-language", "en");
 
     const res = await fetch(url.toString(), {
-      headers: { "User-Agent": `TukTuk24 Booking (${SITE_URL})` },
+      headers: { "User-Agent": `${BRAND_NAME} Booking (${SITE_URL})` },
     });
     if (!res.ok) return [];
     const rows = (await res.json()) as Array<{

@@ -1,17 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/unsubscribe")({
   validateSearch: z.object({ token: z.string().optional() }),
   component: UnsubscribePage,
   head: () => ({
     meta: [
-      { title: "Email preferences · Tuk Tuk 24" },
-      { name: "description", content: "Manage the emails you receive from Tuk Tuk 24 Amsterdam." },
+      { title: `Email preferences · ${BRAND_NAME}` },
+      { name: "description", content: `Manage the emails you receive from ${BRAND_NAME}.` },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Email preferences · Tuk Tuk 24" },
-      { property: "og:description", content: "Manage the emails you receive from Tuk Tuk 24 Amsterdam." },
+      { property: "og:title", content: `Email preferences · ${BRAND_NAME}` },
+      { property: "og:description", content: `Manage the emails you receive from ${BRAND_NAME}.` },
     ],
   }),
   errorComponent: () => <Shell title="Something went wrong" body="Please try the link again later." />,
@@ -67,7 +68,7 @@ function UnsubscribePage() {
   if (state === "error") return <Shell title="Something went wrong" body="Please try again in a moment." />;
 
   return (
-    <Shell title="Unsubscribe" body="Stop receiving emails from Tuk Tuk 24 Amsterdam?">
+    <Shell title="Unsubscribe" body={`Stop receiving emails from ${BRAND_NAME}?`}>
       <button
         onClick={confirm}
         className="mt-6 inline-block px-7 py-3 rounded-full bg-ink text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-gold transition"

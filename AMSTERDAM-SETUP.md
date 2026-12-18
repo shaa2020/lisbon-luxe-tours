@@ -1,7 +1,8 @@
-# Tuk Tuk 24 Amsterdam — go-live guide
+# Amsterdam Private Tours — go-live guide
 
-This branch is the **Amsterdam edition** of the Tuk Tuk 24 website. It has the same booking
-engine, admin panel, payments, guide app and e-mails as the Lisbon site, rewritten for Amsterdam.
+This branch is the **Amsterdam edition** of the Lisbon website, rebuilt for **private day tours
+by car**: one price per group of up to 6 guests. It has the same booking engine, admin panel,
+payments, driver app and e-mails as the Lisbon site.
 
 > Do **not** merge this branch into the Lisbon `main` branch: that would turn the Lisbon site into
 > the Amsterdam site. It belongs in its own project.
@@ -12,16 +13,17 @@ engine, admin panel, payments, guide app and e-mails as the Lisbon site, rewritt
 
 | Area | Status |
 |---|---|
-| Domain, city, timezone, phone, address, legal line | One file: `src/config/site.ts` |
+| Business name, domain, city, timezone, phone, address, legal line, max group size | One file: `src/config/site.ts` |
+| Group pricing | Tours are priced per group (1–6 guests) by default; tick "per person" on a tour in Admin → Tours to change one |
 | SEO: titles, canonical URLs, schema.org, sitemap, robots.txt, hreflang | Built from `SITE_DOMAIN` |
-| Landing pages | `/amsterdam-private-tours`, `/jordaan-tuk-tuk-tours`, `/museum-quarter-tuk-tuk-tours`, `/zaanse-schans-private-tours`, `/volendam-marken-private-tours`, `/keukenhof-tulip-tours`, `/amsterdam-cruise-port-tours` |
+| Landing pages | `/amsterdam-private-tours`, `/zaanse-schans-private-tours`, `/volendam-marken-private-tours`, `/keukenhof-tulip-tours`, `/amsterdam-cruise-port-tours` |
 | Travel guide section | `/amsterdam-guide` |
 | Home, About, Tours, FAQ, Contact, Pricing guide, Terms, Privacy | Amsterdam copy, Dutch law, Dutch record retention |
 | Hotel pick-up search | Limited to central Amsterdam (inside the A10 ring) |
 | Cruise arrivals (admin) | Amsterdam port source |
 | Invoices | "AMSTERDAM" header, Dutch VAT (BTW) wording |
 | AI blog writer, AI tour builder, web research | Amsterdam prompts and categories |
-| Starter content | `supabase/seed/amsterdam-seed.sql`: 10 tours with prices, 3 meeting points, FAQs, custom-tour options, destinations, travel-guide categories, AI knowledge |
+| Starter content | `supabase/seed/amsterdam-seed.sql`: 9 group-priced tours (8 day tours + Schiphol transfer), 3 meeting points, FAQs, custom-tour options, destinations, travel-guide categories, AI knowledge |
 | Social sharing image | `public/social-banner.jpg` |
 | Languages | English live; Dutch and German ready to switch on (step 7) |
 
@@ -30,13 +32,13 @@ engine, admin panel, payments, guide app and e-mails as the Lisbon site, rewritt
 ## Before you start: things only you can confirm
 
 1. **Permission to operate.** Amsterdam is strict about motorised vehicles in the centre and
-   about tourist transport. Check with the Gemeente Amsterdam which permits you need for electric
-   tuk-tuks and which streets and zones you may drive. Check that each meeting point in the seed is
-   a legal place to stop. If tuk-tuks can't run in the centre, change the tours before you launch.
+   about paid passenger transport. Driving guests for money in a car or van needs a taxi/passenger
+   transport licence (Kiwa register, chauffeur's card, blue plates) or a licensed partner. Check
+   that each pickup point in the seed is a legal place to stop.
 2. **Business registration.** You need a KvK number and a BTW (VAT) number. Ask an accountant
    which VAT rate applies to your tours. The invoice text says prices include Dutch VAT and has
    no rate breakdown.
-3. **Prices.** The seed prices (€45–€159 per person) are starting suggestions. Review them all.
+3. **Prices.** The seed prices (€85–€520 per group) are starting suggestions. Review them all.
 
 ---
 
@@ -45,7 +47,8 @@ engine, admin panel, payments, guide app and e-mails as the Lisbon site, rewritt
 Open `src/config/site.ts` and change the lines marked `TODO`:
 
 ```ts
-export const SITE_DOMAIN = "tuktuk24amsterdam.com"; // your domain, no https://, no www
+export const SITE_DOMAIN = "your-domain.com"; // your domain, no https://, no www
+export const BRAND_NAME = "Amsterdam Private Tours"; // your business name
 export const CONTACT_PHONE = "+31 20 000 0000";
 export const WHATSAPP_PHONE = "+31200000000";
 export const ADDRESS_LINE1 = "Prins Hendrikkade 1";
@@ -53,7 +56,9 @@ export const ADDRESS_LINE2 = "1012 JD Amsterdam, Netherlands";
 export const LEGAL_LINE = "KvK 00000000 · BTW NL000000000B01";
 ```
 
-Everything else (links, e-mails, SEO, robots.txt, sitemap) follows automatically.
+Everything else (links, e-mails, SEO, robots.txt, sitemap) follows automatically. Also replace
+"Amsterdam Private Tours" in `public/llms.txt`, `public/manifest*.json` and
+`supabase/seed/amsterdam-seed.sql` (static files that can't read the config).
 
 ## Step 2 — Create the Amsterdam project in Lovable
 

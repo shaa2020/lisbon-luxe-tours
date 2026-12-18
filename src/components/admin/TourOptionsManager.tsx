@@ -222,7 +222,7 @@ export function TourOptionsManager({ tourId, defaultPrice = 0 }: { tourId: strin
               />
             </label>
             <label className="text-xs text-muted-foreground space-y-1 block">
-              <span>Price per person (€)</span>
+              <span>Price (€, per group unless the tour is priced per person)</span>
               <input
                 type="number"
                 min={0}

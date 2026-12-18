@@ -7,6 +7,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { OpsPage } from "@/components/admin/ops/OpsNav";
 import { opsSettingsQuery } from "@/lib/ops/queries";
 import type { OpsSettings } from "@/lib/ops/types";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/ops/settings")({ component: Page });
 
@@ -27,7 +28,7 @@ function Page() {
     setSaving(true);
     const { error } = await supabase.from("ops_settings").upsert({
       id: true,
-      business_name: form.business_name ?? "Tuk Tuk 24",
+      business_name: form.business_name ?? `${BRAND_NAME}`,
       business_email: form.business_email ?? null,
       business_phone: form.business_phone ?? null,
       currency: form.currency ?? "EUR",

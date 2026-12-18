@@ -15,7 +15,7 @@ import {
 } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export interface BookingNoticeProps {
   brandName?: string;
   heading?: string;
@@ -71,7 +71,7 @@ const btn = {
 };
 
 const BookingNotice = ({
-  brandName = "Tuk Tuk 24",
+  brandName = `${BRAND_NAME}`,
   heading = "Your booking",
   intro = "",
   outro = "",
@@ -92,11 +92,11 @@ const BookingNotice = ({
           <Row>
             <Column>
               <Text style={brandText}>{brandName}</Text>
-              <Text style={brandSub}>PRIVATE TUK-TUK TOURS · AMSTERDAM</Text>
+              <Text style={brandSub}>PRIVATE DAY TOURS · AMSTERDAM</Text>
             </Column>
             <Column align="right">
               <Text style={{ color: "#ffffff", fontSize: "12px", margin: 0 }}>
-                Local team · Electric fleet
+                Local team · Private groups of up to 6
               </Text>
             </Column>
           </Row>
@@ -159,7 +159,7 @@ export const template = {
     (data["subject"] as string) || "A message about your booking",
   displayName: "Booking notice",
   previewData: {
-    brandName: "Tuk Tuk 24",
+    brandName: `${BRAND_NAME}`,
     heading: "Your tour is confirmed",
     intro: "Hi Maria, thanks for booking with us. Here are your tour details.",
     outro: "Free cancellation up to 24 hours before the tour.",
@@ -167,7 +167,7 @@ export const template = {
     ctaUrl: `${SITE_URL}/booking/manage`,
     rows: [
       { label: "Booking reference", value: "A1B2C3D4" },
-      { label: "Tour", value: "Canal Ring & Jordaan · 2h" },
+      { label: "Tour", value: "Zaanse Schans Windmills · 4h" },
       { label: "Date", value: "Friday, 12 September 2026" },
       { label: "Guests", value: "3" },
       { label: "Total", value: "€120.00" },

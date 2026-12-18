@@ -33,8 +33,8 @@ for (let i = 0; i < todo.length; i += BATCH) {
         {
           role: "system",
           content:
-            `You translate website UI copy into ${NAMES[locale]} for a private tuk-tuk tour company in Amsterdam. ` +
-            "Keep the brand name 'Tuk Tuk 24', place names (Amsterdam, Jordaan, Zaanse Schans, Volendam, Marken, Keukenhof, Rijksmuseum; use the local form where natural), prices, numbers, emoji, arrows (→) and punctuation. " +
+            `You translate website UI copy into ${NAMES[locale]} for a private tour company in Amsterdam. ` +
+            "Keep the business name unchanged, and keep place names (Amsterdam, Jordaan, Zaanse Schans, Volendam, Marken, Keukenhof, Rijksmuseum; use the local form where natural), prices, numbers, emoji, arrows (→) and punctuation. " +
             "Keep the tone warm, natural and professional — never literal machine wording. Preserve capitalisation style (ALL CAPS stays ALL CAPS). Do not add or remove information. " +
             'Reply with JSON only: {"translations": {"<source>": "<translation>"}} containing every source string exactly as given as the key.',
         },

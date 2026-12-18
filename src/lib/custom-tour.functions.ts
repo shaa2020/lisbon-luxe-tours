@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { GROUP_MAX_GUESTS } from "@/config/site";
 import { assertRole } from "./roles";
 import { getRequestHost } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -25,7 +26,7 @@ const selectionInput = z.object({
   phone: z.string().trim().min(6).max(50),
   travel_date: z.string().max(20).optional().nullable(),
   time: z.string().max(20).optional().nullable(),
-  guests: z.number().int().min(2).max(20),
+  guests: z.number().int().min(1).max(GROUP_MAX_GUESTS),
   notes: z.string().max(2000).optional().nullable(),
   mode: z.enum(["pay", "request"]),
 });
@@ -49,9 +50,10 @@ export const submitCustomTour = createServerFn({ method: "POST" })
       throw new Error("Please pick a preferred duration — it sets the base tour price");
     if (!hasCat("destination")) throw new Error("Please pick at least one destination");
 
-    const perPerson = components.reduce((s, c) => s + (c.price_cents || 0), 0);
-    const guests = Math.max(2, data.guests);
-    const total = perPerson * guests;
+    // Custom tours are private and priced per group: one total for 1 to GROUP_MAX_GUESTS guests.
+    const groupPrice = components.reduce((s, c) => s + (c.price_cents || 0), 0);
+    const guests = data.guests;
+    const total = groupPrice;
     const selections = components.map((c: any) => ({
       id: c.id,
       category: c.category,
@@ -60,9 +62,9 @@ export const submitCustomTour = createServerFn({ method: "POST" })
       extra_per_guest_cents: c.extra_per_guest_cents || 0,
     }));
     const summary = [
-      ...components.map((c) => `- ${c.name} (EUR ${(c.price_cents / 100).toFixed(0)} per person)`),
-      `Price per person: EUR ${(perPerson / 100).toFixed(0)}`,
-      `Guests: ${guests} (minimum 2)`,
+      ...components.map((c) => `- ${c.name} (EUR ${(c.price_cents / 100).toFixed(0)})`),
+      `Group price: EUR ${(groupPrice / 100).toFixed(0)}`,
+      `Guests: ${guests}`,
       `Total: EUR ${(total / 100).toFixed(0)}`,
     ].join("\n");
 
@@ -126,7 +128,7 @@ export const submitCustomTour = createServerFn({ method: "POST" })
       lineItems: [
         {
           priceId: "custom_tour_dynamic",
-          name: `Custom tuk-tuk tour · ${data.guests} guest${data.guests === 1 ? "" : "s"}`,
+          name: `Custom private tour · ${data.guests} guest${data.guests === 1 ? "" : "s"}`,
           unitAmountCents: total,
           quantity: 1,
         },

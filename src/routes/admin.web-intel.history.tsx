@@ -4,11 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { WebIntelLayout, useWebIntelOverview } from "@/components/admin/webintel/WebIntelLayout";
 import { listResearchJobs } from "@/lib/web-intel.functions";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/web-intel/history")({
   component: History,
   head: () => ({
-    meta: [{ title: "Research history · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Research history · ${BRAND_NAME} admin` }, { name: "robots", content: "noindex" }],
   }),
 });
 

@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { WebIntelLayout, useWebIntelOverview } from "@/components/admin/webintel/WebIntelLayout";
 import { STATUS_BADGE } from "@/lib/web-intel";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/web-intel/")({
   component: CommandCenter,
   head: () => ({
-    meta: [{ title: "Web Intelligence · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Web Intelligence · ${BRAND_NAME} admin` }, { name: "robots", content: "noindex" }],
   }),
 });
 

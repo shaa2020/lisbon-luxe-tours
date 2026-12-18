@@ -1,4 +1,4 @@
-import { SITE_DOMAIN, SITE_URL } from "@/config/site";
+import { SITE_DOMAIN, SITE_URL, BRAND_NAME } from "@/config/site";
 /** Website uptime checks. Server-only. */
 export const MONITORED_URLS = [`${SITE_URL}/`, `https://www.${SITE_DOMAIN}/`];
 
@@ -10,7 +10,7 @@ async function checkOne(url: string) {
     const res = await fetch(url, {
       method: "GET",
       redirect: "follow",
-      headers: { "User-Agent": "TukTuk24-StatusCheck/1.0" },
+      headers: { "User-Agent": `${BRAND_NAME}-StatusCheck/1.0` },
       signal: AbortSignal.timeout(15000),
     });
     const ms = Date.now() - started;

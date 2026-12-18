@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { GROUP_MAX_GUESTS } from "@/config/site";
 import { redirectToCheckout } from "@/lib/redirect-to-checkout";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -10,18 +11,18 @@ import { useSiteBrand } from "@/lib/brand";
 import { getCustomTourComponents, submitCustomTour } from "@/lib/custom-tour.functions";
 import { Check, MapPin, Car, Clock, Sparkles, Loader2 } from "lucide-react";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/tours/custom")({
   component: CustomBuilderPage,
   head: () => ({
     meta: [
-      { title: "Build Your Custom Amsterdam Tour | Tuk Tuk 24" },
+      { title: `Build Your Custom Amsterdam Tour | ${BRAND_NAME}` },
       {
         name: "description",
         content:
           "Design your own private Amsterdam experience. Choose vehicle, destinations, duration, and add-ons — see live pricing and book instantly.",
       },
-      { property: "og:title", content: "Build Your Custom Amsterdam Tour | Tuk Tuk 24" },
+      { property: "og:title", content: `Build Your Custom Amsterdam Tour | ${BRAND_NAME}` },
       {
         property: "og:description",
         content:
@@ -111,10 +112,11 @@ function CustomBuilderPage() {
     () => (components as Component[]).filter((c) => selected.has(c.id)),
     [components, selected],
   );
-  const perPerson = selectedComponents.reduce((s, c) => s + c.price_cents, 0);
-  const guestsNum = Math.max(2, Number(form.guests) || 2);
+  // One price for the whole private group (1 to GROUP_MAX_GUESTS guests).
+  const groupPrice = selectedComponents.reduce((s, c) => s + c.price_cents, 0);
+  const guestsNum = Math.min(GROUP_MAX_GUESTS, Math.max(1, Number(form.guests) || 1));
   const pickupCharge = pickup ? pickupFee * 100 : 0;
-  const total = perPerson * guestsNum + pickupCharge;
+  const total = groupPrice + pickupCharge;
 
   const hasVehicle = grouped.vehicle?.some((c) => selected.has(c.id));
   const hasDuration = grouped.duration?.some((c) => selected.has(c.id));
@@ -125,7 +127,7 @@ function CustomBuilderPage() {
     if (!form.customer_name.trim()) return "Please enter your name";
     if (!form.email.trim()) return "Please enter your email";
     if (form.phone.replace(/[^\d]/g, "").length < 8) return "Please enter your WhatsApp number with country code";
-    if (guestsNum < 2) return "Minimum 2 guests per booking";
+    if ((Number(form.guests) || 0) > GROUP_MAX_GUESTS) return `Up to ${GROUP_MAX_GUESTS} guests per group. Message us for larger groups.`;
     if (!hasVehicle) return "Pick a vehicle";
     if (!hasDuration)
       return "Pick a preferred duration — it sets the base price of your tour";
@@ -319,9 +321,9 @@ function CustomBuilderPage() {
                 <div className="border-t border-border pt-3 mb-5 space-y-1">
                   <div className="flex justify-between text-xs text-muted-foreground">
                     <span>
-                      €{(perPerson / 100).toFixed(0)} per person × {guestsNum}
+                      Private group · {guestsNum} {guestsNum === 1 ? "guest" : "guests"}
                     </span>
-                    <span>€{((perPerson * guestsNum) / 100).toFixed(0)}</span>
+                    <span>€{(groupPrice / 100).toFixed(0)}</span>
                   </div>
                   {pickup && pickupFee > 0 && (
                     <div className="flex justify-between text-xs text-muted-foreground">
@@ -331,7 +333,7 @@ function CustomBuilderPage() {
                   )}
                   <div className="flex justify-between items-baseline pt-1">
                     <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                      Estimated total ({guestsNum} guests · min 2)
+                      Estimated total for your group
                     </span>
                     <span className="font-display text-2xl font-bold text-gold">
                       €{(total / 100).toFixed(0)}
@@ -379,8 +381,8 @@ function CustomBuilderPage() {
                     <label className="text-sm text-muted-foreground">Guests</label>
                     <input
                       type="number"
-                      min={2}
-                      max={20}
+                      min={1}
+                      max={GROUP_MAX_GUESTS}
                       value={form.guests}
                       onChange={(e) => setForm({ ...form, guests: Number(e.target.value) })}
                       className="w-20 px-3 py-2 rounded-lg border border-border bg-white text-sm text-center focus:outline-none focus:border-gold"

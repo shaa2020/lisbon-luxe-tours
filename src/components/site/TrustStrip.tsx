@@ -1,10 +1,10 @@
-import { ShieldCheck, RotateCcw, Wallet, Leaf } from "lucide-react";
+import { ShieldCheck, RotateCcw, Wallet, Users } from "lucide-react";
 
 const ITEMS = [
   {
     Icon: ShieldCheck,
     k: "Local Amsterdam operator",
-    v: "Registered local company, insured tuk-tuks",
+    v: "Registered local company, licensed and insured",
   },
   {
     Icon: RotateCcw,
@@ -17,9 +17,9 @@ const ITEMS = [
     v: "Pay the balance on the day of the tour",
   },
   {
-    Icon: Leaf,
-    k: "100% electric & private",
-    v: "Quiet, fume-free, your group only",
+    Icon: Users,
+    k: "One price per group",
+    v: "Same price for 1 to 6 guests, never shared",
   },
 ];
 

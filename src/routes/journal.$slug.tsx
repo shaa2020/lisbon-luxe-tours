@@ -6,7 +6,7 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 import { useBlogPost, useBlogPosts, mapPost } from "@/lib/cms";
 import { getPublishedBlogPostBySlug } from "@/lib/cms.functions";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/journal/$slug")({
   loader: async ({ params, context }) => {
     const row = await getPublishedBlogPostBySlug({
@@ -18,11 +18,11 @@ export const Route = createFileRoute("/journal/$slug")({
     const post = loaderData?.post;
     const url = `${SITE_URL}/journal/${params.slug}`;
     const canonical = post?.canonicalUrl || url;
-    const title = post?.seoTitle || (post ? `${post.title} — Journal | Tuk Tuk 24` : `Journal — Tuk Tuk 24`);
+    const title = post?.seoTitle || (post ? `${post.title} — Journal | ${BRAND_NAME}` : `Journal — ${BRAND_NAME}`);
     const description =
       post?.metaDescription ||
       post?.excerpt?.slice(0, 158) ||
-      "Stories and travel guides from Tuk Tuk 24 in Amsterdam, Netherlands.";
+      `Stories and travel guides from ${BRAND_NAME} in Amsterdam, Netherlands.`;
     const shareImage = post?.ogImageUrl || post?.image;
     return {
       meta: [
@@ -49,12 +49,12 @@ export const Route = createFileRoute("/journal/$slug")({
                 description: post.excerpt,
                 image: post.image,
                 datePublished: post.date,
-                author: { "@type": "Organization", name: "Tuk Tuk 24" },
+                author: { "@type": "Organization", name: `${BRAND_NAME}` },
                 dateModified: post.lastVerifiedAt ?? undefined,
                 mainEntityOfPage: canonical,
                 publisher: {
                   "@type": "Organization",
-                  name: "Tuk Tuk 24",
+                  name: `${BRAND_NAME}`,
                   "@id": `${SITE_URL}/#org`,
                 },
               }),

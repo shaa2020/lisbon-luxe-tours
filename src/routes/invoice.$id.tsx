@@ -5,21 +5,22 @@ import { Download, Loader2 } from "lucide-react";
 import { getPublicInvoice } from "@/lib/invoice.functions";
 import { downloadInvoice, invoiceRef, type InvoiceOrder } from "@/lib/invoice";
 import { DEFAULT_BRAND_NAME, DEFAULT_BUSINESS, type BusinessInfo } from "@/lib/brand";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/invoice/$id")({
   component: InvoicePage,
   head: () => ({
     meta: [
-      { title: "Your invoice · Tuk Tuk 24 Amsterdam" },
+      { title: `Your invoice · ${BRAND_NAME}` },
       {
         name: "description",
-        content: "Download the PDF invoice for your private tuk-tuk tour in Amsterdam.",
+        content: "Download the PDF invoice for your private tour in Amsterdam.",
       },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Your invoice · Tuk Tuk 24 Amsterdam" },
+      { property: "og:title", content: `Your invoice · ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "Download the PDF invoice for your private tuk-tuk tour in Amsterdam.",
+        content: "Download the PDF invoice for your private tour in Amsterdam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

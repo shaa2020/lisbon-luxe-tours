@@ -17,10 +17,11 @@ import {
   ShieldBan,
 } from "lucide-react";
 import { getEmailDashboard } from "@/lib/email-admin.functions";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/emails")({
   component: EmailsAdmin,
-  head: () => ({ meta: [{ title: "Email Delivery | Tuk Tuk 24 Admin" }] }),
+  head: () => ({ meta: [{ title: `Email Delivery | ${BRAND_NAME} Admin` }] }),
 });
 
 type Template = {

@@ -97,7 +97,7 @@ function Page() {
     driver_id: null,
     guide_id: null,
     vehicle_id: null,
-    vehicle_type: "Private Tuk Tuk",
+    vehicle_type: "Private Car",
     vehicle_qty: 1,
     pickup_location: "",
     dropoff_location: "",

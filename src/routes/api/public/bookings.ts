@@ -91,9 +91,9 @@ export const Route = createFileRoute("/api/public/bookings")({
 
         const data = parsed.data;
         const guests = (data.adults ?? 1) + (data.children ?? 0);
-        if (guests < 2) {
+        if (guests < 1) {
           return Response.json(
-            { ok: false, error: "Bookings require a minimum of 2 guests" },
+            { ok: false, error: "Bookings need at least 1 guest" },
             { status: 400, headers: CORS_HEADERS },
           );
         }

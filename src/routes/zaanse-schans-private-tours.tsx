@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage, faqJsonLd, type LandingFaq } from "@/components/site/LandingPage";
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 
 const URL = `${SITE_URL}/zaanse-schans-private-tours`;
 
@@ -64,7 +64,7 @@ export const Route = createFileRoute("/zaanse-schans-private-tours")({
       eyebrow="Zaanse Schans"
       h1="Private Zaanse Schans Tours from Amsterdam"
       intro="Working windmills on the river Zaan, a clog workshop, a cheese farm and green wooden houses — the Dutch countryside everyone pictures, twenty minutes north of Amsterdam. One private vehicle, one driver, no coach group of forty."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private Zaanse Schans tour from Amsterdam — what's available?"
+      whatsappMessage={`Hi ${BRAND_NAME}! I'd like a private Zaanse Schans tour from Amsterdam — what's available?`}
       bullets={[
         "Half or full day from Amsterdam",
         "Hotel pick-up & drop-off",
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/zaanse-schans-private-tours")({
         )
       }
       toursHeading="Windmill & countryside tours"
-      toursSubheading="Private trips out of Amsterdam in a comfortable vehicle. Prices are per person with a minimum of 2 guests."
+      toursSubheading="Private trips out of Amsterdam in a comfortable vehicle. Prices are per group, for 1 to 6 guests."
       sections={[
         {
           title: "Why go private to Zaanse Schans",

@@ -97,13 +97,13 @@ export function WhatsappFab() {
   };
 
   const [message, setMessage] = useState(
-    "Hi! I have a question about your Amsterdam tuk-tuk tours.",
+    "Hi! I have a question about your private day tours.",
   );
   // Set after mount so server and client markup match.
   useEffect(() => {
     const path = window.location.pathname;
     setMessage(
-      `Hi! I'm looking at ${path === "/" ? "your Amsterdam tuk-tuk tours" : `${SITE_URL}${path}`} and have a question.`,
+      `Hi! I'm looking at ${path === "/" ? "your private day tours" : `${SITE_URL}${path}`} and have a question.`,
     );
   }, []);
 

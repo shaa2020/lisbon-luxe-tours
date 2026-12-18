@@ -4,8 +4,8 @@ import BookingNotice from "@/lib/email-templates/booking-notice";
 import { fromHeader, REPLY_TO } from "./mailboxes";
 import { getOrCreateUnsubscribeToken } from "./unsubscribe-token.server";
 
-import { EMAIL_SENDER_DOMAIN, SITE_URL } from "@/config/site";
-const SITE_NAME = "Tuk Tuk 24";
+import { EMAIL_SENDER_DOMAIN, SITE_URL, BRAND_NAME } from "@/config/site";
+const SITE_NAME = `${BRAND_NAME}`;
 const SENDER_DOMAIN = EMAIL_SENDER_DOMAIN;
 
 export type EmailRow = { label: string; value: string };

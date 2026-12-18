@@ -5,7 +5,7 @@ import { MediaImage } from "@/components/site/MediaImage";
 import { getPublishedDestinations } from "@/lib/destinations.functions";
 import { mapDestination } from "@/lib/destinations";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 const URL = `${SITE_URL}/destinations`;
 
 export const Route = createFileRoute("/destinations/")({
@@ -15,16 +15,16 @@ export const Route = createFileRoute("/destinations/")({
   },
   head: () => ({
     meta: [
-      { title: "Amsterdam Tuk Tuk Destinations — Canals, Jordaan, Zaanse Schans & Volendam" },
+      { title: "Day Trip Destinations from Amsterdam — Windmills, Fishing Villages & Tulips" },
       {
         name: "description",
         content:
-          "Where our private tuk-tuk tours go: the canal ring, the Jordaan, the Museum Quarter, Zaanse Schans and Volendam — what to expect in each area, how long to allow and which tour fits.",
+          "Where our private day tours go: Zaanse Schans, Volendam and Marken, Keukenhof and more. What to expect in each place, how long to allow and which tour fits.",
       },
-      { property: "og:title", content: "Where our Amsterdam tuk-tuk tours go" },
+      { property: "og:title", content: "Where our private day tours go" },
       {
         property: "og:description",
-        content: "the canal ring, the Jordaan, the Museum Quarter, Zaanse Schans and Volendam — area by area, with the tours that cover them.",
+        content: "Zaanse Schans, Volendam and Marken, Keukenhof and more, place by place, with the tours that go there.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },
@@ -44,11 +44,11 @@ function DestinationsIndex() {
       <main className="container-x pt-[120px] pb-24">
         <p className="eyebrow text-gold mb-3">Destinations</p>
         <h1 className="font-display text-4xl md:text-5xl font-bold leading-tight max-w-3xl">
-          Where our private tuk-tuk tours go
+          Where our private day tours go
         </h1>
         <p className="mt-4 max-w-2xl text-body leading-relaxed">
-          Each area below is covered by our licensed local drivers. Pick a neighbourhood to see what
-          the ride is like, how long to allow and which tours go there.
+          Our local driver-guides take you to each place below. Pick one to see what to expect, how
+          long to allow and which tours go there.
         </p>
 
         {destinations.length === 0 ? (
@@ -72,7 +72,7 @@ function DestinationsIndex() {
                   <div className="aspect-[16/10] overflow-hidden">
                     <MediaImage
                       src={d.imageUrl}
-                      alt={d.imageAlt || `${d.name} seen from a Tuk Tuk 24 tour`}
+                      alt={d.imageAlt || `${d.name} seen from a ${BRAND_NAME} tour`}
                       wrapperClassName="w-full h-full"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />

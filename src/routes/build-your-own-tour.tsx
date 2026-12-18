@@ -6,7 +6,7 @@ import { CANCELLATION_POLICY_BULLETS } from "@/lib/cancellation";
 import { trackBookingCtaClick } from "@/lib/analytics";
 import { useSiteBrand } from "@/lib/brand";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 const FAQS = [
   {
     q: "How does the custom tour builder work?",
@@ -18,7 +18,7 @@ const FAQS = [
   },
   {
     q: "Is there a minimum group size?",
-    a: "Prices are per person with a minimum of two guests. Larger groups travel in a convoy of tuk-tuks that stay together.",
+    a: "No. One price covers your group, from 1 up to 6 guests. For larger groups we add a second vehicle with its own driver.",
   },
   {
     q: "What if I'd rather just describe what I want?",
@@ -36,13 +36,13 @@ const STEPS = [
 export const Route = createFileRoute("/build-your-own-tour")({
   head: () => ({
     meta: [
-      { title: "Build Your Own Amsterdam Tour — Custom Tuk-Tuk Itinerary" },
+      { title: "Build Your Own Amsterdam Tour — Custom Private Itinerary" },
       {
         name: "description",
         content:
-          "Design your own private Amsterdam tuk-tuk tour: choose the duration, the stops and the extras, and see the price update live before you book.",
+          "Design your own private day tour from Amsterdam: choose the duration, the stops and the extras, and see the price update live before you book.",
       },
-      { property: "og:title", content: "Build Your Own Amsterdam Tuk-Tuk Tour" },
+      { property: "og:title", content: "Build Your Own Private Day Tour" },
       {
         property: "og:description",
         content:
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/build-your-own-tour")({
 
 function BuildYourOwnTourPage() {
   const { heroImageUrl } = useSiteBrand();
-  const wa = "Hi Tuk Tuk 24! I'd like to build a custom tour — here's what we have in mind:";
+  const wa = `Hi ${BRAND_NAME}! I'd like to build a custom tour — here's what we have in mind:`;
 
   return (
     <div className="min-h-screen bg-paper text-ink overflow-x-clip">
@@ -87,7 +87,7 @@ function BuildYourOwnTourPage() {
         <div className="container-x relative">
           <p className="eyebrow text-gold mb-3">◆ Custom</p>
           <h1 className="font-display font-bold text-[2rem] sm:text-5xl md:text-[3.4rem] leading-[1.08] max-w-3xl text-white">
-            Build Your Own Amsterdam Tuk-Tuk Tour
+            Build Your Own Private Day Tour
           </h1>
           <p className="mt-5 text-white/80 max-w-2xl text-[15px] md:text-base leading-relaxed">
             No fixed route, no filler stops. Choose how long you have, pick the places you actually
@@ -150,9 +150,9 @@ function BuildYourOwnTourPage() {
           <article>
             <h2 className="font-display text-2xl font-bold mb-3">Transparent pricing</h2>
             <p className="text-body leading-relaxed text-[15px]">
-              Prices are per person with a two-guest minimum, and every option shows what it adds
-              before you commit. Group discounts apply automatically as your party grows, and hotel
-              pick-up is a clearly listed add-on rather than a surprise on the day.
+              You pay one price for the whole group, from 1 up to 6 guests, and every option shows
+              what it adds before you commit. Hotel pick-up is clearly listed, never a surprise on
+              the day.
             </p>
           </article>
         </div>

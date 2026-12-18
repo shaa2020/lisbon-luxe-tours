@@ -4,6 +4,8 @@ import { useTours, tourPricing } from "@/lib/cms";
 import { useSiteBrand } from "@/lib/brand";
 import { trackBookingCtaClick, trackWhatsappClick } from "@/lib/analytics";
 import { WhatsappIcon, whatsappHref } from "@/components/site/Whatsapp";
+import { BRAND_NAME } from "@/config/site";
+import { priceUnitShort } from "@/lib/pricing";
 
 /** Mobile-only sticky booking bar; appears once the visitor scrolls past the hero. */
 export function StickyBookBar() {
@@ -68,7 +70,7 @@ export function StickyBookBar() {
             {from ? `From €${from}` : "Private tours"}
           </p>
           <p className="text-[10px] uppercase tracking-widest text-body mt-1">
-            per person · min 2
+            {priceUnitShort()}
           </p>
         </div>
         <Link
@@ -81,7 +83,7 @@ export function StickyBookBar() {
         <a
           href={whatsappHref(
             business.whatsappPhone,
-            "Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Amsterdam.",
+            `Hi ${BRAND_NAME}! I'd like to book a private tour in Amsterdam.`,
           )}
           target="_blank"
           rel="noreferrer"

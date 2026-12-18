@@ -58,9 +58,9 @@ async function translateJson(payload) {
         {
           role: "system",
           content:
-            `Translate the values of this JSON object into ${NAMES[locale]} for a family-run private tuk-tuk tour company in Amsterdam. ` +
+            `Translate the values of this JSON object into ${NAMES[locale]} for a family-run private tour company in Amsterdam. ` +
             "Keep every key exactly. Keep the same JSON structure, arrays and object keys inside values. " +
-            "Never translate the brand name 'Tuk Tuk 24', prices, numbers, times, URLs, or HTML tags. Keep place names natural in the target language. " +
+            "Never translate the business name, prices, numbers, times, URLs, or HTML tags. Keep place names natural in the target language. " +
             "Do not invent, add or remove any information. Reply with JSON only in the shape {\"result\": <same structure>}.",
         },
         { role: "user", content: JSON.stringify(payload) },

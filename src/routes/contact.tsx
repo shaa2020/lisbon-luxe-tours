@@ -10,21 +10,21 @@ import { submitContactMessage } from "@/lib/contact.functions";
 import { toast } from "sonner";
 
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact & WhatsApp — Tuk Tuk 24 Amsterdam" },
+      { title: `Contact & WhatsApp — ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Talk to our Amsterdam tuk-tuk team by WhatsApp, phone, email or the form below. We reply to most enquiries within a few hours.",
+          "Talk to our team in Amsterdam by WhatsApp, phone, email or the form below. We reply to most enquiries within a few hours.",
       },
-      { property: "og:title", content: "Contact & WhatsApp — Tuk Tuk 24 Amsterdam" },
+      { property: "og:title", content: `Contact & WhatsApp — ${BRAND_NAME}` },
       {
         property: "og:description",
         content:
-          "WhatsApp, phone, email or form — reach our Amsterdam tuk-tuk team and get a reply within hours.",
+          "WhatsApp, phone, email or form — reach our team in Amsterdam and get a reply within hours.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -161,7 +161,7 @@ function ContactPage() {
 
           <div className="rounded-2xl overflow-hidden border border-border h-[280px]">
             <iframe
-              title="Tuk Tuk 24 office on map"
+              title={`${BRAND_NAME} office on map`}
               src="https://www.openstreetmap.org/export/embed.html?bbox=-9.142%2C38.712%2C-9.122%2C38.722&layer=mapnik"
               className="w-full h-full"
               loading="lazy"

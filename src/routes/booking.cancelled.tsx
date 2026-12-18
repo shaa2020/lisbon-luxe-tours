@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/booking/cancelled")({
   component: CancelledPage,
   head: () => ({
     meta: [
-      { title: "Booking cancelled · Tuk Tuk 24" },
+      { title: `Booking cancelled · ${BRAND_NAME}` },
       { name: "robots", content: "noindex" },
     ],
   }),

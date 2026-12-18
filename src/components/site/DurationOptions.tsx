@@ -60,7 +60,6 @@ export function DurationOptions({
                   {o.salePrice != null && (
                     <span className="text-[11px] text-body line-through">€{o.price}</span>
                   )}
-                  <span className="text-[11px] text-body">per person</span>
                 </span>
                 {o.shortDescription && (
                   <span className="mt-1 block text-[11px] leading-relaxed text-body">

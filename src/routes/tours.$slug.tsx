@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { priceUnitShort } from "@/lib/pricing";
 import { TourCard } from "@/components/site/TourCard";
 import { Nav } from "@/components/site/Nav";
 import { MediaImage } from "@/components/site/MediaImage";
@@ -18,7 +19,7 @@ import { aggregateReviews, useTourReviews } from "@/lib/reviews";
 import { useEffect } from "react";
 import { trackTourView, trackBookingCtaClick, trackWhatsappClick } from "@/lib/analytics";
 
-import { SITE_URL, WHATSAPP_DIGITS } from "@/config/site";
+import { SITE_URL, WHATSAPP_DIGITS, BRAND_NAME } from "@/config/site";
 function TourViewTracker({ tour, value }: { tour: { id?: string | null; slug?: string | null; title?: string | null }; value: number }) {
   useEffect(() => {
     trackTourView(tour, value);
@@ -40,11 +41,11 @@ export const Route = createFileRoute("/tours/$slug")({
     const canonical = tour?.canonicalUrl || url;
     const title =
       tour?.seoTitle ||
-      (tour ? `${tour.title} — Private Tour in Amsterdam | Tuk Tuk 24` : `Private Tour — Tuk Tuk 24`);
+      (tour ? `${tour.title} — Private Tour in Amsterdam | ${BRAND_NAME}` : `Private Tour — ${BRAND_NAME}`);
     const description =
       tour?.metaDescription ||
       tour?.description?.slice(0, 158) ||
-      "Private tuk-tuk and luxury tours across Amsterdam and the Netherlands.";
+      "Private day tours by car from Amsterdam, one price per group of up to 6.";
     const shareImage = tour?.ogImageUrl || tour?.image;
     return {
       meta: [
@@ -70,14 +71,14 @@ export const Route = createFileRoute("/tours/$slug")({
                 name: tour.title,
                 description: tour.description,
                 image: tour.image,
-                brand: { "@type": "Brand", name: "Tuk Tuk 24" },
+                brand: { "@type": "Brand", name: `${BRAND_NAME}` },
                 offers: {
                   "@type": "Offer",
                   price: tour.salePrice ?? tour.priceFrom,
                   priceCurrency: "EUR",
                   availability: "https://schema.org/InStock",
                   url,
-                  ...(tour.perPersonPricing === false
+                  ...(tour.perPersonPricing !== true
                     ? {}
                     : {
                         priceSpecification: {
@@ -397,14 +398,14 @@ function TourPage() {
       {/* Mobile sticky book bar */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-border shadow-[0_-8px_20px_rgba(30,58,95,0.08)] px-4 py-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-body leading-none mb-1">From / person</p>
+          <p className="text-[10px] uppercase tracking-widest text-body leading-none mb-1">{tour.perPersonPricing ? "From / person" : "From / group"}</p>
           <div className="flex items-baseline gap-2">
             <p className="font-display font-bold text-2xl text-gold leading-none">€{pricing.current}</p>
             {pricing.onSale && (
               <p className="text-sm text-body/60 line-through leading-none">€{pricing.original}</p>
             )}
           </div>
-          <p className="text-[10px] text-body mt-1 leading-none">minimum 2 guests</p>
+          <p className="text-[10px] text-body mt-1 leading-none">{priceUnitShort(tour.perPersonPricing)}</p>
         </div>
         <button
           onClick={() => { trackBookingCtaClick("tour_detail_mobile_bar", tour); setSheetOpen(true); }}

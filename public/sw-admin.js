@@ -1,4 +1,4 @@
-/* TukTuk24 Admin — push messaging service worker.
+/* Tours Admin — push messaging service worker.
    This worker exists only to receive background push notifications.
    It never caches pages or assets. */
 
@@ -10,10 +10,10 @@ self.addEventListener("push", (event) => {
   try {
     payload = event.data ? event.data.json() : {};
   } catch (_) {
-    payload = { title: "TukTuk24", body: event.data ? event.data.text() : "" };
+    payload = { title: "Tours", body: event.data ? event.data.text() : "" };
   }
 
-  const title = payload.title || "TukTuk24 Admin";
+  const title = payload.title || "Tours Admin";
   const options = {
     body: payload.body || "",
     icon: payload.icon || "/admin-icon-192.png",

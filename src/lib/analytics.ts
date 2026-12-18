@@ -1,5 +1,5 @@
 /**
- * Centralised GTM dataLayer tracking for Tuk Tuk 24.
+ * Centralised GTM dataLayer tracking for the site.
  *
  * PRIVACY: never pass personal data (name, email, phone, address, notes,
  * payment details) to any function in this file. Only non-sensitive

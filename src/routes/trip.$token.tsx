@@ -18,13 +18,13 @@ import { getGuestTour } from "@/lib/guest-tour.functions";
 import { DEFAULT_BUSINESS } from "@/lib/brand";
 import { TipCard } from "@/components/site/TipCard";
 
-import { TIMEZONE } from "@/config/site";
+import { TIMEZONE, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/trip/$token")({
   head: () => ({
     meta: [
-      { title: "Your tour · Tuk Tuk 24 Amsterdam" },
-      { name: "description", content: "Your private Tuk Tuk 24 tour details, guide and meeting point." },
-      { property: "og:title", content: "Your tour · Tuk Tuk 24 Amsterdam" },
+      { title: `Your tour · ${BRAND_NAME}` },
+      { name: "description", content: `Your private ${BRAND_NAME} tour details, guide and meeting point.` },
+      { property: "og:title", content: `Your tour · ${BRAND_NAME}` },
       { property: "og:description", content: "Your private tour details, guide and meeting point." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -55,7 +55,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-cloud/40 px-4 py-8">
       <div className="max-w-lg mx-auto space-y-4">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-gold">Tuk Tuk 24 · Amsterdam</p>
+        <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-gold">{BRAND_NAME} · Amsterdam</p>
         {children}
       </div>
     </div>
@@ -155,7 +155,7 @@ function TripPage() {
       <section className="bg-background border border-border rounded-2xl overflow-hidden shadow-sm">
         {t.tour_image && <img src={t.tour_image} alt={t.tour_title ?? "Tour"} className="w-full h-44 object-cover" />}
         <div className="p-5">
-          <h2 className="font-display text-xl text-ink mb-3">{t.tour_title ?? "Private tuk tuk tour"}</h2>
+          <h2 className="font-display text-xl text-ink mb-3">{t.tour_title ?? "Private tour"}</h2>
           <ul className="space-y-2 text-sm text-body">
             <li className="flex gap-2"><CalendarDays className="w-4 h-4 text-gold" strokeWidth={1.75} />{dateLabel}</li>
             {t.travel_time && <li className="flex gap-2"><Clock className="w-4 h-4 text-gold" strokeWidth={1.75} />Starts {String(t.travel_time).slice(0, 5)}{t.tour_duration ? ` · ${t.tour_duration}` : ""}</li>}

@@ -20,7 +20,7 @@ function Page() {
           addLabel="Add vehicle"
           defaults={{
             name: "",
-            vehicle_type: "Private Tuk Tuk",
+            vehicle_type: "Private Car",
             capacity: 6,
             status: "Available",
             notes: "",

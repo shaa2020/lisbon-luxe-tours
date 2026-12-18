@@ -1,13 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/guide/")({
   head: () => ({
     meta: [
-      { title: "TukTuk24 Guide" },
-      { name: "description", content: "Tuk Tuk 24 guide app." },
-      { property: "og:title", content: "TukTuk24 Guide" },
-      { property: "og:description", content: "Tuk Tuk 24 guide app." },
+      { title: `${BRAND_NAME} Guide` },
+      { name: "description", content: `${BRAND_NAME} guide app.` },
+      { property: "og:title", content: `${BRAND_NAME} Guide` },
+      { property: "og:description", content: `${BRAND_NAME} guide app.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },

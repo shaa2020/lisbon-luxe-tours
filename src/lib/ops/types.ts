@@ -51,8 +51,8 @@ export const PARTNER_TYPES = [
   "Local Business",
 ] as const;
 export const VEHICLE_TYPES = [
-  "Private Tuk Tuk",
-  "Shared Tuk Tuk",
+  "Private Car",
+  "Private Van",
   "Private Van",
   "Other",
 ] as const;

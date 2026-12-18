@@ -6,7 +6,7 @@ import { MessageCircle, Mail, Check, X, Clock3, Users } from "lucide-react";
 import { AdminShell, AdminPageHeader, AdminCard } from "@/components/admin/AdminShell";
 import { listAbandonedCheckouts, setAbandonedStatus } from "@/lib/abandoned.functions";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/admin/abandoned")({
   head: () => ({ meta: [{ title: "Unfinished bookings — Admin" }] }),
   component: () => (
@@ -43,13 +43,13 @@ function resumeLink(row: Row) {
 }
 
 function recoveryText(row: Row) {
-  const tour = row.message?.split(" · ")[0] || "your Amsterdam tuk-tuk tour";
+  const tour = row.message?.split(" · ")[0] || "your Amsterdam private tour";
   const when = [row.preferred_date, row.preferred_time].filter(Boolean).join(" at ");
   return [
     `Hi ${row.name || "there"}! 👋`,
     "",
-    `We saw you started booking ${tour}${when ? ` for ${when}` : ""} with Tuk Tuk 24.`,
-    "We're holding a private electric tuk-tuk for you — you can finish here in under a minute:",
+    `We saw you started booking ${tour}${when ? ` for ${when}` : ""} with ${BRAND_NAME}.`,
+    "We're holding your private car and driver for you — you can finish here in under a minute:",
     resumeLink(row),
     "",
     "Any questions, just reply to this message.",
@@ -142,7 +142,7 @@ function AbandonedBody() {
                         {row.email && (
                           <a
                             href={`mailto:${row.email}?subject=${encodeURIComponent(
-                              "Finish your Amsterdam tuk-tuk booking",
+                              "Finish your private tour booking",
                             )}&body=${encodeURIComponent(recoveryText(row))}`}
                             onClick={() => statusM.mutate({ id: row.id, status: "contacted" })}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold"

@@ -4,11 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { WebIntelLayout, useWebIntelOverview } from "@/components/admin/webintel/WebIntelLayout";
 import { updateWebIntelSettings } from "@/lib/web-intel.functions";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/web-intel/settings")({
   component: FirecrawlSettings,
   head: () => ({
-    meta: [{ title: "Firecrawl settings · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: `Firecrawl settings · ${BRAND_NAME} admin` }, { name: "robots", content: "noindex" }],
   }),
 });
 

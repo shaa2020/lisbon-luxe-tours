@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSiteBrand } from "@/lib/brand";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/admin/set-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Set your password — Tuk Tuk 24 Admin" },
+      { title: `Set your password — ${BRAND_NAME} Admin` },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

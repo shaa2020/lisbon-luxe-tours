@@ -18,7 +18,7 @@ import { tourPricing } from "@/lib/cms";
 import { trackEvent } from "@/lib/analytics";
 import { CANCELLATION_POLICY_BULLETS } from "@/lib/cancellation";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 type LoaderResult = {
   guide: GuideRow;
   category: GuideCategory | null;
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/amsterdam-guide/$slug")({
       };
     }
     const g = loaderData.guide;
-    const title = g.seo_title || `${g.title} | Tuk Tuk 24 Amsterdam Guide`;
+    const title = g.seo_title || `${g.title} | ${BRAND_NAME} Guide`;
     const description = (g.meta_description || g.excerpt || "").slice(0, 158);
     const image = g.og_image || g.hero_image_url;
     const canonical = g.canonical_url || url;
@@ -71,8 +71,8 @@ export const Route = createFileRoute("/amsterdam-guide/$slug")({
         image: image ?? undefined,
         datePublished: g.published_at ?? undefined,
         dateModified: g.content_updated_at ?? g.updated_at ?? g.published_at ?? undefined,
-        author: { "@type": "Organization", name: g.author || "Tuk Tuk 24" },
-        publisher: { "@type": "Organization", name: "Tuk Tuk 24" },
+        author: { "@type": "Organization", name: g.author || `${BRAND_NAME}` },
+        publisher: { "@type": "Organization", name: `${BRAND_NAME}` },
         mainEntityOfPage: canonical,
         inLanguage: g.locale || "en",
       },
@@ -367,7 +367,7 @@ function GuideArticlePage() {
                         <h3 className="font-display text-lg font-bold group-hover:text-gold transition-colors">
                           {t.title}
                         </h3>
-                        <p className="mt-3 font-semibold text-ink">From €{price.current} <span className="font-normal text-body text-xs">per person</span></p>
+                        <p className="mt-3 font-semibold text-ink">From €{price.current} <span className="font-normal text-body text-xs">{t.perPersonPricing === true ? "per person" : "per group"}</span></p>
                       </div>
                     </Link>
                   );

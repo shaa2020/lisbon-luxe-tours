@@ -6,22 +6,23 @@ import { CalendarCheck, CheckCircle2, Loader2, Lock, Users } from "lucide-react"
 import { createBalanceCheckout, getBookingBalance } from "@/lib/balance-pay.functions";
 import { PaypalWallet } from "@/components/site/PaypalWallet";
 import { TipChips, PaySummary } from "@/components/site/TipChips";
+import { BRAND_NAME } from "@/config/site";
 
 
 export const Route = createFileRoute("/booking/pay/$id")({
   component: PayBalancePage,
   head: () => ({
     meta: [
-      { title: "Pay your balance · Tuk Tuk 24 Amsterdam" },
+      { title: `Pay your balance · ${BRAND_NAME}` },
       {
         name: "description",
-        content: "Securely pay the outstanding balance for your private tuk-tuk tour in Amsterdam.",
+        content: "Securely pay the outstanding balance for your private tour in Amsterdam.",
       },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Pay your balance · Tuk Tuk 24 Amsterdam" },
+      { property: "og:title", content: `Pay your balance · ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "Securely pay the outstanding balance for your private tuk-tuk tour in Amsterdam.",
+        content: "Securely pay the outstanding balance for your private tour in Amsterdam.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -122,9 +123,9 @@ function PayBalancePage() {
     <main className="min-h-[80vh] bg-muted/40 py-12 px-4">
       <div className="max-w-lg mx-auto">
         <div className="rounded-t-2xl bg-[#1e3a5f] px-6 py-5 text-white">
-          <p className="text-lg font-bold">Tuk Tuk 24</p>
+          <p className="text-lg font-bold">{BRAND_NAME}</p>
           <p className="text-[11px] tracking-widest text-sky-200 mt-0.5">
-            PRIVATE TUK-TUK TOURS · AMSTERDAM
+            PRIVATE DAY TOURS · AMSTERDAM
           </p>
         </div>
 
@@ -241,7 +242,7 @@ function PayBalancePage() {
                   <div className="mt-3">
                     <PaypalWallet
                       amount={(selectedCents + tipCents) / 100}
-                      label={data.tourTitle || "Tuk Tuk 24 tour"}
+                      label={data.tourTitle || `${BRAND_NAME} tour`}
                       disabled={busy}
                       createOrder={startWalletOrder}
                       onPaid={finishWalletOrder}

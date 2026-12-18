@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission } from "./roles";
 import { z } from "zod";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export type BlogDraftFaq = { question: string; answer: string };
 export type BlogDraftLink = { path: string; anchor: string; reason: string };
 export type BlogDraftFlag = { claim: string; suggestion: string };
@@ -103,7 +103,7 @@ const LENGTH_WORDS: Record<string, number> = { short: 600, medium: 1200, long: 2
 const DAILY_CAP = 10;
 const MONTHLY_CAP = 40;
 
-const SYSTEM = `You are the in-house content writer for TukTuk24, a private tuk-tuk tour company in Amsterdam, the Netherlands.
+const SYSTEM = `You are the in-house content writer for ${BRAND_NAME}, a private tour company in Amsterdam, the Netherlands.
 You write journal/blog articles for the website ${SITE_URL}.
 
 STRICT RULES:

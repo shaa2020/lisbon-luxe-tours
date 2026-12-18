@@ -10,8 +10,8 @@
  *  database) take priority over the contact defaults here.
  */
 
-/** Your domain, e.g. "tuktuk24amsterdam.com". */
-export const SITE_DOMAIN = "tuktuk24amsterdam.com";
+/** Your domain, e.g. "amsterdamprivatetours.com". */
+export const SITE_DOMAIN = "your-domain.com"; // TODO: your domain
 export const SITE_URL = `https://${SITE_DOMAIN}`;
 /** Sub-domain used for outgoing e-mail (set up under Cloud → Emails). */
 export const EMAIL_SENDER_DOMAIN = `notify.${SITE_DOMAIN}`;
@@ -26,8 +26,12 @@ export const CURRENCY = "EUR";
 export const LATITUDE = 52.3676;
 export const LONGITUDE = 4.9041;
 
-export const BRAND_NAME = "Tuk Tuk 24";
-export const BRAND_TAGLINE = "Amsterdam Tours";
+/** Business name, used in every page title, e-mail and invoice. */
+export const BRAND_NAME = "Amsterdam Private Tours"; // TODO: your business name
+export const BRAND_TAGLINE = "Private day tours by car";
+
+/** Private tours are priced per group. One price covers 1 up to this many guests. */
+export const GROUP_MAX_GUESTS = 6;
 
 /** Defaults until set in Admin → Settings. Replace with your real details. */
 export const CONTACT_EMAIL = `hello@${SITE_DOMAIN}`;

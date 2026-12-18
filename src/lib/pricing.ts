@@ -1,14 +1,24 @@
 /**
  * Single source of truth for booking prices.
  *
- * Every tour is priced per person with a 2-guest minimum, except flat-rate
- * services (airport transfer) where the price covers the whole vehicle.
- * Larger groups get an automatic per-person discount from the tiers set in
- * Admin → Settings.
+ * Tours are priced one of two ways (per tour, in Admin → Tours):
+ *  - per group (the default): one price covers the whole private group, from
+ *    1 guest up to GROUP_MAX_GUESTS;
+ *  - per person: a rate per guest with a 2-guest minimum, with an automatic
+ *    group discount from the tiers set in Admin → Settings.
  */
+import { GROUP_MAX_GUESTS } from "@/config/site";
 
 export const MIN_GUESTS = 2;
 export const MAX_GUESTS = 20;
+export { GROUP_MAX_GUESTS };
+
+/** Fewest and most guests a booking of this tour can have. */
+export function guestLimits(perPersonPricing = false): { min: number; max: number } {
+  return perPersonPricing
+    ? { min: MIN_GUESTS, max: MAX_GUESTS }
+    : { min: 1, max: GROUP_MAX_GUESTS };
+}
 
 export type GroupTier = { min_guests: number; percent: number };
 
@@ -46,7 +56,7 @@ export type QuoteInput = {
   /** Per-person rate in euros (already sale-adjusted). */
   perPerson: number;
   guests: number;
-  /** False for flat-rate services like the airport transfer. */
+  /** False (or left out) when one price covers the whole group. */
   perPersonPricing?: boolean;
   /** Hotel pickup fee in euros, only charged when requested. */
   pickupFee?: number;
@@ -72,10 +82,9 @@ export type Quote = {
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function quote(input: QuoteInput): Quote {
-  const perPersonPricing = input.perPersonPricing !== false;
-  const guests = perPersonPricing
-    ? Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Math.round(input.guests || MIN_GUESTS)))
-    : Math.max(1, Math.round(input.guests || 1));
+  const perPersonPricing = input.perPersonPricing === true;
+  const limits = guestLimits(perPersonPricing);
+  const guests = Math.min(limits.max, Math.max(limits.min, Math.round(input.guests || limits.min)));
   const perPerson = Math.max(0, input.perPerson || 0);
   const tierPct = perPersonPricing
     ? groupDiscountPct(guests, input.tiers ?? DEFAULT_GROUP_TIERS, input.tiersEnabled !== false)
@@ -100,6 +109,15 @@ export function quote(input: QuoteInput): Quote {
 }
 
 /** Short label used next to a headline price. */
-export function priceUnitLabel(perPersonPricing = true): string {
-  return perPersonPricing ? "per person · minimum 2 guests" : "per transfer";
+export function priceUnitLabel(perPersonPricing = false): string {
+  return perPersonPricing
+    ? `per person · minimum ${MIN_GUESTS} guests`
+    : `per group · up to ${GROUP_MAX_GUESTS} guests`;
+}
+
+/** Very short form of priceUnitLabel, for cards and sticky bars. */
+export function priceUnitShort(perPersonPricing = false): string {
+  return perPersonPricing
+    ? `per person · min ${MIN_GUESTS}`
+    : `per group · up to ${GROUP_MAX_GUESTS}`;
 }

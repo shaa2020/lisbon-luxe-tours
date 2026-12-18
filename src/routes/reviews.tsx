@@ -5,20 +5,21 @@ import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { StarRating } from "@/components/site/StarRating";
 import { aggregateReviews, useAllPublicReviews, useSubmitReview } from "@/lib/reviews";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
-      { title: "Guest Reviews | Tuk Tuk 24 Amsterdam Tours" },
+      { title: `Guest Reviews | ${BRAND_NAME}` },
       {
         name: "description",
         content:
-          "Read verified reviews from guests who explored Amsterdam with Tuk Tuk 24 — canal, Jordaan, countryside and custom tuk-tuk tours. Share your own experience.",
+          `Read verified reviews from guests who explored Amsterdam with ${BRAND_NAME} — canal, Jordaan, countryside and custom private tours. Share your own experience.`,
       },
-      { property: "og:title", content: "Guest Reviews | Tuk Tuk 24 Amsterdam" },
+      { property: "og:title", content: `Guest Reviews | ${BRAND_NAME}` },
       {
         property: "og:description",
-        content: "What our guests say about their Amsterdam tuk-tuk tours with local drivers.",
+        content: "What our guests say about their private day tours with our local drivers.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

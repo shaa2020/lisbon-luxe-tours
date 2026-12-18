@@ -6,7 +6,7 @@ import { GuideCard } from "@/components/guide/GuideCard";
 import { getGuideCategories } from "@/lib/travel-guide.functions";
 import { useGuideCategories, usePublishedGuides, type GuideCategory } from "@/lib/travel-guide";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/amsterdam-guide/category/$slug")({
   loader: async ({ params, context }) => {
     const categories = (await getGuideCategories({
@@ -24,11 +24,11 @@ export const Route = createFileRoute("/amsterdam-guide/category/$slug")({
         meta: [{ title: "Topic not found — Amsterdam Travel Guide" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = c.seo_title || `${c.name} — Amsterdam Travel Guide | Tuk Tuk 24`;
+    const title = c.seo_title || `${c.name} — Amsterdam Travel Guide | ${BRAND_NAME}`;
     const description =
       c.meta_description ||
       c.description ||
-      `${c.name} articles from the Tuk Tuk 24 Amsterdam travel guide, written by local drivers.`;
+      `${c.name} articles from the ${BRAND_NAME} travel guide, written by local drivers.`;
     return {
       meta: [
         { title },

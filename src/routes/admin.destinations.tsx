@@ -13,7 +13,7 @@ import {
 } from "@/components/admin/SeoFieldsEditor";
 import { toast } from "sonner";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/admin/destinations")({
   component: DestinationsAdmin,
 });
@@ -216,7 +216,7 @@ function DestinationsAdmin() {
               <input
                 value={form.heading}
                 onChange={(e) => update("heading", e.target.value)}
-                placeholder={form.name ? `${form.name} by tuk-tuk` : ""}
+                placeholder={form.name ? `${form.name} with a private driver` : ""}
                 className={input}
               />
             </label>
@@ -402,7 +402,7 @@ function DestinationsAdmin() {
             value={seo}
             onChange={(patch) => setSeo((prev) => ({ ...prev, ...patch }))}
             previewUrl={`${SITE_URL}/destinations/${form.slug || "your-page"}`}
-            fallbackTitle={form.name ? `${form.name} Tuk Tuk Tours | Tuk Tuk 24 Amsterdam` : undefined}
+            fallbackTitle={form.name ? `${form.name} Private Tours | ${BRAND_NAME}` : undefined}
             fallbackDescription={form.intro || undefined}
           />
 

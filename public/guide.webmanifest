@@ -1,8 +1,8 @@
 {
   "id": "/guide",
-  "name": "TukTuk24 Guide",
-  "short_name": "TT24 Guide",
-  "description": "Daily tours, payments and guest contact for Tuk Tuk 24 guides.",
+  "name": "Tours Guide",
+  "short_name": "Guide",
+  "description": "Daily tours, payments and guest contact for drivers and guides.",
   "start_url": "/guide",
   "scope": "/guide",
   "display": "standalone",

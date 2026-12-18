@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useSiteBrand } from "@/lib/brand";
 import { trackBookingCtaClick } from "@/lib/analytics";
+import { BRAND_NAME } from "@/config/site";
 
 const STORAGE_KEY = "tt24_exit_popup_v1";
 const HIDDEN_PREFIXES = ["/admin", "/booking", "/invoice", "/auth", "/lovable"];
@@ -52,7 +53,7 @@ export function ExitPopup() {
   if (!open) return null;
 
   const waHref = `https://wa.me/${(business.whatsappPhone || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent(
-    "Hi Tuk Tuk 24! I have a question about booking a tour.",
+    `Hi ${BRAND_NAME}! I have a question about booking a tour.`,
   )}`;
 
   return (

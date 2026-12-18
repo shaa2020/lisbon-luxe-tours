@@ -67,7 +67,7 @@ export type ExitPopup = {
 
 export const DEFAULT_EXIT_POPUP: ExitPopup = {
   enabled: false,
-  headline: `Before you go — ${CITY} is better from a tuk-tuk`,
+  headline: `Before you go — ${CITY} is better with a local driver`,
   subtext:
     "Book direct with a local family crew. Instant confirmation, free cancellation up to 24h before your tour.",
   code: null,
@@ -100,7 +100,7 @@ export type PromoBanner = {
 
 export const DEFAULT_PROMO_BANNER: PromoBanner = {
   enabled: false,
-  headline: `Summer in ${CITY} — 10% off private tuk tuk tours`,
+  headline: `Summer in ${CITY} — 10% off private tours`,
   subtext: null,
   code: null,
   ctaLabel: "See tours",

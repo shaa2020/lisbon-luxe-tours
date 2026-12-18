@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Heart, Loader2 } from "lucide-react";
 import { confirmTip } from "@/lib/tips.functions";
+import { BRAND_NAME } from "@/config/site";
 
 export const Route = createFileRoute("/tip/thanks")({
   component: TipThanks,
@@ -11,10 +12,10 @@ export const Route = createFileRoute("/tip/thanks")({
   }),
   head: () => ({
     meta: [
-      { title: "Thank you · Tuk Tuk 24 Amsterdam" },
-      { name: "description", content: "Thank you for tipping your Tuk Tuk 24 guide in Amsterdam." },
-      { property: "og:title", content: "Thank you · Tuk Tuk 24 Amsterdam" },
-      { property: "og:description", content: "Thank you for tipping your Tuk Tuk 24 guide." },
+      { title: `Thank you · ${BRAND_NAME}` },
+      { name: "description", content: `Thank you for tipping your ${BRAND_NAME} guide in Amsterdam.` },
+      { property: "og:title", content: `Thank you · ${BRAND_NAME}` },
+      { property: "og:description", content: `Thank you for tipping your ${BRAND_NAME} guide.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },

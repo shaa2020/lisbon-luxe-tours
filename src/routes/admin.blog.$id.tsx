@@ -13,7 +13,7 @@ import {
   type SeoFormValue,
 } from "@/components/admin/SeoFieldsEditor";
 
-import { SITE_URL } from "@/config/site";
+import { SITE_URL, BRAND_NAME } from "@/config/site";
 export const Route = createFileRoute("/admin/blog/$id")({
   component: BlogEditPage,
 });
@@ -236,7 +236,7 @@ function BlogEditPage() {
             value={seo}
             onChange={(patch) => setSeo((s) => ({ ...s, ...patch }))}
             previewUrl={`${SITE_URL}/journal/${form.slug || "your-post"}`}
-            fallbackTitle={form.title ? `${form.title} | Tuk Tuk 24 Amsterdam` : undefined}
+            fallbackTitle={form.title ? `${form.title} | ${BRAND_NAME}` : undefined}
             fallbackDescription={form.excerpt || undefined}
           />
         </div>
