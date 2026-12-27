@@ -87,7 +87,7 @@ function Page() {
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-wide text-muted-foreground mb-1">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs first-letter:uppercase text-muted-foreground mb-1">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
             <span key={d}>{d}</span>
           ))}
@@ -101,14 +101,15 @@ function Page() {
               <button
                 key={key}
                 onClick={() => setSelected(key)}
-                className={`aspect-square rounded-lg border p-1 text-left transition ${
+                className={`flex aspect-square flex-col items-start rounded-lg border p-1.5 text-left transition sm:aspect-auto sm:h-24 sm:p-2.5 ${
                   selected === key ? "border-primary bg-primary/10" : "border-border bg-card"
                 } ${other ? "opacity-40" : ""}`}
               >
                 <span className="text-xs font-medium">{d.getDate()}</span>
                 {list.length > 0 && (
-                  <span className="block mt-0.5 text-[10px] font-bold text-primary">
-                    {list.length} tour{list.length > 1 ? "s" : ""}
+                  <span className="mt-auto rounded-md bg-primary px-1.5 py-0.5 text-xs font-semibold text-white">
+                    {list.length}
+                    <span className="ml-1 max-sm:sr-only">tour{list.length > 1 ? "s" : ""}</span>
                   </span>
                 )}
               </button>
@@ -118,7 +119,7 @@ function Page() {
 
         <div className="mt-6">
           <h2 className="font-display font-bold mb-2">
-            {new Date(selected).toLocaleDateString("en-GB", {
+            {new Date(`${selected}T12:00:00`).toLocaleDateString("en-GB", {
               weekday: "long",
               day: "numeric",
               month: "long",
@@ -132,13 +133,14 @@ function Page() {
                 <Link
                   key={j.id}
                   to="/admin/bookings"
+                  search={{ open: j.id }}
                   className="block rounded-xl border border-border bg-card p-3 hover:border-primary/50"
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm">{(j.travel_time ?? "--:--").slice(0, 5)}</span>
                     <span className="font-semibold truncate">{j.tour_title ?? "Tour"}</span>
                     <span
-                      className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold border ${tourStageClass(
+                      className={`ml-auto px-2 py-0.5 rounded-full text-xs font-bold border ${tourStageClass(
                         ((j.status || "").toLowerCase() === "cancelled"
                           ? "cancelled"
                           : (j.tour_status || "upcoming")) as TourStage,

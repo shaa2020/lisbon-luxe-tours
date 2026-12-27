@@ -265,7 +265,7 @@ function TourEditPage() {
           >
             ← All tours
           </Link>
-          <h1 className="text-2xl font-display font-bold mt-1">
+          <h1 className="admin-title mt-1">
             {isNew ? "New tour" : form.title || "Edit tour"}
           </h1>
         </div>
@@ -463,7 +463,7 @@ function TourEditPage() {
 
         <aside className="space-y-5">
           <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
               Publishing
             </p>
             <label className="flex items-center justify-between text-sm">
@@ -492,7 +492,7 @@ function TourEditPage() {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
               Cover image
             </p>
             {form.image_url ? (

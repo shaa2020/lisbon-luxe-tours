@@ -330,7 +330,7 @@ export function AiTourBuilder({
                         next[i] = { ...it, mandatory: !it.mandatory };
                         patch({ itinerary: next });
                       }}
-                      className={`px-2 py-1 rounded-full text-[10px] font-bold tracking-wide whitespace-nowrap ${
+                      className={`px-2 py-1 rounded-full text-xs font-bold tracking-wide whitespace-nowrap ${
                         it.mandatory
                           ? "bg-destructive text-destructive-foreground"
                           : "bg-muted text-muted-foreground"

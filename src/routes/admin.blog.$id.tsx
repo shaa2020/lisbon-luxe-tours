@@ -153,7 +153,7 @@ function BlogEditPage() {
         <Link to="/admin/blog" className="text-xs text-muted-foreground hover:text-foreground">
           ← All posts
         </Link>
-        <h1 className="text-2xl font-display font-bold mt-1">
+        <h1 className="admin-title mt-1">
           {isNew ? "New post" : form.title || "Edit post"}
         </h1>
       </div>
@@ -242,7 +242,7 @@ function BlogEditPage() {
 
         <aside className="space-y-5">
           <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
               Publishing
             </p>
             <label className="flex items-center justify-between text-sm">
@@ -263,7 +263,7 @@ function BlogEditPage() {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
               Cover image
             </p>
             {form.image_url ? (

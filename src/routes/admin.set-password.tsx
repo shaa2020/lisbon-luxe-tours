@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useAdminTheme } from "@/lib/admin-theme";
 import { useSiteBrand } from "@/lib/brand";
 
 export const Route = createFileRoute("/admin/set-password")({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/admin/set-password")({
 });
 
 function SetPasswordPage() {
+  useAdminTheme();
   const { brandName } = useSiteBrand();
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
@@ -88,14 +90,12 @@ function SetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm bg-card border border-border rounded-2xl p-8 shadow-sm">
-        <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 sm:p-8">
+        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
           ← Back to site
         </Link>
-        <h1 className="font-display text-2xl font-bold text-foreground mt-4 mb-1">
-          Choose your password
-        </h1>
+        <h1 className="admin-title mb-1 mt-4">Choose your password</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Set the password you'll use for the {brandName} admin panel.
         </p>
@@ -104,22 +104,22 @@ function SetPasswordPage() {
           <p className="text-sm text-muted-foreground">Checking your link…</p>
         ) : !hasSession ? (
           <div className="space-y-4">
-            <div className="text-xs rounded-md border border-destructive/30 bg-destructive/10 text-destructive p-3">
-              This link is invalid or has already been used. Invitation and reset links
-              can only be opened once, and expire after a while.
+            <div className="text-xs rounded-lg border border-destructive/30 bg-destructive/10 text-destructive p-3">
+              This link is invalid or has already been used. Invitation and reset links can only be
+              opened once, and expire after a while.
             </div>
             <Link
               to="/admin/login"
               search={{ redirect: "/admin" }}
-              className="block w-full text-center rounded-md bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:bg-primary/90"
+              className="flex w-full items-center justify-center rounded-lg bg-primary text-primary-foreground h-11 px-4 text-sm font-semibold hover:bg-primary/90"
             >
               Request a new link
             </Link>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-3">
+          <form onSubmit={onSubmit} className="space-y-4">
             <div>
-              <label className="text-xs font-medium text-foreground">New password</label>
+              <label className="text-sm font-medium text-foreground">New password</label>
               <input
                 type="password"
                 required
@@ -127,11 +127,11 @@ function SetPasswordPage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="mt-1 w-full rounded-lg border border-border bg-background h-11 px-3 text-sm"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground">Repeat password</label>
+              <label className="text-sm font-medium text-foreground">Repeat password</label>
               <input
                 type="password"
                 required
@@ -139,13 +139,13 @@ function SetPasswordPage() {
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                className="mt-1 w-full rounded-lg border border-border bg-background h-11 px-3 text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-md bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
+              className="w-full rounded-lg bg-primary text-primary-foreground h-11 px-4 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {busy ? "Saving…" : "Save password & continue"}
             </button>

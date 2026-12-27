@@ -91,7 +91,7 @@ export function SeoFieldsEditor({
   return (
     <div className="rounded-xl border border-border bg-card p-4 space-y-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
           Search &amp; social
         </p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -100,13 +100,13 @@ export function SeoFieldsEditor({
       </div>
 
       <div className="rounded-md border border-border bg-muted/30 p-3">
-        <p className="text-[11px] uppercase tracking-widest text-muted-foreground mb-1">
+        <p className="text-xs first-letter:uppercase text-muted-foreground mb-1">
           Google preview
         </p>
         <p className="text-[13px] text-blue-700 dark:text-blue-400 line-clamp-1">
           {shownTitle || "Your page title"}
         </p>
-        {previewUrl && <p className="text-[11px] text-emerald-700 dark:text-emerald-500">{previewUrl}</p>}
+        {previewUrl && <p className="text-xs text-emerald-700 dark:text-emerald-500">{previewUrl}</p>}
         <p className="text-[12px] text-muted-foreground line-clamp-2 mt-0.5">
           {shownDesc || "Your page description appears here."}
         </p>

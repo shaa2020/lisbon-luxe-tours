@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, X } from "lucide-react";
+import { Pencil, Plus, Trash2, Save, X } from "lucide-react";
 import { statusTone } from "@/lib/ops/types";
 
 export type FieldDef = {
@@ -253,7 +253,7 @@ export function ResourceManager({
                       {String(r[titleKey] ?? "—")}
                       {badge && (
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                             statusTone[badge] ?? "bg-muted text-muted-foreground"
                           }`}
                         >
@@ -285,7 +285,7 @@ export function ResourceManager({
                       className="w-8 h-8 grid place-items-center rounded-md border border-border text-muted-foreground hover:bg-accent"
                       aria-label={open ? "Close" : "Edit"}
                     >
-                      {open ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4 rotate-45" />}
+                      {open ? <X className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={() => remove(r.id)}

@@ -89,7 +89,7 @@ function AdminDiscounts() {
     <AdminShell requires="discounts.manage">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Discount codes</h1>
+          <h1 className="admin-title">Discount codes</h1>
           <p className="text-sm text-muted-foreground">
             Create promo codes customers can apply at checkout. Use them in the offer bar, WhatsApp replies and
             follow-up emails.
@@ -201,7 +201,7 @@ function AdminDiscounts() {
 
         <div className="rounded-xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm min-w-[560px]">
-            <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/40 text-left text-xs first-letter:uppercase text-muted-foreground">
               <tr>
                 <th className="p-3">Code</th>
                 <th className="p-3">Discount</th>

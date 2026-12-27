@@ -46,7 +46,7 @@ function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNod
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-3 py-1.5 text-sm ${on ? "bg-emerald-600 text-white" : "border"}`}
+      className={`rounded-full px-3 py-1.5 text-sm ${on ? "bg-primary text-white" : "border"}`}
     >
       {children}
     </button>
@@ -158,7 +158,7 @@ function LeadFinder() {
                   setConfirming(false);
                 }}
                 className={`rounded-xl border p-3 text-left text-sm ${
-                  audience === a.value ? "border-emerald-500 bg-emerald-50" : "hover:bg-muted"
+                  audience === a.value ? "border-primary bg-primary/10" : "hover:bg-muted"
                 }`}
               >
                 <span className="font-medium">{a.label}</span>
@@ -333,7 +333,7 @@ function LeadFinder() {
                   <button
                     type="button"
                     onClick={() => act(l.id, "import")}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white"
                   >
                     Add to CRM
                   </button>
@@ -357,7 +357,7 @@ function LeadFinder() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-sm">
-              <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="p-3">Company</th>
                   <th className="p-3">Country</th>
@@ -394,7 +394,7 @@ function LeadFinder() {
                         <button
                           type="button"
                           onClick={() => act(l.id, "import")}
-                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
+                          className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white"
                         >
                           Add to CRM
                         </button>

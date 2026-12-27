@@ -21,15 +21,6 @@ function startOfMonthISO() {
   d.setDate(1);
   return d.toISOString();
 }
-function endOfWeekDateOnly() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  const dow = d.getDay();
-  const diff = dow === 0 ? 0 : 7 - dow; // Sunday
-  d.setDate(d.getDate() + diff);
-  return d.toISOString().slice(0, 10);
-}
-
 /** Paid revenue (in EUR) for today / this week / this month. */
 export function useRevenueStats() {
   return useQuery({
@@ -64,20 +55,24 @@ export function useRevenueStats() {
   });
 }
 
-/** Bookings whose travel_date falls between today and end of this week. */
-export function useUpcomingThisWeek() {
+/** Active bookings from tomorrow up to seven days ahead. */
+export function useNextSevenDays() {
   return useQuery({
-    queryKey: ["admin-stats", "upcoming-week"],
+    queryKey: ["admin-stats", "next-seven-days"],
     queryFn: async () => {
-      const today = new Date().toISOString().slice(0, 10);
-      const end = endOfWeekDateOnly();
+      const day = (offset: number) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
       const { data, error } = await supabase
         .from("bookings")
-        .select("id, customer_name, tour_title, travel_date, guests, status, phone")
-        .gte("travel_date", today)
-        .lte("travel_date", end)
-        .neq("status", "archived")
-        .order("travel_date", { ascending: true });
+        .select("id, customer_name, tour_title, travel_date, travel_time, guests, status, guide_id")
+        .gte("travel_date", day(1))
+        .lte("travel_date", day(7))
+        .not("status", "in", "(archived,cancelled)")
+        .order("travel_date", { ascending: true })
+        .order("travel_time", { ascending: true });
       if (error) throw error;
       return data ?? [];
     },

@@ -166,3 +166,104 @@ body {
   from { opacity: 0; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+/* =========================================================================
+ * Admin panel theme. Applied to <html> by useAdminTheme() while an admin
+ * page is open, so dialogs and menus (rendered in <body>) match too.
+ * The public website never gets this class.
+ * ========================================================================= */
+html.admin {
+  --paper: #ffffff;
+  --background: #ffffff;
+  --foreground: #14263d;
+  --ink: #14263d;
+  --body: #526277;
+  --gold: #1769c2;
+  --primary: #1769c2;
+  --ring: #1769c2;
+  --muted: #f3f6f9;
+  --cloud: #f3f6f9;
+  --muted-foreground: #56657a;
+  --accent: #edf2f8;
+  --accent-foreground: #14263d;
+  --card-foreground: #14263d;
+  --popover-foreground: #14263d;
+  --secondary-foreground: #14263d;
+  --destructive: #c0322b;
+  --border: #e1e7ee;
+  --input: #cfd8e3;
+  --admin-nav: #11243c;
+  --admin-canvas: #f5f7fa;
+  scroll-behavior: auto;
+}
+/* A scroll container on <body> would stop the menu and top bar from sticking */
+html.admin, html.admin body { overflow-x: clip; }
+html.admin body { background: var(--admin-canvas); padding-top: 0; }
+html.admin :is(h1, h2, h3, h4, h5, .font-display, .font-serif) {
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+html.admin .font-mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+html.admin main { font-variant-numeric: tabular-nums; }
+
+/* Previews of the public site inside the admin keep the site's own look. */
+html.admin .site-preview {
+  --gold: #2bb6f7;
+  --ink: #1e3a5f;
+  --body: #5d6d7e;
+  --foreground: #1e3a5f;
+  --primary: #2bb6f7;
+  --accent: #2bb6f7;
+  --accent-foreground: #ffffff;
+  --muted: #f5f7fa;
+  --cloud: #f5f7fa;
+  --muted-foreground: #5d6d7e;
+  color: var(--ink);
+}
+html.admin .site-preview :is(h1, h2, h3, h4, .font-display, .font-serif) {
+  font-family: "DM Serif Display", ui-serif, Georgia, serif;
+}
+
+@utility admin-title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+@layer base {
+  html.admin :is(h2, h3) { font-weight: 600; }
+  html.admin :is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  html.admin :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+    border-color: var(--input);
+    background-color: #fff;
+    color: var(--foreground);
+  }
+  html.admin :is(input, textarea)::placeholder { color: #7b899b; }
+  html.admin :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--primary); }
+  html.admin th { font-weight: 600; }
+}
+/* iPhones zoom the page when a field's text is under 16px */
+@media (max-width: 767px) {
+  html.admin :is(input, select, textarea) { font-size: 16px !important; }
+}
+/* Tables whose rows become cards on phones: title first, status and buttons below */
+@media (max-width: 639px) {
+  html.admin .stack-table thead { display: none; }
+  html.admin .stack-table tbody { display: block; }
+  html.admin .stack-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+  }
+  html.admin .stack-table td { padding: 0.375rem 1rem; }
+  html.admin .stack-table td:first-child { flex: 0 0 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.admin * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

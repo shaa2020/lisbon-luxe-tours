@@ -82,11 +82,11 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
         {label}
       </span>
       {children}
-      {hint && <span className="block text-[11px] text-muted-foreground mt-1">{hint}</span>}
+      {hint && <span className="block text-xs text-muted-foreground mt-1">{hint}</span>}
     </label>
   );
 }
@@ -494,7 +494,7 @@ function GuideEditorPage() {
               {blocks.map((b, i) => (
                 <div key={i} className="rounded-lg border border-border p-3 bg-background">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                       {BLOCK_LABELS[b.type]}
                     </span>
                     <div className="flex gap-1">

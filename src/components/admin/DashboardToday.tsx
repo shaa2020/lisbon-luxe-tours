@@ -10,7 +10,16 @@ import {
   tourStageClass,
   TOUR_STAGE_LABEL,
 } from "@/lib/booking-ledger";
-import { Banknote, Clock, UserRound } from "lucide-react";
+import {
+  Banknote,
+  CalendarCheck,
+  ChevronRight,
+  MessageSquare,
+  Star,
+  UserRound,
+} from "lucide-react";
+import { useAdminBadges } from "@/lib/admin-stats";
+import { useAuth } from "@/lib/auth";
 import { GuestMessageMenu } from "@/components/admin/GuestMessages";
 
 /**
@@ -19,6 +28,8 @@ import { GuestMessageMenu } from "@/components/admin/GuestMessages";
  */
 export function DashboardToday() {
   const date = todayKey();
+  const { can } = useAuth();
+  const { data: badges } = useAdminBadges();
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ["dash-today-bookings", date],
@@ -79,120 +90,145 @@ export function DashboardToday() {
           (manual as any[]).filter((m) => m.booking_id === b.id),
         ),
       }))
-      .filter(({ b, l }) => (b.status || "").toLowerCase() !== "cancelled" && l.tourStage !== "cancelled");
+      .filter(
+        ({ b, l }) => (b.status || "").toLowerCase() !== "cancelled" && l.tourStage !== "cancelled",
+      );
   }, [bookings, orders, manual]);
 
   const noGuide = rows.filter(({ b }) => !b.guide_id).length;
   const cashDue = rows.reduce((s, { l }) => s + l.dueCents, 0);
   const guests = rows.reduce((s, { b }) => s + Number(b.guests || 0), 0);
 
-  const alerts = [
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const waiting = badges ?? { bookings: 0, messages: 0, reviews: 0 };
+  const tasks = [
+    waiting.bookings > 0 && {
+      icon: CalendarCheck,
+      text: plural(waiting.bookings, "new booking to confirm", "new bookings to confirm"),
+      to: "/admin/bookings" as const,
+    },
     noGuide > 0 && {
-      key: "guide",
       icon: UserRound,
-      text: `${noGuide} tour${noGuide > 1 ? "s" : ""} today with no guide assigned`,
-      tone: "bg-amber-50 border-amber-200 text-amber-900",
+      text: `${plural(noGuide, "tour", "tours")} today without a guide`,
       to: "/admin/ops/today" as const,
-      cta: "Assign",
     },
-    cashDue > 0 && {
-      key: "cash",
-      icon: Banknote,
-      text: `${euro(cashDue)} still to collect on today's tours`,
-      tone: "bg-sky-50 border-sky-200 text-sky-900",
-      to: "/admin/reconciliation" as const,
-      cta: "Settle",
-    },
-  ].filter(Boolean) as {
-    key: string;
-    icon: any;
-    text: string;
-    tone: string;
-    to: "/admin/ops/today" | "/admin/reconciliation";
-    cta: string;
-  }[];
+    cashDue > 0 &&
+      can("orders.view") && {
+        icon: Banknote,
+        text: `${euro(cashDue)} still to collect on today's tours`,
+        to: "/admin/reconciliation" as const,
+      },
+    waiting.messages > 0 &&
+      can("messages.view") && {
+        icon: MessageSquare,
+        text: plural(waiting.messages, "unread message", "unread messages"),
+        to: "/admin/messages" as const,
+      },
+    waiting.reviews > 0 &&
+      can("reviews.manage") && {
+        icon: Star,
+        text: plural(waiting.reviews, "review to approve", "reviews to approve"),
+        to: "/admin/reviews" as const,
+      },
+  ].filter((t) => !!t);
 
   return (
-    <div className="min-w-0 space-y-4">
-      {alerts.length > 0 && (
-        <div className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-2 gap-3">
-          {alerts.map((a) => (
-            <Link
-              key={a.key}
-              to={a.to}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm hover:opacity-90 ${a.tone}`}
-            >
-              <a.icon className="w-4 h-4 shrink-0" />
-              <span className="min-w-0 flex-1">{a.text}</span>
-              <span className="text-xs font-semibold shrink-0">{a.cta} →</span>
-            </Link>
-          ))}
-        </div>
+    <>
+      {tasks.length > 0 && (
+        <AdminCard>
+          <h2 className="px-5 pb-2 pt-4 text-base">To do</h2>
+          <ul className="divide-y divide-border">
+            {tasks.map((t) => (
+              <li key={t.text}>
+                <Link
+                  to={t.to}
+                  className="flex min-h-12 items-center gap-3 px-5 py-2.5 text-sm hover:bg-accent"
+                >
+                  <t.icon className="h-4 w-4 shrink-0 text-amber-700" />
+                  <span className="min-w-0 flex-1 text-foreground">{t.text}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </AdminCard>
       )}
 
-      <AdminCard className="p-5">
-        <div className="flex items-center justify-between gap-3 mb-3">
+      <AdminCard>
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
           <div>
-            <p className="text-sm font-semibold text-foreground">Today&apos;s departures</p>
-            <p className="text-xs text-muted-foreground">
-              {rows.length} tour{rows.length === 1 ? "" : "s"} · {guests} guest
-              {guests === 1 ? "" : "s"}
-            </p>
+            <h2 className="text-base">Today&apos;s tours</h2>
+            {rows.length > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {plural(rows.length, "tour", "tours")}, {plural(guests, "guest", "guests")}
+              </p>
+            )}
           </div>
-          <Link to="/admin/ops/today" className="text-xs font-semibold text-primary hover:underline">
-            Day sheet →
-          </Link>
+          {can("ops.view") && (
+            <Link
+              to="/admin/ops/today"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Open day sheet
+            </Link>
+          )}
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="px-5 pb-5 text-sm text-muted-foreground">Loading…</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing departing today.</p>
+          <p className="px-5 pb-5 text-sm text-muted-foreground">No tours today.</p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border border-t border-border">
             {rows.map(({ b, l }) => {
               const pickup =
                 b.pickup_type === "hotel"
                   ? b.pickup_place_name || "Hotel pickup"
-                  : b.meetup_point_name || "—";
-              const guide = staffName(b.guide_id);
+                  : b.meetup_point_name || "No meeting point";
               return (
-                <li key={b.id} className="py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span className="inline-flex items-center gap-1 font-display font-bold tabular-nums w-16 shrink-0">
-                    <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+                <li key={b.id} className="flex items-start gap-3 px-5 py-4 sm:items-center">
+                  <span className="w-13 shrink-0 text-lg font-semibold text-foreground">
                     {(b.travel_time || "--:--").slice(0, 5)}
                   </span>
-                  <span className="min-w-0 flex-1 basis-[calc(100%-5.5rem)] sm:basis-auto">
-                    <span className="block text-sm font-medium truncate">
-                      {b.tour_title || "Tour"}{" "}
-                      <span className="text-muted-foreground font-normal">
-                        · {b.customer_name} · {b.guests} pax
+                  <Link
+                    to="/admin/bookings"
+                    search={{ open: b.id }}
+                    className="group min-w-0 flex-1"
+                  >
+                    <span className="block truncate text-sm font-semibold text-foreground group-hover:underline">
+                      {b.customer_name} · {b.guests} {b.guests === 1 ? "guest" : "guests"}
+                    </span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {b.tour_title || "Tour"}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {pickup} ·{" "}
+                      {staffName(b.guide_id) ?? (
+                        <span className="text-amber-700">No guide yet</span>
+                      )}
+                    </span>
+                  </Link>
+                  <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="hidden sm:inline">
+                      <span
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium ${tourStageClass(l.tourStage)}`}
+                      >
+                        {TOUR_STAGE_LABEL[l.tourStage]}
                       </span>
                     </span>
-                    <span className="block text-xs text-muted-foreground truncate">
-                      {pickup} · {guide ?? "No guide yet"}
+                    <span
+                      className={`text-right text-sm font-medium sm:w-24 ${l.dueCents > 0 ? "text-amber-700" : "text-emerald-700"}`}
+                    >
+                      {l.dueCents > 0 ? `${euro(l.dueCents)} due` : "Paid"}
                     </span>
+                    <GuestMessageMenu booking={b} dueCents={l.dueCents} compact />
                   </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${tourStageClass(l.tourStage)}`}
-                  >
-                    {TOUR_STAGE_LABEL[l.tourStage]}
-                  </span>
-                  <span
-                    className={`text-xs font-semibold tabular-nums shrink-0 ${
-                      l.dueCents > 0 ? "text-amber-700" : "text-emerald-700"
-                    }`}
-                  >
-                    {l.dueCents > 0 ? `${euro(l.dueCents)} due` : "Paid"}
-                  </span>
-                  <GuestMessageMenu booking={b} dueCents={l.dueCents} compact />
                 </li>
               );
             })}
           </ul>
         )}
       </AdminCard>
-
-    </div>
+    </>
   );
 }

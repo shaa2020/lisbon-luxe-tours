@@ -97,8 +97,7 @@ function TeamBody() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Access"
-        title="Team & roles"
+        title="Staff logins"
         description="Invite people and decide exactly what each of them can reach."
       />
 
@@ -119,20 +118,20 @@ function TeamBody() {
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                     {(m.email || "?").slice(0, 2).toUpperCase()}
                   </span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-[70%] sm:basis-0">
                     <p className="truncate text-sm font-semibold">{m.fullName || m.email}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       {m.email}
                       {m.userId === user?.id ? " · you" : ""}
                     </p>
                     <span
-                      className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
                         m.lastSignInAt
                           ? "bg-emerald-100 text-emerald-700"
                           : "bg-amber-100 text-amber-700"
                       }`}
                     >
-                      {m.lastSignInAt ? "Active" : "Invited — not signed in yet"}
+                      {m.lastSignInAt ? "Active" : "Invited, not signed in yet"}
                     </span>
                     <label className="mt-2 flex items-center gap-2 text-xs">
                       <input

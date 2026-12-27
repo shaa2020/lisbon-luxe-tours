@@ -1,149 +1,52 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  Bell,
+  CalendarCheck,
+  ChevronDown,
+  ExternalLink,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Settings,
+  ShieldAlert,
+  Star,
+  X,
+} from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSiteBrand } from "@/lib/brand";
 import { useAdminBadges } from "@/lib/admin-stats";
-import { PushNotifications } from "@/components/admin/PushNotifications";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAdminPromotions, isPromotionLive } from "@/lib/promotions";
-import {
-  LayoutDashboard,
-  Map,
-  CalendarCheck,
-  CreditCard,
-  MoreHorizontal,
-  BookOpen,
-  Star,
-  MessageSquare,
-  LogOut,
-  ExternalLink,
-  X,
-  Sparkles,
-  HelpCircle,
-  Settings,
-  Compass,
-  MapPin,
-  Gauge,
-  Megaphone,
-  Tag,
-  Mail,
-  Menu,
-  Search,
-  Bell,
-  ChevronDown,
-  Users,
-  ShieldAlert,
-  KeyRound,
-  Scale,
-  Percent,
-  History,
-  Globe,
-  RotateCcw,
-} from "lucide-react";
+import { useAdminTheme } from "@/lib/admin-theme";
 import { ROLE_LABELS, type Permission } from "@/lib/permissions";
+import { AdminSearch } from "@/components/admin/AdminSearch";
 import { InstallAppButton } from "@/components/admin/InstallAppButton";
+import { PushNotifications } from "@/components/admin/PushNotifications";
+import { MOBILE_TABS, NAV_GROUPS, activeNavPath } from "@/components/admin/admin-nav";
 
+const OPEN_GROUPS_KEY = "tt24-admin-nav";
 
-type NavItem = {
-  to: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  desc?: string;
-  perm: Permission;
-};
-
-type NavGroup = { title: string; items: NavItem[] };
-
-const GROUPS: NavGroup[] = [
-  {
-    title: "Overview",
-    items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard, desc: "Revenue and activity", perm: "dashboard.view" }],
-  },
-  {
-    title: "Operations",
-    items: [
-      { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck, desc: "Requests and schedule", perm: "bookings.view" },
-      { to: "/admin/abandoned", label: "Unfinished bookings", icon: RotateCcw, desc: "Guests who left before paying", perm: "bookings.view" },
-      { to: "/admin/ops", label: "Day sheet & fleet", icon: Gauge, desc: "Today, guides, vehicles", perm: "ops.view" },
-      { to: "/admin/meetup-points", label: "Meeting points", icon: MapPin, desc: "Where guests meet the tuk tuk", perm: "ops.view" },
-    ],
-  },
-  {
-    title: "Finance",
-    items: [
-      { to: "/admin/orders", label: "Orders", icon: CreditCard, desc: "Payments and refunds", perm: "orders.view" },
-      { to: "/admin/reconciliation", label: "Reconciliation", icon: Scale, desc: "Money checked against PayPal", perm: "orders.view" },
-      { to: "/admin/commission", label: "Commission", icon: Percent, desc: "My cut and guide balances", perm: "payments.manage" },
-    ],
-  },
-  {
-    title: "Inbox",
-    items: [
-      { to: "/admin/messages", label: "Messages", icon: MessageSquare, desc: "Contact inbox", perm: "messages.view" },
-      { to: "/admin/leads", label: "Leads & chats", icon: MessageSquare, desc: "WhatsApp and AI enquiries", perm: "bookings.view" },
-      { to: "/admin/emails", label: "Emails", icon: Mail, desc: "Templates and send log", perm: "emails.manage" },
-      { to: "/admin/guest-messages", label: "Guest messages", icon: MessageSquare, desc: "One-tap WhatsApp texts", perm: "emails.manage" },
-    ],
-  },
-  {
-    title: "Catalogue",
-    items: [
-      { to: "/admin/tours", label: "Tours", icon: Map, desc: "Catalogue and pricing", perm: "tours.manage" },
-      { to: "/admin/custom-builder", label: "Custom builder", icon: Sparkles, desc: "Build-your-own options", perm: "tours.manage" },
-      { to: "/admin/discounts", label: "Discounts", icon: Tag, desc: "Promo codes", perm: "discounts.manage" },
-      { to: "/admin/promotions", label: "Promotions", icon: Megaphone, desc: "Banners and campaigns", perm: "settings.manage" },
-    ],
-  },
-  {
-    title: "Content",
-    items: [
-      { to: "/admin/blog", label: "Journal", icon: BookOpen, desc: "Stories and news", perm: "content.manage" },
-      { to: "/admin/ai-writer", label: "AI Writer", icon: Sparkles, desc: "Draft articles with AI", perm: "content.manage" },
-      { to: "/admin/guide", label: "Travel guide", icon: Compass, desc: "SEO guide hub", perm: "content.manage" },
-      { to: "/admin/destinations", label: "Destinations", icon: MapPin, desc: "Area pages for Google", perm: "content.manage" },
-      { to: "/admin/reviews", label: "Reviews", icon: Star, desc: "Approve guest reviews", perm: "reviews.manage" },
-      { to: "/admin/faqs", label: "FAQs", icon: HelpCircle, desc: "Questions and answers", perm: "faqs.manage" },
-    ],
-  },
-  {
-    title: "Growth",
-    items: [
-      { to: "/admin/web-intel", label: "Web Intelligence", icon: Globe, desc: "Find partners and research (free tier)", perm: "marketing.manage" },
-    ],
-  },
-  {
-    title: "System",
-    items: [
-      { to: "/admin/settings", label: "Settings", icon: Settings, desc: "Brand, booking, payments", perm: "settings.manage" },
-      { to: "/admin/team", label: "Team", icon: Users, desc: "Members and roles", perm: "team.manage" },
-      { to: "/admin/api", label: "API keys", icon: KeyRound, desc: "WhatsApp, n8n, AI agents", perm: "api.manage" },
-      { to: "/admin/audit-log", label: "Activity log", icon: History, desc: "Who changed what", perm: "settings.manage" },
-    ],
-  },
-];
-
-
-/** Bottom tab bar targets on mobile. */
-const PRIMARY: NavItem[] = [
-  { to: "/admin/ops/today", label: "Today", icon: Gauge, perm: "ops.view" },
-  { to: "/admin/bookings", label: "Bookings", icon: CalendarCheck, perm: "bookings.view" },
-  { to: "/admin/reconciliation", label: "Settle cash", icon: Scale, perm: "orders.view" },
-  { to: "/admin/messages", label: "Inbox", icon: MessageSquare, perm: "messages.view" },
-];
-
-function isActiveRoute(to: string, pathname: string) {
-  if (to === "/admin") return pathname === "/admin";
-  return pathname === to || pathname.startsWith(to + "/");
+function readOpenGroups(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(OPEN_GROUPS_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
 }
 
+/** Scrolls only the menu itself, never the page. */
+function showInMenu(link: HTMLAnchorElement | null) {
+  const nav = link?.closest("nav");
+  if (!link || !nav) return;
+  const a = link.getBoundingClientRect();
+  const b = nav.getBoundingClientRect();
+  if (a.top < b.top || a.bottom > b.bottom) nav.scrollTop += a.top - b.top - b.height / 2;
+}
 
-function Badge({ n, small = false }: { n: number; small?: boolean }) {
+function Count({ n, className = "" }: { n: number; className?: string }) {
   if (!n) return null;
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full font-bold bg-destructive text-destructive-foreground ${
-        small ? "min-w-[16px] h-[16px] px-1 text-[9px]" : "min-w-[20px] h-5 px-1.5 text-[10px]"
-      }`}
+      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-semibold leading-none text-white ${className}`}
     >
       {n > 99 ? "99+" : n}
     </span>
@@ -151,38 +54,33 @@ function Badge({ n, small = false }: { n: number; small?: boolean }) {
 }
 
 export function AdminShell({ children, requires }: { children: ReactNode; requires?: Permission }) {
+  useAdminTheme();
   const { user, isAdmin, role, can, loading, signOut } = useAuth();
-  const { brandName, logoUrl, business } = useSiteBrand();
-  const { data: allPromotions } = useAdminPromotions();
-  const livePromotions = (allPromotions ?? []).filter((p) => isPromotionLive(p));
+  const { brandName, logoUrl } = useSiteBrand();
   const navigate = useNavigate();
   const { location } = useRouterState();
   const { data: badges } = useAdminBadges();
-  const queryClient = useQueryClient();
-  const [moreOpen, setMoreOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [userMenu, setUserMenu] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [groupOverride, setGroupOverride] = useState<Record<string, boolean>>({});
-
+  const [menu, setMenu] = useState<"user" | "alerts" | null>(null);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   const groups = useMemo(
     () =>
-      GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => can(n.perm)) })).filter(
+      NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => can(n.perm)) })).filter(
         (g) => g.items.length > 0,
       ),
     [can],
   );
-  const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
-  const primary = useMemo(() => PRIMARY.filter((n) => can(n.perm)), [can]);
+  const items = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const active = activeNavPath(items, location.pathname);
 
-  const badgeFor = (to: string): number => {
-    if (to === "/admin/bookings") return badges?.bookings ?? 0;
-    if (to === "/admin/messages") return badges?.messages ?? 0;
-    if (to === "/admin/reviews") return badges?.reviews ?? 0;
-    return 0;
+  const counts: Record<string, number> = {
+    "/admin/bookings": badges?.bookings ?? 0,
+    "/admin/messages": badges?.messages ?? 0,
+    "/admin/reviews": badges?.reviews ?? 0,
   };
+
+  useEffect(() => setOpenGroups(readOpenGroups()), []);
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
@@ -191,374 +89,299 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
   }, [loading, user, isAdmin, navigate, location.pathname]);
 
   useEffect(() => {
-    setMoreOpen(false);
     setDrawerOpen(false);
-    setUserMenu(false);
-    setNotifOpen(false);
-    setQuery("");
+    setMenu(null);
   }, [location.pathname]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return all.filter((n) => n.label.toLowerCase().includes(q) || n.desc?.toLowerCase().includes(q)).slice(0, 6);
-  }, [query, all]);
+  useEffect(() => {
+    if (!drawerOpen && !menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setDrawerOpen(false);
+      setMenu(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen, menu]);
 
   if (loading || !user || !isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/40 text-foreground">
+      <div className="grid min-h-screen place-items-center">
         <p className="text-sm text-muted-foreground">Checking access…</p>
       </div>
     );
   }
 
-  const current = all.find((n) => isActiveRoute(n.to, location.pathname));
-  const currentLabel = current?.label ?? "Admin";
-  const moreItems = all.filter((n) => !primary.some((p) => p.to === n.to));
-  const moreActive = moreItems.some((n) => isActiveRoute(n.to, location.pathname));
-  const moreBadge = (badges?.messages ?? 0) + (badges?.reviews ?? 0);
-  const totalAlerts = (badges?.bookings ?? 0) + (badges?.messages ?? 0) + (badges?.reviews ?? 0);
-  const initials = (user.email ?? "A").slice(0, 2).toUpperCase();
+  const toggleGroup = (title: string, open: boolean) => {
+    const next = { ...openGroups, [title]: !open };
+    setOpenGroups(next);
+    try {
+      localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify(next));
+    } catch {
+      /* private browsing: the choice lasts until the page is closed */
+    }
+  };
+
   const roleLabel = role ? ROLE_LABELS[role] : "Admin";
   const allowed = !requires || can(requires);
-  const waHref = business?.whatsappPhone
-    ? `https://wa.me/${business.whatsappPhone.replace(/[^0-9]/g, "")}`
-    : null;
+  const alerts = [
+    {
+      to: "/admin/bookings",
+      n: counts["/admin/bookings"],
+      one: "new booking",
+      many: "new bookings",
+      icon: CalendarCheck,
+    },
+    {
+      to: "/admin/messages",
+      n: counts["/admin/messages"],
+      one: "new message",
+      many: "new messages",
+      icon: MessageSquare,
+    },
+    {
+      to: "/admin/reviews",
+      n: counts["/admin/reviews"],
+      one: "review to approve",
+      many: "reviews to approve",
+      icon: Star,
+    },
+  ].filter((a) => a.n > 0 && items.some((i) => i.to === a.to));
+  const totalAlerts = alerts.reduce((sum, a) => sum + a.n, 0);
 
-
-  const SidebarBody = (
+  const sidebar = (
     <>
-      <div className="px-4 py-5 flex items-center gap-3">
-        <img
-          src={logoUrl ?? ""}
-          alt=""
-          className="h-10 w-10 rounded-xl object-contain bg-muted/60 p-1 shrink-0"
-        />
-        <div className="min-w-0">
-          <p className="font-display text-lg font-bold leading-none truncate">{brandName}</p>
-          <p className="text-[11px] text-muted-foreground truncate">Lisbon Tours</p>
-        </div>
-      </div>
+      <Link to="/admin" className="flex h-16 shrink-0 items-center gap-3 px-5">
+        {logoUrl && (
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white p-1">
+            <img src={logoUrl} alt="" className="max-h-full object-contain" />
+          </span>
+        )}
+        <span className="truncate text-base font-semibold text-white">{brandName}</span>
+      </Link>
 
-      <nav className="flex-1 overflow-y-auto px-3 pb-4 space-y-2">
+      <nav
+        aria-label="Admin sections"
+        className="flex-1 overflow-y-auto px-3 pb-6 pt-2 [scrollbar-color:#3a5170_transparent] [scrollbar-width:thin]"
+      >
         {groups.map((group) => {
-          const hasActive = group.items.some((n) => isActiveRoute(n.to, location.pathname));
-          const open = groupOverride[group.title] ?? (hasActive || group.title === "Overview");
-          const groupBadge = group.items.reduce((s, n) => s + badgeFor(n.to), 0);
-          const single = group.items.length === 1;
+          const hasActive = group.items.some((n) => n.to === active);
+          const open = hasActive || (openGroups[group.title] ?? group.openByDefault ?? false);
+          const hidden = group.items.reduce((sum, n) => sum + (counts[n.to] ?? 0), 0);
           return (
-            <div key={group.title}>
-              {!single && (
-                <button
-                  onClick={() =>
-                    setGroupOverride((prev) => ({ ...prev, [group.title]: !open }))
-                  }
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/70 hover:text-foreground"
-                >
-                  <span>{group.title}</span>
-                  {!open && groupBadge > 0 && <Badge n={groupBadge} small />}
-                  <ChevronDown
-                    className={`ml-auto w-3.5 h-3.5 transition-transform ${open ? "" : "-rotate-90"}`}
-                  />
-                </button>
-              )}
-              {(open || single) && (
-                <div className="space-y-1">
+            <div key={group.title} className="mb-3">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => !hasActive && toggleGroup(group.title, open)}
+                className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium text-[#9fb2c9] hover:text-white"
+              >
+                {group.title}
+                {!open && <Count n={hidden} />}
+                <ChevronDown
+                  className={`ml-auto h-3.5 w-3.5 transition-transform ${open ? "" : "-rotate-90"} ${hasActive ? "invisible" : ""}`}
+                />
+              </button>
+              {open && (
+                <ul className="mt-0.5 space-y-0.5">
                   {group.items.map((n) => {
-                    const active = isActiveRoute(n.to, location.pathname);
-                    const Icon = n.icon;
+                    const on = n.to === active;
                     return (
-                      <Link
-                        key={n.to}
-                        to={n.to}
-                        className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                          active
-                            ? "bg-emerald-600 text-white font-semibold shadow-[0_6px_16px_rgba(5,150,105,0.35)]"
-                            : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="w-[18px] h-[18px] shrink-0" />
-                        <span className="truncate">{n.label}</span>
-                        <span className="ml-auto shrink-0">
-                          <Badge n={badgeFor(n.to)} small />
-                        </span>
-                      </Link>
+                      <li key={n.to}>
+                        <Link
+                          to={n.to}
+                          ref={on ? showInMenu : undefined}
+                          aria-current={on ? "page" : undefined}
+                          className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors md:min-h-9 ${
+                            on
+                              ? "bg-white font-semibold text-[#11243c]"
+                              : "text-[#d8e2ee] hover:bg-white/10 hover:text-white"
+                          }`}
+                        >
+                          <n.icon className="h-4 w-4 shrink-0" />
+                          <span className="truncate">{n.label}</span>
+                          <Count n={counts[n.to] ?? 0} className="ml-auto" />
+                        </Link>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
             </div>
           );
         })}
       </nav>
 
-
-
-      <div className="p-3 space-y-3">
-        {livePromotions.length > 0 && (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 px-3 py-2">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-              <Megaphone className="w-3 h-3" /> {livePromotions.length} promo live
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground line-clamp-2">{livePromotions[0].headline}</p>
-          </div>
-        )}
-        <div className="rounded-2xl border border-border bg-muted/40 p-3">
-          <div className="flex items-center gap-2.5 mb-3">
-            <img src={logoUrl ?? ""} alt="" className="h-9 w-9 rounded-xl object-contain bg-card p-1" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{brandName}</p>
-              <p className="text-[11px] text-muted-foreground truncate">Your City, Your Story.</p>
-            </div>
-          </div>
-          <Link
-            to="/"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
-          >
-            View Website <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
+      <a
+        href="/"
+        target="_blank"
+        rel="noreferrer"
+        className="flex h-12 shrink-0 items-center gap-2 border-t border-white/10 px-6 text-sm text-[#d8e2ee] hover:text-white"
+      >
+        <ExternalLink className="h-4 w-4" /> View website
+      </a>
     </>
   );
 
   return (
-    <div className="min-h-[100dvh] bg-muted/40 text-foreground md:flex">
-      {/* ============= Desktop sidebar ============= */}
-      <aside className="hidden md:flex w-[250px] lg:w-[264px] shrink-0 flex-col border-r border-border bg-card sticky top-0 h-[100dvh]">
-        {SidebarBody}
+    <div className="min-h-[100dvh] text-foreground md:flex">
+      <aside className="sticky top-0 hidden h-[100dvh] w-60 shrink-0 flex-col bg-[var(--admin-nav)] md:flex">
+        {sidebar}
       </aside>
 
-      {/* ============= Mobile drawer ============= */}
       {drawerOpen && (
-        <div className="md:hidden fixed inset-0 z-50">
+        <div
+          className="fixed inset-0 z-50 md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+        >
           <button
-            className="absolute inset-0 bg-foreground/40 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/50"
             aria-label="Close menu"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 w-[82%] max-w-[300px] bg-card border-r border-border flex flex-col">
+          <div
+            className="absolute inset-y-0 left-0 flex w-[84%] max-w-xs flex-col bg-[var(--admin-nav)]"
+            style={{
+              paddingTop: "env(safe-area-inset-top)",
+              paddingBottom: "env(safe-area-inset-bottom)",
+            }}
+          >
+            {sidebar}
             <button
               onClick={() => setDrawerOpen(false)}
-              className="absolute right-2 top-3 w-9 h-9 grid place-items-center rounded-full hover:bg-accent"
-              aria-label="Close"
+              className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-lg text-white hover:bg-white/10"
+              aria-label="Close menu"
             >
-              <X className="w-4 h-4" />
+              <X className="h-5 w-5" />
             </button>
-            {SidebarBody}
           </div>
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* ============= Top bar (all sizes) ============= */}
+      <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur"
+          className="sticky top-0 z-30 border-b border-border bg-white"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
-          <div className="h-16 px-3 sm:px-5 flex items-center gap-2 sm:gap-3">
+          <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6">
             <button
               onClick={() => setDrawerOpen(true)}
-              className="md:hidden w-10 h-10 shrink-0 grid place-items-center rounded-xl hover:bg-accent"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg hover:bg-accent md:hidden"
               aria-label="Open menu"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="h-5 w-5" />
             </button>
-            <span className="hidden md:grid w-10 h-10 shrink-0 place-items-center rounded-xl text-muted-foreground">
-              <Menu className="w-5 h-5" />
-            </span>
 
-            {/* Search */}
-            <div className="relative flex-1 min-w-0 max-w-xl">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sections, bookings, tours…"
-                className="w-full h-10 rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary/60"
-              />
-              {results.length > 0 && (
-                <div className="absolute left-0 right-0 top-12 rounded-xl border border-border bg-card shadow-lg overflow-hidden z-40">
-                  {results.map((r) => {
-                    const Icon = r.icon;
-                    return (
-                      <Link
-                        key={r.to}
-                        to={r.to}
-                        onClick={() => setQuery("")}
-                        className="flex items-center gap-2.5 px-3 py-2.5 text-sm hover:bg-accent"
-                      >
-                        <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
-                        <span className="truncate">{r.label}</span>
-                        <span className="ml-auto text-[11px] text-muted-foreground truncate hidden sm:inline">
-                          {r.desc}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <AdminSearch items={items} />
 
-            <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="ml-auto flex shrink-0 items-center gap-1">
               <InstallAppButton />
-              {waHref && (
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hidden sm:grid w-10 h-10 place-items-center rounded-xl text-emerald-600 hover:bg-accent"
-                  aria-label="WhatsApp"
-                >
-                  <MessageSquare className="w-5 h-5" />
-                </a>
-              )}
               <div className="relative">
                 <button
-                  onClick={() => {
-                    setUserMenu(false);
-                    setNotifOpen((v) => !v);
-                  }}
-                  className="relative grid w-10 h-10 place-items-center rounded-xl text-muted-foreground hover:bg-accent"
-                  aria-label="Notifications"
+                  onClick={() => setMenu(menu === "alerts" ? null : "alerts")}
+                  aria-expanded={menu === "alerts"}
+                  aria-label={
+                    totalAlerts ? `Notifications, ${totalAlerts} waiting` : "Notifications"
+                  }
+                  className="relative grid h-10 w-10 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
                 >
-                  <Bell className="w-5 h-5" />
-                  {totalAlerts > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5">
-                      <Badge n={totalAlerts} small />
-                    </span>
-                  )}
+                  <Bell className="h-5 w-5" />
+                  <Count n={totalAlerts} className="absolute -right-0.5 -top-0.5" />
                 </button>
-                {notifOpen && (
-                  <div className="absolute right-0 top-12 w-72 rounded-xl border border-border bg-card shadow-lg p-1.5 z-40">
-                    <p className="px-2.5 py-2 text-[11px] uppercase tracking-widest text-muted-foreground">
-                      Notifications
-                    </p>
-                    {totalAlerts === 0 ? (
-                      <p className="px-2.5 pb-3 pt-1 text-sm text-muted-foreground">
-                        You're all caught up.
+                {menu === "alerts" && (
+                  <div className="absolute right-0 top-12 z-50 w-72 rounded-lg border border-border bg-card p-1.5 shadow-lg max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto">
+                    <p className="px-3 py-2 text-sm font-semibold">Waiting for you</p>
+                    {alerts.length === 0 && (
+                      <p className="px-3 pb-3 text-sm text-muted-foreground">
+                        Nothing new right now.
                       </p>
-                    ) : (
-                      <>
-                        {(badges?.bookings ?? 0) > 0 && (
-                          <Link
-                            to="/admin/bookings"
-                            onClick={() => setNotifOpen(false)}
-                            className="flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm hover:bg-accent"
-                          >
-                            <CalendarCheck className="w-4 h-4 text-primary shrink-0" />
-                            <span className="truncate">
-                              {badges?.bookings} new booking{(badges?.bookings ?? 0) > 1 ? "s" : ""}
-                            </span>
-                            <span className="ml-auto">
-                              <Badge n={badges?.bookings ?? 0} small />
-                            </span>
-                          </Link>
-                        )}
-                        {(badges?.messages ?? 0) > 0 && (
-                          <Link
-                            to="/admin/messages"
-                            onClick={() => setNotifOpen(false)}
-                            className="flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm hover:bg-accent"
-                          >
-                            <MessageSquare className="w-4 h-4 text-primary shrink-0" />
-                            <span className="truncate">
-                              {badges?.messages} new message{(badges?.messages ?? 0) > 1 ? "s" : ""}
-                            </span>
-                            <span className="ml-auto">
-                              <Badge n={badges?.messages ?? 0} small />
-                            </span>
-                          </Link>
-                        )}
-                        {(badges?.reviews ?? 0) > 0 && (
-                          <Link
-                            to="/admin/reviews"
-                            onClick={() => setNotifOpen(false)}
-                            className="flex items-center gap-2 rounded-lg px-2.5 py-2.5 text-sm hover:bg-accent"
-                          >
-                            <Star className="w-4 h-4 text-primary shrink-0" />
-                            <span className="truncate">
-                              {badges?.reviews} review{(badges?.reviews ?? 0) > 1 ? "s" : ""} to approve
-                            </span>
-                            <span className="ml-auto">
-                              <Badge n={badges?.reviews ?? 0} small />
-                            </span>
-                          </Link>
-                        )}
-                      </>
                     )}
-                    <div className="mt-1 border-t border-border px-2.5 pt-3 pb-1">
+                    {alerts.map((a) => (
+                      <Link
+                        key={a.to}
+                        to={a.to}
+                        onClick={() => setMenu(null)}
+                        className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent"
+                      >
+                        <a.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        {a.n} {a.n === 1 ? a.one : a.many}
+                      </Link>
+                    ))}
+                    <div className="mt-1 border-t border-border px-3 pb-2 pt-3">
                       <PushNotifications compact />
                     </div>
                   </div>
                 )}
               </div>
 
-
               <div className="relative">
                 <button
-                  onClick={() => {
-                    setNotifOpen(false);
-                    setUserMenu((v) => !v);
-                  }}
-                  className="flex items-center gap-2 rounded-xl px-1.5 sm:px-2 py-1.5 hover:bg-accent"
+                  onClick={() => setMenu(menu === "user" ? null : "user")}
+                  aria-expanded={menu === "user"}
+                  aria-label="Your account"
+                  className="flex h-10 items-center gap-2 rounded-lg px-1.5 hover:bg-accent"
                 >
-                  <span className="w-9 h-9 shrink-0 grid place-items-center rounded-full bg-primary/12 text-primary text-xs font-bold">
-                    {initials}
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--admin-nav)] text-xs font-semibold text-white">
+                    {(user.email ?? "A").slice(0, 1).toUpperCase()}
                   </span>
-                  <span className="hidden lg:block text-left leading-tight max-w-[140px]">
-                    <span className="block text-sm font-semibold truncate">{user.email?.split("@")[0]}</span>
-                    <span className="block text-[11px] text-muted-foreground">{roleLabel}</span>
+                  <span className="hidden max-w-36 text-left leading-tight lg:block">
+                    <span className="block truncate text-sm font-medium">
+                      {user.email?.split("@")[0]}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{roleLabel}</span>
                   </span>
-                  <ChevronDown className="hidden lg:block w-4 h-4 text-muted-foreground" />
+                  <ChevronDown className="hidden h-4 w-4 text-muted-foreground lg:block" />
                 </button>
-                {userMenu && (
-                  <div className="absolute right-0 top-12 w-56 rounded-xl border border-border bg-card shadow-lg p-1.5 z-40">
-                    <p className="px-2.5 py-2 text-[11px] text-muted-foreground truncate">{user.email}</p>
+                {menu === "user" && (
+                  <div className="absolute right-0 top-12 z-50 w-60 rounded-lg border border-border bg-card p-1.5 shadow-lg">
+                    <p className="truncate px-3 py-2 text-xs text-muted-foreground">{user.email}</p>
                     <div className="px-1 pb-1.5">
                       <InstallAppButton variant="full" />
                     </div>
-                    <Link
-                      to="/admin/settings"
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-accent"
-                    >
-                      <Settings className="w-4 h-4" /> Settings
-                    </Link>
-                    <Link to="/" className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-accent">
-                      <ExternalLink className="w-4 h-4" /> View website
-                    </Link>
+                    {can("settings.manage") && (
+                      <Link
+                        to="/admin/settings"
+                        className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent"
+                      >
+                        <Settings className="h-4 w-4" /> Settings
+                      </Link>
+                    )}
                     <button
                       onClick={() => signOut()}
-                      className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-accent text-destructive"
+                      className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-destructive hover:bg-accent"
                     >
-                      <LogOut className="w-4 h-4" /> Sign out
+                      <LogOut className="h-4 w-4" /> Sign out
                     </button>
                   </div>
                 )}
               </div>
             </div>
           </div>
-          <div className="md:hidden px-4 pb-2 -mt-1">
-            <p className="text-[11px] text-muted-foreground truncate">{currentLabel}</p>
-          </div>
         </header>
+        {menu && (
+          <button
+            className="fixed inset-0 z-20 cursor-default"
+            aria-label="Close"
+            tabIndex={-1}
+            onClick={() => setMenu(null)}
+          />
+        )}
 
-        {/* ============= Main ============= */}
-        <main className="flex-1 w-full max-w-[1400px] mx-auto px-3 sm:px-6 py-5 md:py-7 pb-[calc(env(safe-area-inset-bottom)+88px)] md:pb-14">
+        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 pb-[calc(env(safe-area-inset-bottom)+96px)] sm:px-6 md:py-8 md:pb-16">
           {allowed ? (
             children
           ) : (
-            <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-8 text-center">
-              <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-destructive/10 text-destructive">
-                <ShieldAlert className="h-6 w-6" />
-              </span>
-              <h2 className="font-display text-xl font-bold">No access</h2>
+            <div className="mx-auto max-w-md rounded-xl border border-border bg-card p-8 text-center">
+              <ShieldAlert className="mx-auto mb-3 h-8 w-8 text-destructive" />
+              <h1 className="text-lg font-semibold">You can&apos;t open this page</h1>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Your role ({roleLabel}) doesn&apos;t include this section. Ask an owner if you need it.
+                Your role ({roleLabel}) doesn&apos;t include it. Ask an owner if you need access.
               </p>
               <Link
                 to="/admin"
-                className="mt-4 inline-flex rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
               >
                 Back to dashboard
               </Link>
@@ -567,119 +390,42 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
         </main>
       </div>
 
-      {/* ============= Mobile bottom tab bar ============= */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-card/95 backdrop-blur border-t border-border"
+        aria-label="Main sections"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="grid h-16" style={{ gridTemplateColumns: `repeat(${primary.length + 1}, minmax(0, 1fr))` }}>
-          {primary.map((n) => {
-            const active = isActiveRoute(n.to, location.pathname);
-            const Icon = n.icon;
-            const b = badgeFor(n.to);
+        <div className="flex h-16">
+          {MOBILE_TABS.map((tab) => {
+            const n = items.find((i) => i.to === tab.to);
+            if (!n) return null;
+            const on = n.to === active;
             return (
               <Link
                 key={n.to}
                 to={n.to}
-                className={`relative flex flex-col items-center justify-center gap-0.5 active:scale-95 transition ${
-                  active ? "text-emerald-600" : "text-muted-foreground"
+                aria-current={on ? "page" : undefined}
+                className={`relative flex flex-1 flex-col items-center justify-center gap-1 text-xs ${
+                  on ? "font-semibold text-primary" : "text-muted-foreground"
                 }`}
               >
-                <div className="relative">
-                  <Icon className={`w-5 h-5 ${active ? "stroke-[2.4]" : ""}`} />
-                  {b > 0 && (
-                    <span className="absolute -top-1.5 -right-2 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold bg-destructive text-destructive-foreground">
-                      {b > 9 ? "9+" : b}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[10px] font-medium tracking-wide">{n.label}</span>
-                {active && <span className="absolute top-0 h-0.5 w-10 bg-primary rounded-b-full" />}
+                <span className="relative">
+                  <n.icon className="h-5 w-5" />
+                  <Count n={counts[n.to] ?? 0} className="absolute -right-3.5 -top-2" />
+                </span>
+                {tab.label}
               </Link>
             );
           })}
           <button
-            onClick={() => setMoreOpen(true)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 active:scale-95 transition ${
-              moreActive ? "text-primary" : "text-muted-foreground"
-            }`}
+            onClick={() => setDrawerOpen(true)}
+            className="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground"
           >
-            <div className="relative">
-              <MoreHorizontal className="w-5 h-5" />
-              {moreBadge > 0 && (
-                <span className="absolute -top-1.5 -right-2 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold bg-destructive text-destructive-foreground">
-                  {moreBadge > 9 ? "9+" : moreBadge}
-                </span>
-              )}
-            </div>
-            <span className="text-[10px] font-medium tracking-wide">More</span>
+            <Menu className="h-5 w-5" />
+            Menu
           </button>
         </div>
       </nav>
-
-      {/* ============= More sheet ============= */}
-      {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-40">
-          <button
-            className="absolute inset-0 bg-foreground/40 backdrop-blur-[2px]"
-            aria-label="Close menu"
-            onClick={() => setMoreOpen(false)}
-          />
-          <div
-            className="absolute bottom-0 inset-x-0 rounded-t-2xl bg-card border-t border-border max-h-[80vh] overflow-y-auto"
-            style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)" }}
-          >
-            <div className="sticky top-0 bg-card px-4 pt-3 pb-2 flex items-center justify-between border-b border-border">
-              <p className="font-display font-bold text-base">All sections</p>
-              <button
-                onClick={() => setMoreOpen(false)}
-                className="w-9 h-9 grid place-items-center rounded-full hover:bg-accent"
-                aria-label="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 space-y-5">
-              {groups.map((group) => (
-                <div key={group.title}>
-                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    {group.title}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {group.items.map((n) => {
-                      const Icon = n.icon;
-                      const active = isActiveRoute(n.to, location.pathname);
-                      const b = badgeFor(n.to);
-                      return (
-                        <Link
-                          key={n.to}
-                          to={n.to}
-                          className={`rounded-xl border p-3 active:scale-[0.98] transition ${
-                            active ? "border-emerald-600 bg-emerald-600 text-white" : "border-border bg-background"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-1.5">
-                            <Icon className={`w-5 h-5 ${active ? "text-white" : "text-muted-foreground"}`} />
-                            <Badge n={b} small />
-                          </div>
-                          <p className="text-sm font-semibold leading-tight">{n.label}</p>
-                          {n.desc && <p className="text-[11px] text-muted-foreground leading-snug">{n.desc}</p>}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              <button
-                onClick={() => signOut()}
-                className="w-full rounded-xl border border-border py-3 text-sm font-semibold inline-flex items-center justify-center gap-2"
-              >
-                <LogOut className="w-4 h-4" /> Sign out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -687,34 +433,72 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 /* ============================ Shared page primitives ============================ */
 
 export function AdminPageHeader({
-  eyebrow,
   title,
   description,
   actions,
 }: {
-  eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary mb-1.5">{eyebrow}</p>
+        <h1 className="admin-title">{title}</h1>
+        {description && (
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
         )}
-        <h2 className="font-display text-2xl md:text-3xl font-bold leading-tight">{title}</h2>
-        {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-export function AdminCard({ className = "", children }: { className?: string; children: ReactNode }) {
+export function AdminCard({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return <div className={`rounded-xl border border-border bg-card ${className}`}>{children}</div>;
+}
+
+/** A row of figures that share one card, so they read as a single summary. */
+export function AdminStats({
+  items,
+  compact = false,
+}: {
+  /** Two columns at every width, for side panels. */
+  compact?: boolean;
+  items: { label: string; value: ReactNode; note?: ReactNode; tone?: "warn" | "good" }[];
+}) {
   return (
-    <div className={`rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(30,58,95,0.04)] ${className}`}>
-      {children}
-    </div>
+    <dl
+      className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border ${
+        compact ? "" : items.length === 5 ? "mb-6 lg:grid-cols-5" : "mb-6 lg:grid-cols-4"
+      }`}
+    >
+      {items.map((s) => (
+        <div
+          key={s.label}
+          className={`min-w-0 bg-card p-4 sm:px-5 last:odd:col-span-2 ${compact ? "" : "lg:last:odd:col-span-1"}`}
+        >
+          <dt className="truncate text-sm text-muted-foreground">{s.label}</dt>
+          <dd
+            className={`mt-1 truncate text-xl font-semibold sm:text-2xl ${
+              s.tone === "warn"
+                ? "text-amber-700"
+                : s.tone === "good"
+                  ? "text-emerald-700"
+                  : "text-foreground"
+            }`}
+          >
+            {s.value}
+          </dd>
+          {s.note && <dd className="mt-0.5 text-xs text-muted-foreground">{s.note}</dd>}
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -10,7 +10,7 @@ function Page() {
   return (
     <AdminShell requires="ops.manage">
       <OpsPage
-        title="Tour catalogue"
+        title="Tours used for jobs"
         description="Operational tour products used when dispatching jobs. Separate from the public website tours."
       >
         <ResourceManager

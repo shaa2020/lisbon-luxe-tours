@@ -35,11 +35,11 @@ function Page() {
             {rows.map((r) => (
               <div key={r.id} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-muted text-muted-foreground">
                     {r.request_type}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusTone[r.status] ?? "bg-muted"}`}
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${statusTone[r.status] ?? "bg-muted"}`}
                   >
                     {r.status}
                   </span>

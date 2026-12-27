@@ -303,8 +303,8 @@ export function BookingManagePanel({ booking }: { booking: Booking }) {
 
       {tab === "details" && (
         <>
-          <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="my-4 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+            <p className="mb-2 text-xs font-semibold first-letter:uppercase text-muted-foreground">
               Money breakdown
             </p>
             <div className="flex justify-between py-0.5">
@@ -559,7 +559,7 @@ export function BookingManagePanel({ booking }: { booking: Booking }) {
                 <div className="mt-3 grid gap-1">
                   {preview.rows.map((r: any) => (
                     <div key={r.label} className="flex justify-between gap-4">
-                      <span className="text-xs uppercase tracking-wider text-muted-foreground">
+                      <span className="text-xs first-letter:uppercase text-muted-foreground">
                         {r.label}
                       </span>
                       <span className="font-medium">{r.value}</span>

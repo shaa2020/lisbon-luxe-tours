@@ -56,8 +56,7 @@ function LeadsBody() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Inbox"
-        title="Leads & WhatsApp chats"
+        title="Leads and chats"
         description="Enquiries captured by the API, the AI agent and n8n automations."
       />
 
@@ -92,7 +91,7 @@ function LeadsBody() {
                           .join(" · ")}
                       </p>
                       {l.message && <p className="mt-2 text-sm">{l.message}</p>}
-                      <p className="mt-1 text-[11px] text-muted-foreground">{when(l.created_at)}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{when(l.created_at)}</p>
                     </div>
                     <select
                       value={l.status}
@@ -103,7 +102,7 @@ function LeadsBody() {
                     >
                       {STATUSES.map((s) => (
                         <option key={s} value={s}>
-                          {s}
+                          {s.charAt(0).toUpperCase() + s.slice(1)}
                         </option>
                       ))}
                     </select>
@@ -148,7 +147,7 @@ function LeadsBody() {
                             m.sender === "customer" ? "bg-muted" : "ml-auto bg-primary/10"
                           }`}
                         >
-                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                          <p className="text-xs first-letter:uppercase text-muted-foreground">
                             {m.sender} · {when(m.sent_at)}
                           </p>
                           <p>{m.body || `(${m.message_type})`}</p>

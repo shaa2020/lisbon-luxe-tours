@@ -142,7 +142,7 @@ function AdminGuideListPage() {
     <AdminShell requires="content.manage">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-display font-bold">Travel Guide</h1>
+          <h1 className="admin-title">Travel guide</h1>
           <p className="text-sm text-muted-foreground">
             {counts.all ?? 0} articles · {counts.published ?? 0} published
           </p>
@@ -207,8 +207,8 @@ function AdminGuideListPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+          <table className="stack-table w-full text-sm">
+            <thead className="bg-muted/50 text-xs first-letter:uppercase text-muted-foreground">
               <tr>
                 <th className="text-left p-3">Article</th>
                 <th className="text-left p-3 hidden md:table-cell">Category</th>
@@ -223,7 +223,7 @@ function AdminGuideListPage() {
                   <td className="p-3">
                     <div className="flex items-center gap-3">
                       {r.hero_image_url ? (
-                        <img src={r.hero_image_url} alt="" className="w-12 h-12 rounded object-cover" />
+                        <img src={r.hero_image_url} alt="" className="w-12 h-12 shrink-0 rounded-md object-cover" />
                       ) : (
                         <div className="w-12 h-12 rounded bg-muted" />
                       )}
@@ -231,7 +231,7 @@ function AdminGuideListPage() {
                         <p className="font-medium text-foreground flex items-center gap-2">
                           {r.title}
                           {r.featured && (
-                            <span className="text-[10px] font-bold text-primary">★ Featured</span>
+                            <span className="text-xs font-bold text-primary">★ Featured</span>
                           )}
                         </p>
                         <p className="text-xs text-muted-foreground truncate">/lisbon-guide/{r.slug}</p>
@@ -246,7 +246,7 @@ function AdminGuideListPage() {
                   </td>
                   <td className="p-3">
                     <span
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
                         r.status === "published"
                           ? "bg-primary/15 text-primary"
                           : "bg-muted text-muted-foreground"
@@ -260,7 +260,7 @@ function AdminGuideListPage() {
                       <Link
                         to="/admin/guide/$id"
                         params={{ id: r.id }}
-                        className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                       >
                         Edit
                       </Link>
@@ -270,13 +270,13 @@ function AdminGuideListPage() {
                             href={`/lisbon-guide/${r.slug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                            className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                           >
                             View
                           </a>
                           <button
                             onClick={() => setStatus(r.id, "draft")}
-                            className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                            className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                           >
                             Unpublish
                           </button>
@@ -284,20 +284,20 @@ function AdminGuideListPage() {
                       ) : r.status !== "trashed" ? (
                         <button
                           onClick={() => setStatus(r.id, "published")}
-                          className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                          className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                         >
                           Publish
                         </button>
                       ) : null}
                       <button
                         onClick={() => toggleFeatured(r)}
-                        className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                       >
                         {r.featured ? "Unfeature" : "Feature"}
                       </button>
                       <button
                         onClick={() => duplicate(r.id)}
-                        className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                       >
                         Duplicate
                       </button>
@@ -305,13 +305,13 @@ function AdminGuideListPage() {
                         <>
                           <button
                             onClick={() => setStatus(r.id, "draft")}
-                            className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                            className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                           >
                             Restore
                           </button>
                           <button
                             onClick={() => destroy(r.id, r.title)}
-                            className="px-2.5 py-1 text-xs rounded border border-destructive/30 text-destructive hover:bg-destructive/10"
+                            className="px-3 py-1.5 text-xs font-medium rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10"
                           >
                             Delete
                           </button>
@@ -319,7 +319,7 @@ function AdminGuideListPage() {
                       ) : (
                         <button
                           onClick={() => setStatus(r.id, "trashed")}
-                          className="px-2.5 py-1 text-xs rounded border border-destructive/30 text-destructive hover:bg-destructive/10"
+                          className="px-3 py-1.5 text-xs font-medium rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10"
                         >
                           Trash
                         </button>

@@ -199,10 +199,7 @@ function AdminReviewsPage() {
   return (
     <AdminShell requires="reviews.manage">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">
-          Moderation
-        </p>
-        <h1 className="text-3xl font-display font-bold">Reviews</h1>
+        <h1 className="admin-title">Reviews</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Approve, hide, or feature customer reviews. Pending reviews are invisible to the public.
         </p>
@@ -245,12 +242,12 @@ function AdminReviewsPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-display text-xl">{r.author_name}</h3>
                     <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusBadge(r.status)}`}
+                      className={`text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full border ${statusBadge(r.status)}`}
                     >
                       {r.status}
                     </span>
                     {r.featured && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-gold/10 text-amber-700 border-amber-500/30">
+                      <span className="text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full border bg-gold/10 text-amber-700 border-amber-500/30">
                         Featured
                       </span>
                     )}
@@ -275,7 +272,7 @@ function AdminReviewsPage() {
                 {r.status !== "approved" && (
                   <button
                     onClick={() => setStatus(r.id, "approved")}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 text-white px-3 py-2 text-xs font-semibold hover:bg-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary text-white px-3 py-2 text-xs font-semibold hover:bg-primary/90"
                   >
                     <Check className="w-3.5 h-3.5" /> Approve
                   </button>

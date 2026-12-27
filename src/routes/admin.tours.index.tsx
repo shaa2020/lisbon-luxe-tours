@@ -71,9 +71,9 @@ function AdminToursPage() {
 
   return (
     <AdminShell requires="tours.manage">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Tours</h1>
+          <h1 className="admin-title">Tours</h1>
           <p className="text-sm text-muted-foreground">{data.length} total</p>
         </div>
         <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ function AdminToursPage() {
             search={{ ai: true }}
             className="px-4 py-2 rounded-md border border-primary/40 bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/15 inline-flex items-center gap-2"
           >
-            <Sparkles className="w-4 h-4" /> Create Tour with AI
+            <Sparkles className="w-4 h-4" /> Create tour with AI
           </Link>
           <Link
             to="/admin/tours/$id"
@@ -104,8 +104,8 @@ function AdminToursPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+          <table className="stack-table w-full text-sm">
+            <thead className="bg-muted/50 text-xs first-letter:uppercase text-muted-foreground">
               <tr>
                 <th className="text-left p-3">Tour</th>
                 <th className="text-left p-3 hidden md:table-cell">Category</th>
@@ -120,7 +120,7 @@ function AdminToursPage() {
                   <td className="p-3">
                     <div className="flex items-center gap-3">
                       {t.image_url ? (
-                        <img src={t.image_url} alt="" className="w-12 h-12 rounded object-cover" />
+                        <img src={t.image_url} alt="" className="w-12 h-12 shrink-0 rounded-md object-cover" />
                       ) : (
                         <div className="w-12 h-12 rounded bg-muted" />
                       )}
@@ -133,7 +133,7 @@ function AdminToursPage() {
                             params={{ id: t.id }}
                             search={{}}
                             hash="tour-options-manager"
-                            className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary hover:bg-primary/20"
+                            className="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20"
                           >
                             Durations: {durationCounts[t.id]}
                           </Link>
@@ -145,7 +145,7 @@ function AdminToursPage() {
                   <td className="p-3 hidden sm:table-cell">
                     {t.sale_price && t.sale_price > 0 && t.sale_price < t.price_from ? (
                       <span className="inline-flex items-baseline gap-1.5">
-                        <span className="font-semibold text-red-600">€{t.sale_price}</span>
+                        <span className="font-semibold text-foreground">€{t.sale_price}</span>
                         <span className="text-xs text-muted-foreground line-through">€{t.price_from}</span>
                       </span>
                     ) : (
@@ -155,9 +155,9 @@ function AdminToursPage() {
                   <td className="p-3">
                     <button
                       onClick={() => togglePublish(t.id, !t.published)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                         t.published
-                          ? "bg-primary/15 text-primary"
+                          ? "bg-emerald-50 text-emerald-800"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -170,13 +170,13 @@ function AdminToursPage() {
                         to="/admin/tours/$id"
                         params={{ id: t.id }}
                         search={{}}
-                        className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                       >
                         Edit
                       </Link>
                       <button
                         onClick={() => remove(t.id, t.title)}
-                        className="px-2.5 py-1 text-xs rounded border border-destructive/30 text-destructive hover:bg-destructive/10"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10"
                       >
                         Delete
                       </button>

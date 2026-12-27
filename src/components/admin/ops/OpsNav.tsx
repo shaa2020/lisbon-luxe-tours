@@ -1,60 +1,77 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import {
-  Gauge,
-  Sun,
-  CalendarDays,
-  Ticket,
-  Users,
-  Map,
-  Car,
-  UserRound,
-  Handshake,
-  CreditCard,
-  Inbox,
-  Settings,
-} from "lucide-react";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { AdminPageHeader } from "@/components/admin/AdminShell";
+import { useAuth } from "@/lib/auth";
+import type { Permission } from "@/lib/permissions";
 
-const ITEMS = [
-  { to: "/admin/ops", label: "Dispatch", icon: Gauge, exact: true },
-  { to: "/admin/ops/today", label: "Day sheet", icon: Sun },
-  { to: "/admin/ops/calendar", label: "Calendar", icon: CalendarDays },
-  { to: "/admin/ops/jobs", label: "Jobs", icon: Ticket },
-  { to: "/admin/ops/customers", label: "Customers", icon: Users },
-  { to: "/admin/ops/tours", label: "Tour catalogue", icon: Map },
-  { to: "/admin/ops/vehicles", label: "Vehicles", icon: Car },
-  { to: "/admin/ops/team", label: "Guides & Drivers", icon: UserRound },
-  { to: "/admin/ops/partners", label: "Partners", icon: Handshake },
-  { to: "/admin/ops/payments", label: "Payments", icon: CreditCard },
-  { to: "/admin/ops/requests", label: "Guest requests", icon: Inbox },
-  { to: "/admin/ops/settings", label: "Ops settings", icon: Settings },
+/** Pages used while running the day. */
+const DAILY = [
+  { to: "/admin/ops/today", label: "Day sheet" },
+  { to: "/admin/ops/calendar", label: "Calendar" },
+  { to: "/admin/ops", label: "Dispatch" },
+  { to: "/admin/ops/jobs", label: "Jobs" },
+  { to: "/admin/ops/requests", label: "Guest requests" },
 ] as const;
+
+/** Lists that are set up once and rarely changed. */
+const LISTS: { to: string; label: string; perm: Permission }[] = [
+  { to: "/admin/ops/team", label: "Guides and drivers", perm: "ops.manage" },
+  { to: "/admin/ops/vehicles", label: "Vehicles", perm: "ops.manage" },
+  { to: "/admin/ops/customers", label: "Customers", perm: "ops.manage" },
+  { to: "/admin/ops/partners", label: "Partners", perm: "ops.manage" },
+  { to: "/admin/ops/tours", label: "Tours used for jobs", perm: "ops.manage" },
+  { to: "/admin/ops/payments", label: "Job payments", perm: "orders.view" },
+  { to: "/admin/ops/settings", label: "Operations settings", perm: "settings.manage" },
+];
+
+const tab = (on: boolean) =>
+  `inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-1 text-sm ${
+    on
+      ? "border-primary font-semibold text-foreground"
+      : "border-transparent text-muted-foreground hover:text-foreground"
+  }`;
 
 export function OpsNav() {
   const { location } = useRouterState();
+  const { can } = useAuth();
+  const is = (to: string) =>
+    location.pathname === to || (to !== "/admin/ops" && location.pathname.startsWith(`${to}/`));
+  const lists = LISTS.filter((l) => can(l.perm));
+  const current = lists.find((l) => is(l.to));
   return (
-    <nav className="-mx-4 sm:mx-0 mb-6 overflow-x-auto">
-      <div className="flex gap-1.5 px-4 sm:px-0 min-w-max">
-        {ITEMS.map(({ to, label, icon: Icon, ...rest }) => {
-          const exact = "exact" in rest && rest.exact;
-          const active = exact
-            ? location.pathname === to
-            : location.pathname === to || location.pathname.startsWith(to + "/");
-          return (
-            <Link
-              key={to}
-              to={to}
-              className={`px-3 py-2 rounded-lg text-sm whitespace-nowrap inline-flex items-center gap-1.5 border transition ${
-                active
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border text-muted-foreground hover:text-foreground hover:bg-accent"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </Link>
-          );
-        })}
+    <nav aria-label="Operations" className="mb-6 flex border-b border-border">
+      <div className="flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none]">
+        {DAILY.map((i) => (
+          <Link
+            key={i.to}
+            to={i.to}
+            aria-current={is(i.to) ? "page" : undefined}
+            className={tab(is(i.to))}
+          >
+            {i.label}
+          </Link>
+        ))}
       </div>
+      {lists.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger className={`${tab(!!current)} ml-5`}>
+            {current?.label ?? "Lists"} <ChevronDown className="h-4 w-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {lists.map((l) => (
+              <DropdownMenuItem key={l.to} asChild>
+                <Link to={l.to}>{l.label}</Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </nav>
   );
 }
@@ -73,18 +90,7 @@ export function OpsPage({
   return (
     <div>
       <OpsNav />
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            Operations
-          </p>
-          <h1 className="font-display font-bold text-2xl leading-tight">{title}</h1>
-          {description && (
-            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">{description}</p>
-          )}
-        </div>
-        {actions}
-      </div>
+      <AdminPageHeader title={title} description={description} actions={actions} />
       {children}
     </div>
   );

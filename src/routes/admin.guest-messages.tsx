@@ -49,7 +49,7 @@ function GuestMessagesPage() {
     <AdminShell requires="emails.manage">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Guest messages</h1>
+          <h1 className="admin-title">WhatsApp messages</h1>
           <p className="text-sm text-muted-foreground">
             Ready-written WhatsApp messages you send from any booking with one tap.
           </p>

@@ -147,7 +147,7 @@ export function TourOptionsManager({ tourId, defaultPrice = 0 }: { tourId: strin
     <div id="tour-options-manager" className="rounded-xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
             Duration options
           </p>
           <p className="text-xs text-muted-foreground mt-1">

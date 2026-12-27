@@ -129,7 +129,7 @@ function AiWriterPage() {
     <AdminShell requires="content.manage">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div>
-          <h1 className="text-2xl font-display font-bold">AI Blog Writer</h1>
+          <h1 className="admin-title">AI writer</h1>
           <p className="text-sm text-muted-foreground">
             Draft journal articles from your real tours and business facts. Nothing publishes automatically.
           </p>
@@ -247,7 +247,7 @@ function AiWriterPage() {
               <Sparkles className="w-4 h-4" />
               {generating ? "Writing… this can take a minute" : "Generate draft"}
             </button>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               The writer only uses your published tours, destination pages and the facts in the "Business facts" tab.
             </p>
           </div>
@@ -464,7 +464,7 @@ function KnowledgeTab() {
                 <div>
                   <p className="text-sm font-semibold text-foreground">
                     {k.label}
-                    <span className="ml-2 text-[10px] uppercase tracking-wider text-muted-foreground">{k.category}</span>
+                    <span className="ml-2 text-xs first-letter:uppercase text-muted-foreground">{k.category}</span>
                   </p>
                   <p className="text-xs text-muted-foreground mt-1 whitespace-pre-wrap">{k.content}</p>
                 </div>
@@ -504,7 +504,7 @@ function HistoryTab() {
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card">
       <table className="w-full text-sm">
-        <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+        <thead className="bg-muted/50 text-xs first-letter:uppercase text-muted-foreground">
           <tr>
             <th className="text-left p-3">Topic</th>
             <th className="text-left p-3 hidden sm:table-cell">Keyword</th>

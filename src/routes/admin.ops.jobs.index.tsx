@@ -80,12 +80,12 @@ function Page() {
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="font-mono text-xs text-muted-foreground">{j.reference}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusTone[j.status] ?? "bg-muted"}`}
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${statusTone[j.status] ?? "bg-muted"}`}
                   >
                     {j.status}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusTone[j.payment_status] ?? "bg-muted"}`}
+                    className={`px-2 py-0.5 rounded-full text-xs font-bold ${statusTone[j.payment_status] ?? "bg-muted"}`}
                   >
                     {j.payment_status}
                   </span>

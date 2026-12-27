@@ -9,10 +9,10 @@ export const Route = createFileRoute("/admin/web-intel/")({
   }),
 });
 
-function Tile({ label, value, tone }: { label: string; value: string | number; tone: string }) {
+function Tile({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className={`rounded-xl border p-4 ${tone}`}>
-      <p className="text-xs font-medium uppercase tracking-wide opacity-70">{label}</p>
+    <div className="rounded-xl border bg-card p-4">
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-2xl font-semibold">{value}</p>
     </div>
   );
@@ -24,7 +24,7 @@ function CommandCenter() {
   const badge = usage ? STATUS_BADGE[usage.status] : null;
 
   return (
-    <WebIntelLayout title="Command Center" description="Firecrawl · Free Tier" usage={usage}>
+    <WebIntelLayout title="Web Intelligence" description="Firecrawl · Free Tier" usage={usage}>
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : (
@@ -36,12 +36,12 @@ function CommandCenter() {
           )}
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <Tile label="Credits used" value={usage?.creditsUsed ?? 0} tone="bg-emerald-50 border-emerald-100" />
-            <Tile label="Credits remaining" value={usage?.creditsRemaining ?? 0} tone="bg-sky-50 border-sky-100" />
-            <Tile label="Searches" value={usage?.searches ?? 0} tone="bg-violet-50 border-violet-100" />
-            <Tile label="Pages" value={usage?.pages ?? 0} tone="bg-amber-50 border-amber-100" />
-            <Tile label="Research jobs" value={usage?.researchJobs ?? 0} tone="bg-emerald-50 border-emerald-100" />
-            <Tile label="Leads found" value={usage?.leadsFound ?? 0} tone="bg-sky-50 border-sky-100" />
+            <Tile label="Credits used" value={usage?.creditsUsed ?? 0} />
+            <Tile label="Credits remaining" value={usage?.creditsRemaining ?? 0} />
+            <Tile label="Searches" value={usage?.searches ?? 0} />
+            <Tile label="Pages" value={usage?.pages ?? 0} />
+            <Tile label="Research jobs" value={usage?.researchJobs ?? 0} />
+            <Tile label="Leads found" value={usage?.leadsFound ?? 0} />
           </div>
 
           <div className="rounded-xl border bg-card p-4">
@@ -64,7 +64,7 @@ function CommandCenter() {
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Automatic stop</dt>
                 <dd className="font-medium">
-                  {badge?.dot} {badge?.label}
+                  {badge?.label}
                 </dd>
               </div>
             </dl>
@@ -85,7 +85,7 @@ function CommandCenter() {
               to="/admin/web-intel/leads"
               className="block rounded-xl border bg-card p-4 text-sm font-medium hover:bg-muted"
             >
-              🎯 {data?.pendingLeads} discovered leads waiting for your review
+              {data?.pendingLeads} discovered leads waiting for your review
             </Link>
           )}
 

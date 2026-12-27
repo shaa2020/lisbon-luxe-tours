@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminPageHeader, AdminShell } from "@/components/admin/AdminShell";
 import { History, Search, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/admin/audit-log")({
@@ -64,6 +64,7 @@ function AuditLogAdmin() {
 
   return (
     <AdminShell requires="settings.manage">
+      <AdminPageHeader title="Activity log" description="Who changed what, newest first." />
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[200px]">

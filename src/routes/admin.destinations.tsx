@@ -178,7 +178,7 @@ function DestinationsAdmin() {
   return (
     <AdminShell requires="content.manage">
       <div className="mb-6">
-        <h1 className="text-2xl font-display font-bold">Destination pages</h1>
+        <h1 className="admin-title">Destination pages</h1>
         <p className="text-sm text-muted-foreground mt-1">
           One page per area you drive to — Alfama, Belém, Sintra, Cascais. These are the pages
           people find when they search for a place rather than a tour.
@@ -290,7 +290,7 @@ function DestinationsAdmin() {
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 Content sections
               </p>
               <button
@@ -347,7 +347,7 @@ function DestinationsAdmin() {
 
           <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 Questions &amp; answers
               </p>
               <button
@@ -430,7 +430,7 @@ function DestinationsAdmin() {
         </form>
 
         <aside className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
             All destinations
           </p>
           {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}

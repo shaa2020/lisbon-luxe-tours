@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Percent, Download, Trash2 } from "lucide-react";
-import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminShell, AdminStats } from "@/components/admin/AdminShell";
 import {
   getCommissionOverview,
   setCommissionRate,
@@ -109,7 +109,7 @@ function CommissionPage() {
   return (
     <AdminShell requires="payments.manage">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold">Commission</h1>
+        <h1 className="admin-title">Commission</h1>
         <p className="text-sm text-muted-foreground">
           What you keep, what belongs to each guide, and who owes who.
         </p>
@@ -142,12 +142,12 @@ function CommissionPage() {
                 <button
                   onClick={applyRate}
                   disabled={busy || !rateDraft}
-                  className="rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                  className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
                 >
                   {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save rate"}
                 </button>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Currently {rate}%. Changing it affects money recorded from now on.
               </p>
             </div>
@@ -194,28 +194,14 @@ function CommissionPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-            <Tile
-              label="Money received"
-              value={euro(totals!.receivedCents)}
-              tone="bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
-            />
-            <Tile
-              label="My commission"
-              value={euro(totals!.commissionCents)}
-              tone="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
-            />
-            <Tile
-              label="Guides owe me"
-              value={euro(totals!.guideOwesCompanyCents)}
-              tone="bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
-            />
-            <Tile
-              label="I owe guides"
-              value={euro(totals!.companyOwesGuideCents)}
-              tone="bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300"
-            />
-          </div>
+          <AdminStats
+            items={[
+              { label: "Money received", value: euro(totals!.receivedCents) },
+              { label: "My commission", value: euro(totals!.commissionCents) },
+              { label: "Guides owe me", value: euro(totals!.guideOwesCompanyCents) },
+              { label: "I owe guides", value: euro(totals!.companyOwesGuideCents) },
+            ]}
+          />
 
           <div className="space-y-3">
             {data.guides.length === 0 && (
@@ -263,7 +249,7 @@ function CommissionPage() {
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                           <thead>
-                            <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                            <tr className="text-left text-xs first-letter:uppercase text-muted-foreground">
                               <th className="py-1.5 pr-3">Date</th>
                               <th className="py-1.5 pr-3">Booking</th>
                               <th className="py-1.5 pr-3">How paid</th>
@@ -307,7 +293,7 @@ function CommissionPage() {
 
           {data.settlements.length > 0 && (
             <div className="rounded-xl border border-border bg-card p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+              <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-3">
                 Settle-ups
               </p>
               <div className="space-y-1.5">
@@ -405,19 +391,10 @@ function SettleForm({
       <button
         onClick={submit}
         disabled={busy}
-        className="rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+        className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin mx-auto" /> : "Record settle-up"}
       </button>
-    </div>
-  );
-}
-
-function Tile({ label, value, tone }: { label: string; value: string; tone: string }) {
-  return (
-    <div className={`rounded-xl p-4 ${tone}`}>
-      <p className="text-[10px] uppercase tracking-[0.18em] opacity-80">{label}</p>
-      <p className="font-display font-bold text-xl mt-1">{value}</p>
     </div>
   );
 }

@@ -93,11 +93,9 @@ function AdminCustomBuilder() {
 
   return (
     <AdminShell requires="tours.manage">
-      <HeroEditor />
-
       <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
         <div>
-          <h1 className="font-display text-2xl font-bold">Custom Tour Builder</h1>
+          <h1 className="admin-title">Custom tour builder</h1>
           <p className="text-sm text-muted-foreground">
             Manage the components customers can pick from.
           </p>
@@ -132,7 +130,7 @@ function AdminCustomBuilder() {
                 <div className="rounded-xl border border-border overflow-hidden bg-card">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm min-w-[520px]">
-                      <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                      <thead className="bg-muted/40 text-xs text-muted-foreground">
                         <tr>
                           <th className="text-left px-3 py-2 w-14">Image</th>
                           <th className="text-left px-3 py-2">Name</th>
@@ -217,6 +215,8 @@ function AdminCustomBuilder() {
           saving={save.isPending}
         />
       )}
+
+      <HeroEditor />
     </AdminShell>
   );
 }
@@ -310,7 +310,7 @@ function EditModal({
                 }
                 className="w-full mt-1 px-3 py-2 rounded-lg border border-border bg-background text-sm"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Charged per guest · minimum 2 guests</p>
+              <p className="text-xs text-muted-foreground mt-1">Charged per guest · minimum 2 guests</p>
             </div>
             
             <div className="col-span-2">
@@ -459,9 +459,9 @@ function HeroEditor() {
   });
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 mb-8">
+    <section className="rounded-2xl border border-border bg-card p-5 mt-10">
       <div className="mb-3">
-        <h2 className="font-display text-lg font-bold">Custom Tour page hero</h2>
+        <h2 className="font-display text-lg font-bold">Text at the top of the page</h2>
         <p className="text-xs text-muted-foreground">
           Edit the text shown at the top of <code>/tours/custom</code>. Leave blank to use the
           defaults.
@@ -473,7 +473,7 @@ function HeroEditor() {
         <div className="grid gap-3">
           <div>
             <label className="text-xs font-medium text-muted-foreground">
-              Eyebrow (small caps line)
+              Small line above the headline
             </label>
             <input
               value={form.eyebrow}
@@ -507,7 +507,7 @@ function HeroEditor() {
               disabled={save.isPending}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
             >
-              <Save className="w-4 h-4" /> Save hero
+              <Save className="w-4 h-4" /> Save text
             </button>
           </div>
         </div>

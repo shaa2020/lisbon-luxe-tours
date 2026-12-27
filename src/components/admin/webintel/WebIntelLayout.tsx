@@ -6,14 +6,14 @@ import { getWebIntelOverview } from "@/lib/web-intel.functions";
 import { STATUS_BADGE, type UsageSnapshot } from "@/lib/web-intel";
 
 export const SUB_NAV = [
-  { to: "/admin/web-intel", label: "Command Center" },
-  { to: "/admin/web-intel/leads", label: "🎯 Lead Finder" },
-  { to: "/admin/web-intel/company", label: "🔎 Company Research" },
-  { to: "/admin/web-intel/competitor", label: "🏢 Competitor Research" },
-  { to: "/admin/web-intel/seo", label: "🔍 SEO Research" },
-  { to: "/admin/web-intel/content", label: "✍️ Content Research" },
-  { to: "/admin/web-intel/history", label: "📚 Research History" },
-  { to: "/admin/web-intel/settings", label: "⚙️ Firecrawl Settings" },
+  { to: "/admin/web-intel", label: "Overview" },
+  { to: "/admin/web-intel/leads", label: "Find leads" },
+  { to: "/admin/web-intel/company", label: "Companies" },
+  { to: "/admin/web-intel/competitor", label: "Competitors" },
+  { to: "/admin/web-intel/seo", label: "SEO" },
+  { to: "/admin/web-intel/content", label: "Content ideas" },
+  { to: "/admin/web-intel/history", label: "History" },
+  { to: "/admin/web-intel/settings", label: "Settings" },
 ];
 
 export function useWebIntelOverview() {
@@ -30,10 +30,10 @@ export function FreeTierBanner({ usage }: { usage?: UsageSnapshot }) {
   const badge = STATUS_BADGE[usage.status];
   return (
     <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border px-4 py-3 text-sm ${badge.tone}`}>
-      <span className="font-semibold">🟢 FREE TIER ACTIVE</span>
+      <span className="font-semibold">Free plan</span>
       <span className="opacity-80">Paid usage is disabled.</span>
       <span className="ml-auto font-medium">
-        {badge.dot} {badge.label} · {usage.creditsRemaining} of {usage.monthlyLimit} credits left
+        {usage.creditsRemaining} of {usage.monthlyLimit} credits left
       </span>
     </div>
   );
@@ -43,7 +43,7 @@ export function StopNotice({ usage }: { usage?: UsageSnapshot }) {
   if (!usage || usage.status !== "stopped") return null;
   return (
     <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
-      ⛔ Free Firecrawl allowance reached. No additional Firecrawl requests will be made.
+      Free Firecrawl allowance reached. No additional Firecrawl requests will be made.
     </div>
   );
 }
@@ -78,7 +78,7 @@ export function EstimateBox({
       )}
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={onCancel} className="rounded-lg border px-4 py-2 font-medium">
-          CANCEL
+          Cancel
         </button>
         <button
           type="button"
@@ -86,7 +86,7 @@ export function EstimateBox({
           onClick={onStart}
           className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-40"
         >
-          {busy ? "Researching…" : "START RESEARCH"}
+          {busy ? "Researching…" : "Start research"}
         </button>
       </div>
     </div>
@@ -109,19 +109,21 @@ export function WebIntelLayout({
     <AdminShell requires="marketing.manage">
       <div className="space-y-4">
         <div>
-          <h1 className="text-xl font-semibold">🌐 {title}</h1>
+          <h1 className="admin-title">{title}</h1>
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
 
-        <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1">
+        <nav className="flex gap-5 overflow-x-auto border-b border-border [scrollbar-width:none]">
           {SUB_NAV.map((n) => {
             const active = pathname === n.to;
             return (
               <Link
                 key={n.to}
                 to={n.to}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-medium ${
-                  active ? "bg-emerald-600 text-white" : "border bg-card hover:bg-muted"
+                className={`flex h-11 shrink-0 items-center border-b-2 text-sm ${
+                  active
+                    ? "border-primary font-semibold text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {n.label}

@@ -40,7 +40,7 @@ function History() {
             key={t.value}
             type="button"
             onClick={() => setType(t.value)}
-            className={`rounded-full px-3 py-1.5 text-sm ${type === t.value ? "bg-emerald-600 text-white" : "border"}`}
+            className={`rounded-full px-3 py-1.5 text-sm ${type === t.value ? "bg-primary text-white" : "border"}`}
           >
             {t.label}
           </button>

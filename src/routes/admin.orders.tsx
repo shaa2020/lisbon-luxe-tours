@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminShell, AdminStats } from "@/components/admin/AdminShell";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import {
@@ -343,7 +343,7 @@ function OrdersPage() {
   };
 
   const kpis = [
-    { label: "Total revenue", value: eur(stats.revenue), accent: true },
+    { label: "Total revenue", value: eur(stats.revenue) },
     { label: "This month", value: eur(stats.thisMonth) },
     { label: "Average order", value: eur(stats.avg) },
     { label: "Refunded", value: eur(stats.refunded) },
@@ -354,8 +354,7 @@ function OrdersPage() {
     <AdminShell requires="orders.view">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">Revenue</p>
-          <h1 className="text-3xl font-display font-bold">Orders</h1>
+          <h1 className="admin-title">Online payments</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Every online payment (PayPal, Mollie, Stripe or manual). Paid orders confirm the matching booking.
           </p>
@@ -378,14 +377,7 @@ function OrdersPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-border bg-card p-4">
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{k.label}</p>
-            <p className={`font-display text-2xl mt-1 ${k.accent ? "text-primary" : ""}`}>{k.value}</p>
-          </div>
-        ))}
-      </div>
+      <AdminStats items={kpis} />
 
       <div className="rounded-xl border border-border bg-card p-4 mb-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
         <div className="relative">
@@ -447,7 +439,7 @@ function OrdersPage() {
                 : "bg-card text-foreground border-border hover:border-primary"
             }`}
           >
-            {s[0].toUpperCase() + s.slice(1)} <span className="opacity-70">({stats.counts[s] ?? 0})</span>
+            {s[0].toUpperCase() + s.slice(1).replace(/_/g, " ")} <span className="opacity-70">({stats.counts[s] ?? 0})</span>
           </button>
         ))}
       </div>
@@ -483,15 +475,15 @@ function OrdersPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-display text-xl">{o.customer_name || "Guest"}</h3>
                       <span
-                        className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusBadge(o.payment_status)}`}
+                        className={`text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full border ${statusBadge(o.payment_status)}`}
                       >
                         {o.payment_status}
                       </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+                      <span className="text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full border border-border text-muted-foreground">
                         {providerLabel(o.provider)}
                       </span>
                       {o.kind === "tip" && (
-                        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700">
+                        <span className="text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-700">
                           Guide tip
                         </span>
                       )}
@@ -507,7 +499,7 @@ function OrdersPage() {
                   <div className="text-right">
                     <p className="font-display text-2xl text-primary tabular-nums">{eur(o.amount_total)}</p>
                     {b && b.totalCents > 0 && (
-                      <p className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
+                      <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
                         Tour total {eur(b.totalCents)} ·{" "}
                         {b.dueCents > 0 ? (
                           <span className="text-amber-700 font-semibold">{eur(b.dueCents)} outstanding</span>
@@ -645,7 +637,7 @@ function OrdersPage() {
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
-                        {s[0].toUpperCase() + s.slice(1)}
+                        {s[0].toUpperCase() + s.slice(1).replace(/_/g, " ")}
                       </option>
                     ))}
                   </select>

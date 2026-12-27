@@ -163,9 +163,9 @@ export function usageStatus(
 }
 
 export const STATUS_BADGE: Record<UsageSnapshot["status"], { label: string; dot: string; tone: string }> = {
-  safe: { label: "SAFE", dot: "🟢", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" },
-  low: { label: "LOW REMAINING", dot: "🟡", tone: "bg-amber-50 text-amber-700 border-amber-200" },
-  stopped: { label: "STOPPED", dot: "🔴", tone: "bg-rose-50 text-rose-700 border-rose-200" },
+  safe: { label: "Safe", dot: "🟢", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  low: { label: "Running low", dot: "🟡", tone: "bg-amber-50 text-amber-700 border-amber-200" },
+  stopped: { label: "Stopped", dot: "🔴", tone: "bg-rose-50 text-rose-700 border-rose-200" },
 };
 
 export function domainOf(url: string | null | undefined): string | null {

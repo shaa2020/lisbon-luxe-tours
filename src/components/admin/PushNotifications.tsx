@@ -212,7 +212,7 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
       </div>
 
       {compact && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {on ? "This device buzzes for new bookings and payments." : "Get alerts even when the app is closed."}
         </p>
       )}

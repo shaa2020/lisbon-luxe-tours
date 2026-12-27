@@ -18,7 +18,7 @@ function Page() {
 
   return (
     <AdminShell requires="orders.view">
-      <OpsPage title="Payments" description="Every payment recorded against an operations job.">
+      <OpsPage title="Job payments" description="Every payment recorded against an operations job.">
         <div className="grid grid-cols-3 gap-3 mb-5">
           <Stat label="Collected" value={money(collected)} />
           <Stat label="Billed" value={money(billed)} />
@@ -62,7 +62,7 @@ function Page() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+      <p className="text-xs first-letter:uppercase text-muted-foreground">{label}</p>
       <p className="font-display font-bold text-xl mt-1">{value}</p>
     </div>
   );

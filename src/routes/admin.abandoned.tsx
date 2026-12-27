@@ -77,7 +77,6 @@ function AbandonedBody() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Recover bookings"
         title="Unfinished bookings"
         description="Guests who filled in their details but left before paying. Send them a one-tap link to finish."
       />
@@ -101,7 +100,7 @@ function AbandonedBody() {
                         <p className="text-sm font-semibold">
                           {row.name || "Unnamed guest"}
                           {row.status === "contacted" && (
-                            <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase tracking-wide">
+                            <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs first-letter:uppercase">
                               Contacted
                             </span>
                           )}
@@ -110,7 +109,7 @@ function AbandonedBody() {
                           {[row.email, row.phone].filter(Boolean).join(" · ")}
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">{row.message || "—"}</p>
-                        <p className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                        <p className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
                             <Clock3 className="h-3.5 w-3.5" strokeWidth={1.75} />
                             {[row.preferred_date, row.preferred_time].filter(Boolean).join(" · ") ||

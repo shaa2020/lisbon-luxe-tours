@@ -2,24 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminPageHeader, AdminShell } from "@/components/admin/AdminShell";
 import { useSiteBrand } from "@/lib/brand";
 import { toast } from "sonner";
-import {
-  MessageCircle,
-  Mail,
-  Phone,
-  Calendar,
-  Users,
-  Trash2,
-  Edit3,
-  Copy,
-  Check,
-  Loader2,
-  Clock,
-  Star,
-  Link2,
-} from "lucide-react";
+import { Mail, Check, Copy, Download, Loader2, Clock, SlidersHorizontal } from "lucide-react";
 import { adminRequestPayment, adminSendBookingEmail } from "@/lib/bookings-admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -47,6 +33,9 @@ import {
 } from "@/lib/booking-ledger";
 
 export const Route = createFileRoute("/admin/bookings")({
+  /** ?open=<booking id> opens that booking, so other pages can link straight to it. */
+  validateSearch: (search: Record<string, unknown>): { open?: string } =>
+    typeof search.open === "string" && search.open ? { open: search.open } : {},
   component: BookingsInbox,
 });
 
@@ -95,26 +84,36 @@ const SECTIONS = [
   { id: "today", label: "Today" },
   { id: "upcoming", label: "Upcoming" },
   { id: "payment_due", label: "Payment due" },
-  { id: "completed_due", label: "Done · payment due" },
+  { id: "completed_due", label: "Done, still owed" },
   { id: "history", label: "History" },
   { id: "cancelled", label: "Cancelled" },
-  { id: "all", label: "All bookings" },
+  { id: "all", label: "All" },
 ] as const;
 
-function statusBadge(s: string) {
-  const map: Record<string, string> = {
-    new: "bg-primary/10 text-primary border-primary/20",
-    quoted: "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:text-amber-400",
-    confirmed: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-400",
-    done: "bg-muted text-muted-foreground border-border",
-    archived: "bg-muted/50 text-muted-foreground border-border",
-  };
-  return map[s] || map.new;
-}
+const fold = "group mt-3 rounded-lg border border-border px-4 open:pb-4";
+const foldTitle =
+  "flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden";
+
+const STATUS_LABEL: Record<string, string> = {
+  new: "New, to confirm",
+  quoted: "Quote sent",
+  confirmed: "Confirmed",
+  done: "Done",
+  archived: "Archived",
+  cancelled: "Cancelled",
+};
+
+const tourDay = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", opts);
 
 function BookingsInbox() {
   const qc = useQueryClient();
   useSiteBrand();
+  const { open: openId } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [view, setView] = useState<"list" | "calendar">("list");
+  const [editOpen, setEditOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const [section, setSection] = useState<string>("today");
   const [autoSectionDone, setAutoSectionDone] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<"all" | "custom" | "standard">("all");
@@ -257,8 +256,35 @@ function BookingsInbox() {
   useEffect(() => {
     if (autoSectionDone || bookings.length === 0) return;
     setAutoSectionDone(true);
+    if (openId) return;
     if ((counts.today ?? 0) === 0) setSection("upcoming");
-  }, [autoSectionDone, bookings.length, counts.today]);
+  }, [autoSectionDone, bookings.length, counts.today, openId]);
+
+  const openBooking = (id: string) => {
+    setView("list");
+    setSection("all");
+    setSearch("");
+    setDateFrom("");
+    setDateTo("");
+    setSourceFilter("all");
+    setExpandedId(id);
+    setEditGuests(bookings.find((b) => b.id === id)?.guests ?? "");
+    setEditAmount("");
+    setEditNote("");
+    setTimeout(
+      () => document.getElementById(`booking-${id}`)?.scrollIntoView({ block: "start" }),
+      80,
+    );
+  };
+
+  useEffect(() => {
+    if (!openId || bookings.length === 0) return;
+    if (bookings.some((b) => b.id === openId)) openBooking(openId);
+    else toast.error("That booking no longer exists");
+    // Clear the address so the same link works again later.
+    navigate({ search: {}, replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId, bookings]);
 
   const exportCsv = () => {
     const headers = [
@@ -393,6 +419,7 @@ function BookingsInbox() {
   });
 
   const toggleExpanded = (id: string, guests: number) => {
+    setEditOpen(false);
     if (expandedId === id) {
       setExpandedId(null);
       return;
@@ -470,586 +497,650 @@ function BookingsInbox() {
 
   return (
     <AdminShell requires="bookings.view">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">
-            Inbox
-          </p>
-          <h1 className="text-3xl font-display font-bold">Bookings</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Add bookings from any source, edit them, and email your guests.
-          </p>
-        </div>
-        <BookingCreateDialog />
-      </div>
-
-      <BookingsCalendar
-        bookings={bookings as any}
-        ledgers={ledgers}
-        onOpen={(id) => {
-          setSection("all");
-          setSearch("");
-          setDateFrom("");
-          setDateTo("");
-          setSourceFilter("all");
-          setExpandedId(id);
-          setTimeout(() => {
-            document
-              .getElementById(`booking-${id}`)
-              ?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 60);
-        }}
+      <AdminPageHeader
+        title="Bookings"
+        description="Tap a booking to see the details, message the guest or change it."
+        actions={
+          <>
+            <div
+              className="flex rounded-lg border border-input bg-white p-1"
+              role="group"
+              aria-label="View"
+            >
+              {(["list", "calendar"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className={`h-8 rounded-md px-3 text-sm font-medium first-letter:uppercase ${
+                    view === v
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <BookingCreateDialog />
+          </>
+        }
       />
 
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <div className="flex flex-wrap gap-2 mb-3">
-        {(
-          [
-            { id: "all", label: "All sources", count: bookings.length },
-            { id: "custom", label: "Custom tour requests", count: customCount },
-            { id: "standard", label: "Standard tours", count: bookings.length - customCount },
-          ] as const
-        ).map((opt) => (
-          <button
-            key={opt.id}
-            onClick={() => setSourceFilter(opt.id)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-              sourceFilter === opt.id
-                ? "bg-foreground text-background border-foreground"
-                : "bg-card text-muted-foreground border-border hover:border-foreground"
-            }`}
-          >
-            {opt.label} <span className="opacity-70">({opt.count})</span>
-          </button>
-        ))}
-      </div>
+      {view === "calendar" && (
+        <BookingsCalendar bookings={bookings as any} ledgers={ledgers} onOpen={openBooking} />
+      )}
 
-      <div className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="mb-4 flex gap-5 overflow-x-auto border-b border-border [scrollbar-width:none]">
         {SECTIONS.map((s) => (
           <button
             key={s.id}
+            type="button"
+            aria-pressed={section === s.id}
             onClick={() => setSection(s.id)}
-            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`h-11 shrink-0 whitespace-nowrap border-b-2 px-0.5 text-sm ${
               section === s.id
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-card text-foreground border-border hover:border-primary"
+                ? "border-primary font-semibold text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {s.label} <span className="opacity-70">({counts[s.id] ?? 0})</span>
+            {s.label}{" "}
+            <span className="ml-0.5 text-xs text-muted-foreground">{counts[s.id] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:flex sm:flex-wrap sm:items-center">
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name, email, phone or tour…"
-          className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          placeholder="Name, email, phone, tour or reference"
+          aria-label="Search bookings"
+          className="h-10 min-w-0 rounded-lg border px-3 text-sm sm:min-w-56 sm:flex-1"
         />
-        <div className="flex gap-2">
-          <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <span className="hidden sm:inline">From</span>
+        <button
+          type="button"
+          aria-expanded={showFilters}
+          onClick={() => setShowFilters((v) => !v)}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-input bg-white px-3 text-sm font-medium sm:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" /> Filters
+        </button>
+        <div
+          className={`${showFilters ? "grid" : "hidden"} col-span-2 grid-cols-2 gap-2 sm:contents`}
+        >
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value as typeof sourceFilter)}
+            aria-label="Type of tour"
+            className="col-span-2 h-10 rounded-lg border px-3 text-sm"
+          >
+            <option value="all">All tours ({bookings.length})</option>
+            <option value="standard">Standard tours ({bookings.length - customCount})</option>
+            <option value="custom">Custom requests ({customCount})</option>
+          </select>
+          <label className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+            From
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-md border border-border bg-background px-2 py-2 text-sm"
+              className="h-10 min-w-0 flex-1 rounded-lg border px-2 text-sm"
             />
           </label>
-          <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            <span className="hidden sm:inline">To</span>
+          <label className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+            To
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-md border border-border bg-background px-2 py-2 text-sm"
+              className="h-10 min-w-0 flex-1 rounded-lg border px-2 text-sm"
             />
           </label>
-          {(search || dateFrom || dateTo) && (
+          {(search || dateFrom || dateTo || sourceFilter !== "all") && (
             <button
+              type="button"
               onClick={() => {
                 setSearch("");
                 setDateFrom("");
                 setDateTo("");
+                setSourceFilter("all");
               }}
-              className="rounded-md border border-border px-3 py-2 text-xs text-muted-foreground hover:text-foreground"
+              className="h-10 rounded-lg px-3 text-sm font-medium text-primary hover:bg-accent"
             >
-              Clear
+              Clear filters
             </button>
           )}
           <button
+            type="button"
             onClick={exportCsv}
             disabled={filtered.length === 0}
-            className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-input bg-white px-3 text-sm font-medium hover:bg-accent disabled:opacity-50"
           >
-            Export CSV ({filtered.length})
+            <Download className="h-4 w-4" /> Export
           </button>
         </div>
-      </div>
       </div>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
+        <div className="rounded-xl border border-border bg-card px-6 py-12 text-center">
           <p className="text-sm text-muted-foreground">
-            {section === "today"
-              ? "No tours today."
-              : section === "history"
-                ? "Nothing here yet — completed and fully paid bookings land here."
-                : "No bookings in this section."}
+            {search || dateFrom || dateTo || sourceFilter !== "all"
+              ? "No bookings match these filters."
+              : section === "today"
+                ? "No tours today."
+                : section === "history"
+                  ? "Finished, fully paid bookings will appear here."
+                  : "No bookings here."}
           </p>
         </div>
       ) : (
-        <div className="grid gap-4">
-          {filtered.map((b) => (
-            <article
-              key={b.id}
-              id={`booking-${b.id}`}
-              className="scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-5 hover:shadow-[0_10px_30px_rgba(30,58,95,0.06)] transition-shadow"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display text-xl">{b.customer_name}</h3>
-                    {ledgers[b.id] && (
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          {filtered.map((b) => {
+            const l = ledgers[b.id];
+            const isOpen = expandedId === b.id;
+            return (
+              <article
+                key={b.id}
+                id={`booking-${b.id}`}
+                className="scroll-mt-20 border-b border-border last:border-b-0"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => toggleExpanded(b.id, b.guests)}
+                  className={`grid w-full grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3.5 text-left sm:grid-cols-[5.5rem_minmax(0,1fr)_auto_6.5rem_1.25rem] sm:gap-x-4 sm:px-5 ${
+                    isOpen ? "bg-accent" : "hover:bg-accent"
+                  }`}
+                >
+                  <span>
+                    <span className="block text-sm font-semibold text-foreground">
+                      {b.travel_date
+                        ? tourDay(b.travel_date, { day: "numeric", month: "short" })
+                        : "No date"}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {b.travel_time ? String(b.travel_time).slice(0, 5) : "No time"}
+                    </span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-foreground">
+                      {b.customer_name}
+                    </span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {b.tour_title || "Custom request"} · {b.guests}{" "}
+                      {b.guests === 1 ? "guest" : "guests"}
+                    </span>
+                  </span>
+                  <span className="col-start-2 col-end-4 row-start-2 mt-1.5 flex flex-wrap gap-1.5 sm:col-start-3 sm:col-end-4 sm:row-start-1 sm:mt-0 sm:justify-end">
+                    {b.status === "new" && (
+                      <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-800">
+                        New
+                      </span>
+                    )}
+                    {l && (
                       <>
                         <span
-                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${tourStageClass(ledgers[b.id].tourStage)}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${tourStageClass(l.tourStage)}`}
                         >
-                          {TOUR_STAGE_LABEL[ledgers[b.id].tourStage]}
+                          {TOUR_STAGE_LABEL[l.tourStage]}
                         </span>
                         <span
-                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${paymentStateClass(ledgers[b.id].paymentState)}`}
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${paymentStateClass(l.paymentState)}`}
                         >
-                          {PAYMENT_STATE_LABEL[ledgers[b.id].paymentState]}
+                          {PAYMENT_STATE_LABEL[l.paymentState]}
                         </span>
                       </>
                     )}
-                    <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusBadge(b.status)}`}
-                    >
-                      {b.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {b.tour_title || "Custom inquiry"}
-                    {b.travel_date
-                      ? ` · ${new Date(b.travel_date).toLocaleDateString(undefined, { day: "numeric", month: "short" })}`
-                      : ""}
-                    {b.travel_time ? ` · ${String(b.travel_time).slice(0, 5)}` : ""}
-                  </p>
-                  <button
-                    type="button"
-                    title="Click to copy the booking reference"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(b.booking_reference || b.id);
-                      toast.success("Booking reference copied");
-                    }}
-                    className="mt-1 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {b.booking_reference || `Ref #${b.id.slice(0, 8).toUpperCase()}`}
-                  </button>
-                </div>
-                {ledgers[b.id] && ledgers[b.id].totalCents > 0 && (
-                  <div className="text-right">
-                    <p className="font-display text-2xl text-primary tabular-nums">
-                      {euro(ledgers[b.id].totalCents)}
-                    </p>
-                    <p className="text-[11px] tabular-nums text-muted-foreground">
-                      {euro(ledgers[b.id].paidCents)} paid
-                      {ledgers[b.id].dueCents > 0 && (
-                        <span className="font-semibold text-rose-600">
-                          {" "}
-                          · {euro(ledgers[b.id].dueCents)} due
-                        </span>
-                      )}
-                    </p>
-                    {Number(b.tip_cents || 0) > 0 ? (
-                      <p className="mt-1 inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-rose-700">
-                        Guide tip {euro(Number(b.tip_cents))}
-                      </p>
-                    ) : (
-                      <p className="mt-1 inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Tip: none
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-2 text-sm text-foreground mb-4">
-                <button
-                  type="button"
-                  title="Click to copy the email address"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(b.email);
-                    toast.success("Email copied");
-                  }}
-                  className="flex items-center gap-2 text-left hover:text-primary"
-                >
-                  <Mail className="w-4 h-4 text-muted-foreground" />
-                  {b.email}
-                </button>
-                {b.phone && (
-                  <a href={`tel:${b.phone}`} className="flex items-center gap-2 hover:text-primary">
-                    <Phone className="w-4 h-4 text-muted-foreground" />
-                    {b.phone}
-                  </a>
-                )}
-                {b.travel_date && (
-                  <p className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-muted-foreground" />
-                    {new Date(b.travel_date).toLocaleDateString(undefined, {
-                      dateStyle: "full",
-                    })}
-                  </p>
-                )}
-                <p className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                  {b.guests} guest{b.guests === 1 ? "" : "s"}
-                  {b.option_duration_label ? ` · ${b.option_duration_label}` : ""}
-                </p>
-              </div>
-
-
-              {b.tour_slug === "custom" &&
-                Array.isArray(b.custom_selections) &&
-                b.custom_selections.length > 0 && (
-                  <div className="rounded-md border border-primary/20 bg-primary/5 p-3 mb-4">
-                    <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-2">
-                      Custom tour selections
-                      {b.payment_status && (
-                        <span className="ml-2 normal-case tracking-normal text-muted-foreground font-normal">
-                          ·{" "}
-                          {b.payment_status === "request"
-                            ? "Quote request"
-                            : `Payment: ${b.payment_status}`}
-                        </span>
-                      )}
-                    </p>
-                    <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                      {CAT_ORDER.flatMap((cat) => {
-                        const items = b.custom_selections!.filter((s) => s.category === cat);
-                        if (items.length === 0) return [];
-                        return [
-                          <div key={cat} className="col-span-full mt-1 first:mt-0">
-                            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                              {CAT_LABEL[cat] ?? cat}
-                            </p>
-                          </div>,
-                          ...items.map((s) => (
-                            <div key={s.id} className="flex justify-between gap-3 pl-1">
-                              <span className="text-foreground">{s.name}</span>
-                              <span className="text-muted-foreground tabular-nums">
-                                {s.price_cents === 0 ? "—" : `€${(s.price_cents / 100).toFixed(0)}`}
-                              </span>
-                            </div>
-                          )),
-                        ];
-                      })}
-                    </div>
-                  </div>
-                )}
-
-              {b.notes && (
-                <div className="rounded-md bg-muted/40 border border-border p-3 text-sm text-foreground mb-4 whitespace-pre-wrap">
-                  {b.notes}
-                </div>
-              )}
-
-              <div className="space-y-3">
-                <BookingActions
-                  booking={b}
-                  dueCents={ledgers[b.id]?.dueCents ?? 0}
-                  waLink={waLink(b)}
-                  reviewWaLink={reviewRequestWa(b)}
-                  emailTemplates={emailTemplates as any}
-                  sendingKey={sendingKey}
-                  onEmail={(key, label) => sendDirect(b, key, label)}
-                  canRequestPayment={
-                    b.total_estimate != null &&
-                    b.total_estimate > 0 &&
-                    b.payment_status !== "paid" &&
-                    b.status !== "cancelled"
-                  }
-                  onTogglePayment={() => setShowPay((s) => ({ ...s, [b.id]: !s[b.id] }))}
-                  onCopyMessage={() => {
-                    navigator.clipboard?.writeText(customerMessage(b));
-                    toast.success("Message copied");
-                  }}
-                  onCopyLink={() => {
-                    navigator.clipboard?.writeText(`${window.location.origin}/booking/manage`);
-                    toast.success("Booking link copied");
-                  }}
-                  onEdit={() => {
-                    if (expandedId !== b.id) toggleExpanded(b.id, b.guests);
-                  }}
-                  onDelete={() => remove(b.id)}
-                />
-
-                {showPay[b.id] && b.total_estimate != null && b.total_estimate > 0 && (
-                  <div className="rounded-lg border border-border bg-muted/40 p-3">
-                    <p className="text-xs font-semibold mb-2">Send payment request</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {[20, 50, 70, 100].map((percent) => {
-                        const selected = (paymentPercent[b.id] ?? 20) === percent;
-                        return (
-                          <button
-                            key={percent}
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() =>
-                              setPaymentPercent((current) => ({ ...current, [b.id]: percent }))
-                            }
-                            className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
-                              selected
-                                ? "border-primary bg-primary text-primary-foreground"
-                                : "border-border bg-background hover:border-primary"
-                            }`}
-                          >
-                            {percent === 100 ? "Full amount" : `${percent}%`}
-                          </button>
-                        );
-                      })}
-                      <span className="text-xs text-muted-foreground">
-                        €{((b.total_estimate * (paymentPercent[b.id] ?? 20)) / 100).toFixed(2)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => sendPaymentRequest(b)}
-                        disabled={sendingKey === `${b.id}:payment_request`}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-2 text-xs font-semibold text-background disabled:opacity-50"
-                      >
-                        {sendingKey === `${b.id}:payment_request` ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Mail className="w-4 h-4" />
-                        )}
-                        Email request
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/30 p-2">
-                  <span className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Status
                   </span>
-                  <select
-                    value={b.status}
-                    onChange={(e) => updateStatus(b.id, e.target.value)}
-                    className="h-9 rounded-lg border border-border bg-background px-3 text-sm"
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        Mark as {s}
-                      </option>
-                    ))}
-                  </select>
-                  {ledgers[b.id]?.dueCents > 0 && (
-                    <Link
-                      to="/admin/reconciliation"
-                      className="inline-flex h-9 items-center rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 text-sm font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
-                    >
-                      Settle {euro(ledgers[b.id].dueCents)}
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => toggleExpanded(b.id, b.guests)}
-                    className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-primary hover:bg-muted"
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${expandedId === b.id ? "rotate-180" : ""}`}
-                    />
-                    {expandedId === b.id ? "Hide tour details" : "Tour details, guide & edit"}
-                  </button>
-                </div>
-              </div>
+                  <span className="col-start-3 row-start-1 text-right sm:col-start-4">
+                    {l && l.totalCents > 0 && (
+                      <>
+                        <span className="block text-sm font-semibold text-foreground">
+                          {euro(l.totalCents)}
+                        </span>
+                        {l.dueCents > 0 && l.tourStage !== "cancelled" && (
+                          <span className="block text-xs text-amber-700">
+                            {euro(l.dueCents)} due
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className={`hidden h-4 w-4 text-muted-foreground transition-transform sm:col-start-5 sm:row-start-1 sm:block ${isOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
 
-              {expandedId === b.id && (
-                <BookingOpsPanel booking={b as any} ledger={ledgers[b.id]} />
-              )}
-
-              {expandedId === b.id && <BookingManagePanel booking={b} />}
-
-              {expandedId === b.id && (
-                <div className="mt-4">
-                  <GuestMessageHistory bookingId={b.id} />
-                </div>
-              )}
-
-              {expandedId === b.id && (
-                <div className="mt-5 pt-5 border-t border-border">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                    Edit booking
-                  </p>
-                  <div className="grid sm:grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <label className="block text-xs text-muted-foreground mb-1">
-                        New guest count
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={20}
-                        value={editGuests}
-                        onChange={(e) =>
-                          setEditGuests(e.target.value === "" ? "" : Number(e.target.value))
-                        }
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs text-muted-foreground mb-1">
-                        New total amount (€)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        value={editAmount}
-                        onChange={(e) =>
-                          setEditAmount(e.target.value === "" ? "" : Number(e.target.value))
-                        }
-                        placeholder="Leave blank to auto-calculate"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs text-muted-foreground mb-1">Note</label>
-                      <input
-                        value={editNote}
-                        onChange={(e) => setEditNote(e.target.value)}
-                        placeholder="Reason for change"
-                        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    <button
-                      onClick={() => generatePaymentLink(b, "add_guests")}
-                      disabled={generating}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
-                    >
-                      {generating ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                      Generate guest-change link
-                    </button>
-                    <button
-                      onClick={() => generatePaymentLink(b, "extend_duration")}
-                      disabled={generating || typeof editAmount !== "number"}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-amber-600 text-white px-3 py-2 text-sm font-semibold hover:bg-amber-700 disabled:opacity-50"
-                    >
-                      {generating ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Clock className="w-4 h-4" />
-                      )}
-                      Generate extension link
-                    </button>
-                    <button
-                      onClick={() => generatePaymentLink(b, "admin_adjustment")}
-                      disabled={generating || typeof editAmount !== "number"}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50"
-                    >
-                      Custom adjustment
-                    </button>
-                  </div>
-
-                  {modifications.length > 0 && (
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                        Change history
-                      </p>
-                      <div className="space-y-2">
-                        {modifications.map((m: any) => (
-                          <div
-                            key={m.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 p-3 text-sm"
+                {isOpen && (
+                  <div className="border-t border-border px-4 py-5 sm:px-5">
+                    <dl className="mb-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted-foreground">Email</dt>
+                        <dd>
+                          <button
+                            type="button"
+                            title="Copy email address"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(b.email);
+                              toast.success("Email copied");
+                            }}
+                            className="max-w-full truncate text-left font-medium text-foreground hover:underline"
                           >
-                            <div>
-                              <p className="font-medium capitalize">
-                                {m.change_type.replace(/_/g, " ")}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                Diff: €{(m.difference_cents / 100).toFixed(2)} · Status: {m.status}{" "}
-                                · Payment: {m.payment_status}
-                              </p>
-                              {m.notes && (
-                                <p className="text-xs text-muted-foreground mt-1">{m.notes}</p>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              {m.status !== "applied" &&
-                                m.payment_status === "pending" &&
-                                m.difference_cents > 0 &&
-                                m.stripe_session_id && (
-                                  <>
-                                    <button
-                                      onClick={async () => {
-                                        const { url } = await getPaymentUrl({
-                                          data: { sessionId: m.stripe_session_id },
-                                        });
-                                        if (url) {
-                                          await navigator.clipboard.writeText(url);
-                                          toast.success("Link copied");
-                                        }
-                                      }}
-                                      className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-muted"
-                                    >
-                                      <Copy className="w-3 h-3" /> Copy link
-                                    </button>
-                                    <button
-                                      onClick={async () => {
-                                        const { url } = await getPaymentUrl({
-                                          data: { sessionId: m.stripe_session_id },
-                                        });
-                                        if (url) {
-                                          window.location.href = paymentLinkMailto(b, url);
-                                        } else {
-                                          toast.error("Payment link not available");
-                                        }
-                                      }}
-                                      className="inline-flex items-center gap-1 rounded-md bg-primary text-primary-foreground px-2 py-1 text-xs hover:bg-primary/90"
-                                    >
-                                      <Mail className="w-3 h-3" /> Email link
-                                    </button>
-                                  </>
-                                )}
-                              {m.status !== "applied" && m.payment_status === "paid" && (
-                                <button
-                                  onClick={() => applyWithoutPayment(m.id)}
-                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 text-white px-2 py-1 text-xs hover:bg-emerald-700"
-                                >
-                                  <Check className="w-3 h-3" /> Apply
-                                </button>
-                              )}
-                              {m.status !== "applied" && m.difference_cents <= 0 && (
-                                <button
-                                  onClick={() => waiveAndApply(m.id)}
-                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 text-white px-2 py-1 text-xs hover:bg-emerald-700"
-                                >
-                                  <Check className="w-3 h-3" /> Apply free
-                                </button>
-                              )}
-                            </div>
+                            {b.email}
+                          </button>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Phone</dt>
+                        <dd className="font-medium text-foreground">
+                          {b.phone ? (
+                            <a href={`tel:${b.phone}`} className="hover:underline">
+                              {b.phone}
+                            </a>
+                          ) : (
+                            "Not given"
+                          )}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Tour date</dt>
+                        <dd className="font-medium text-foreground">
+                          {b.travel_date
+                            ? tourDay(b.travel_date, {
+                                weekday: "long",
+                                day: "numeric",
+                                month: "long",
+                                year: "numeric",
+                              })
+                            : "Not chosen"}
+                          {b.option_duration_label ? `, ${b.option_duration_label}` : ""}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Reference</dt>
+                        <dd>
+                          <button
+                            type="button"
+                            title="Copy reference"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(b.booking_reference || b.id);
+                              toast.success("Booking reference copied");
+                            }}
+                            className="font-medium text-foreground hover:underline"
+                          >
+                            {b.booking_reference || `#${b.id.slice(0, 8).toUpperCase()}`}
+                          </button>
+                        </dd>
+                      </div>
+                      {l && l.totalCents > 0 && (
+                        <div>
+                          <dt className="text-xs text-muted-foreground">Payment</dt>
+                          <dd className="font-medium text-foreground">
+                            {euro(l.paidCents)} paid of {euro(l.totalCents)}
+                          </dd>
+                        </div>
+                      )}
+                      {Number(b.tip_cents || 0) > 0 && (
+                        <div>
+                          <dt className="text-xs text-muted-foreground">Guide tip</dt>
+                          <dd className="font-medium text-foreground">
+                            {euro(Number(b.tip_cents))}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+
+                    {b.tour_slug === "custom" &&
+                      Array.isArray(b.custom_selections) &&
+                      b.custom_selections.length > 0 && (
+                        <div className="rounded-md border border-primary/20 bg-primary/5 p-3 mb-4">
+                          <p className="text-xs first-letter:uppercase text-primary font-semibold mb-2">
+                            Custom tour selections
+                            {b.payment_status && (
+                              <span className="ml-2 normal-case tracking-normal text-muted-foreground font-normal">
+                                ·{" "}
+                                {b.payment_status === "request"
+                                  ? "Quote request"
+                                  : `Payment: ${b.payment_status}`}
+                              </span>
+                            )}
+                          </p>
+                          <div className="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                            {CAT_ORDER.flatMap((cat) => {
+                              const items = b.custom_selections!.filter((s) => s.category === cat);
+                              if (items.length === 0) return [];
+                              return [
+                                <div key={cat} className="col-span-full mt-1 first:mt-0">
+                                  <p className="text-xs first-letter:uppercase text-muted-foreground">
+                                    {CAT_LABEL[cat] ?? cat}
+                                  </p>
+                                </div>,
+                                ...items.map((s) => (
+                                  <div key={s.id} className="flex justify-between gap-3 pl-1">
+                                    <span className="text-foreground">{s.name}</span>
+                                    <span className="text-muted-foreground tabular-nums">
+                                      {s.price_cents === 0
+                                        ? "—"
+                                        : `€${(s.price_cents / 100).toFixed(0)}`}
+                                    </span>
+                                  </div>
+                                )),
+                              ];
+                            })}
                           </div>
-                        ))}
+                        </div>
+                      )}
+
+                    {b.notes && (
+                      <div className="rounded-md bg-muted/40 border border-border p-3 text-sm text-foreground mb-4 whitespace-pre-wrap">
+                        {b.notes}
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      <BookingActions
+                        booking={b}
+                        dueCents={ledgers[b.id]?.dueCents ?? 0}
+                        waLink={waLink(b)}
+                        reviewWaLink={reviewRequestWa(b)}
+                        emailTemplates={emailTemplates as any}
+                        sendingKey={sendingKey}
+                        onEmail={(key, label) => sendDirect(b, key, label)}
+                        canRequestPayment={
+                          b.total_estimate != null &&
+                          b.total_estimate > 0 &&
+                          b.payment_status !== "paid" &&
+                          b.status !== "cancelled"
+                        }
+                        onTogglePayment={() => setShowPay((s) => ({ ...s, [b.id]: !s[b.id] }))}
+                        onCopyMessage={() => {
+                          navigator.clipboard?.writeText(customerMessage(b));
+                          toast.success("Message copied");
+                        }}
+                        onCopyLink={() => {
+                          navigator.clipboard?.writeText(
+                            `${window.location.origin}/booking/manage`,
+                          );
+                          toast.success("Booking link copied");
+                        }}
+                        onEdit={() => {
+                          setEditOpen(true);
+                        }}
+                        onDelete={() => remove(b.id)}
+                      />
+
+                      {showPay[b.id] && b.total_estimate != null && b.total_estimate > 0 && (
+                        <div className="rounded-lg border border-border bg-muted/40 p-3">
+                          <p className="text-xs font-semibold mb-2">Send payment request</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {[20, 50, 70, 100].map((percent) => {
+                              const selected = (paymentPercent[b.id] ?? 20) === percent;
+                              return (
+                                <button
+                                  key={percent}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  onClick={() =>
+                                    setPaymentPercent((current) => ({
+                                      ...current,
+                                      [b.id]: percent,
+                                    }))
+                                  }
+                                  className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
+                                    selected
+                                      ? "border-primary bg-primary text-primary-foreground"
+                                      : "border-border bg-background hover:border-primary"
+                                  }`}
+                                >
+                                  {percent === 100 ? "Full amount" : `${percent}%`}
+                                </button>
+                              );
+                            })}
+                            <span className="text-xs text-muted-foreground">
+                              €
+                              {((b.total_estimate * (paymentPercent[b.id] ?? 20)) / 100).toFixed(2)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => sendPaymentRequest(b)}
+                              disabled={sendingKey === `${b.id}:payment_request`}
+                              className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-2 text-xs font-semibold text-background disabled:opacity-50"
+                            >
+                              {sendingKey === `${b.id}:payment_request` ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Mail className="w-4 h-4" />
+                              )}
+                              Email request
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                          Status
+                          <select
+                            value={b.status}
+                            onChange={(e) => updateStatus(b.id, e.target.value)}
+                            className="h-9 rounded-lg border px-3 text-sm"
+                          >
+                            {[...new Set<string>([...STATUSES, b.status])].map((s) => (
+                              <option key={s} value={s}>
+                                {STATUS_LABEL[s] ?? s}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {l?.dueCents > 0 && (
+                          <Link
+                            to="/admin/reconciliation"
+                            className="inline-flex h-9 items-center rounded-lg border border-amber-300 bg-amber-50 px-3 text-sm font-medium text-amber-900 hover:bg-amber-100"
+                          >
+                            Settle {euro(l.dueCents)}
+                          </Link>
+                        )}
                       </div>
                     </div>
-                  )}
-                </div>
-              )}
-            </article>
-          ))}
+
+                    {expandedId === b.id && (
+                      <BookingOpsPanel booking={b as any} ledger={ledgers[b.id]} />
+                    )}
+
+                    <details
+                      open={editOpen}
+                      onToggle={(e) => setEditOpen(e.currentTarget.open)}
+                      className={fold}
+                    >
+                      <summary className={foldTitle}>
+                        Edit details, email the guest, refund or cancel
+                        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+                      </summary>
+                      <BookingManagePanel booking={b} />
+                    </details>
+
+                    <details className={fold}>
+                      <summary className={foldTitle}>
+                        Charge for extra guests or time
+                        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="pt-2">
+                        <div className="grid sm:grid-cols-2 gap-4 mb-4">
+                          <div>
+                            <label className="block text-xs text-muted-foreground mb-1">
+                              New guest count
+                            </label>
+                            <input
+                              type="number"
+                              min={1}
+                              max={20}
+                              value={editGuests}
+                              onChange={(e) =>
+                                setEditGuests(e.target.value === "" ? "" : Number(e.target.value))
+                              }
+                              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs text-muted-foreground mb-1">
+                              New total amount (€)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              value={editAmount}
+                              onChange={(e) =>
+                                setEditAmount(e.target.value === "" ? "" : Number(e.target.value))
+                              }
+                              placeholder="Leave blank to auto-calculate"
+                              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="block text-xs text-muted-foreground mb-1">Note</label>
+                            <input
+                              value={editNote}
+                              onChange={(e) => setEditNote(e.target.value)}
+                              placeholder="Reason for change"
+                              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 mb-6">
+                          <button
+                            onClick={() => generatePaymentLink(b, "add_guests")}
+                            disabled={generating}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
+                          >
+                            {generating ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                            Link for extra guests
+                          </button>
+                          <button
+                            onClick={() => generatePaymentLink(b, "extend_duration")}
+                            disabled={generating || typeof editAmount !== "number"}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-white text-foreground px-3 py-2 text-sm font-semibold hover:bg-accent disabled:opacity-50"
+                          >
+                            {generating ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Clock className="w-4 h-4" />
+                            )}
+                            Link for extra time
+                          </button>
+                          <button
+                            onClick={() => generatePaymentLink(b, "admin_adjustment")}
+                            disabled={generating || typeof editAmount !== "number"}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50"
+                          >
+                            Custom adjustment
+                          </button>
+                        </div>
+
+                        {modifications.length > 0 && (
+                          <div>
+                            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-3">
+                              Change history
+                            </p>
+                            <div className="space-y-2">
+                              {modifications.map((m: any) => (
+                                <div
+                                  key={m.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/30 p-3 text-sm"
+                                >
+                                  <div>
+                                    <p className="font-medium capitalize">
+                                      {m.change_type.replace(/_/g, " ")}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                      Diff: €{(m.difference_cents / 100).toFixed(2)} · Status:{" "}
+                                      {m.status} · Payment: {m.payment_status}
+                                    </p>
+                                    {m.notes && (
+                                      <p className="text-xs text-muted-foreground mt-1">
+                                        {m.notes}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {m.status !== "applied" &&
+                                      m.payment_status === "pending" &&
+                                      m.difference_cents > 0 &&
+                                      m.stripe_session_id && (
+                                        <>
+                                          <button
+                                            onClick={async () => {
+                                              const { url } = await getPaymentUrl({
+                                                data: { sessionId: m.stripe_session_id },
+                                              });
+                                              if (url) {
+                                                await navigator.clipboard.writeText(url);
+                                                toast.success("Link copied");
+                                              }
+                                            }}
+                                            className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-muted"
+                                          >
+                                            <Copy className="w-3 h-3" /> Copy link
+                                          </button>
+                                          <button
+                                            onClick={async () => {
+                                              const { url } = await getPaymentUrl({
+                                                data: { sessionId: m.stripe_session_id },
+                                              });
+                                              if (url) {
+                                                window.location.href = paymentLinkMailto(b, url);
+                                              } else {
+                                                toast.error("Payment link not available");
+                                              }
+                                            }}
+                                            className="inline-flex items-center gap-1 rounded-md bg-primary text-primary-foreground px-2 py-1 text-xs hover:bg-primary/90"
+                                          >
+                                            <Mail className="w-3 h-3" /> Email link
+                                          </button>
+                                        </>
+                                      )}
+                                    {m.status !== "applied" && m.payment_status === "paid" && (
+                                      <button
+                                        onClick={() => applyWithoutPayment(m.id)}
+                                        className="inline-flex items-center gap-1 rounded-md bg-primary text-white px-2 py-1 text-xs hover:bg-primary/90"
+                                      >
+                                        <Check className="w-3 h-3" /> Apply
+                                      </button>
+                                    )}
+                                    {m.status !== "applied" && m.difference_cents <= 0 && (
+                                      <button
+                                        onClick={() => waiveAndApply(m.id)}
+                                        className="inline-flex items-center gap-1 rounded-md bg-primary text-white px-2 py-1 text-xs hover:bg-primary/90"
+                                      >
+                                        <Check className="w-3 h-3" /> Apply free
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                    <div className="mt-3">
+                      <GuestMessageHistory bookingId={b.id} />
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </AdminShell>

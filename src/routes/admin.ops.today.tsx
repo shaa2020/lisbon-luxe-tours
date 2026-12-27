@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminShell, AdminStats } from "@/components/admin/AdminShell";
 import { OpsPage } from "@/components/admin/ops/OpsNav";
 import { adminAssignBooking } from "@/lib/payments-admin.functions";
 import {
@@ -122,12 +122,14 @@ function Page() {
           />
         }
       >
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-          <Stat label="Tours" value={String(live.length)} />
-          <Stat label="Guests" value={String(guests)} />
-          <Stat label="Value" value={euro(value)} />
-          <Stat label="Still owed" value={euro(due)} />
-        </div>
+        <AdminStats
+          items={[
+            { label: "Tours", value: live.length },
+            { label: "Guests", value: guests },
+            { label: "Total value", value: euro(value) },
+            { label: "Still owed", value: euro(due), tone: due > 0 ? "warn" : undefined },
+          ]}
+        />
 
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
@@ -155,12 +157,12 @@ function Page() {
                         {l && (
                           <>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${tourStageClass(l.tourStage)}`}
+                              className={`px-2 py-0.5 rounded-full text-xs font-bold border ${tourStageClass(l.tourStage)}`}
                             >
                               {TOUR_STAGE_LABEL[l.tourStage]}
                             </span>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${paymentStateClass(l.paymentState)}`}
+                              className={`px-2 py-0.5 rounded-full text-xs font-bold border ${paymentStateClass(l.paymentState)}`}
                             >
                               {PAYMENT_STATE_LABEL[l.paymentState]}
                             </span>
@@ -183,6 +185,7 @@ function Page() {
                     </div>
                     <Link
                       to="/admin/bookings"
+                      search={{ open: b.id }}
                       className="text-xs rounded-md border border-border px-3 py-1.5 hover:bg-accent"
                     >
                       Open booking
@@ -220,7 +223,7 @@ function Page() {
                         onClick={() => save(b.id, { tour_status: s })}
                         className={`px-3 py-1.5 rounded-md text-xs border ${
                           (b.tour_status || "upcoming") === s
-                            ? "bg-emerald-600 text-white border-emerald-600"
+                            ? "bg-primary text-white border-primary"
                             : "border-border hover:bg-accent"
                         }`}
                       >
@@ -245,14 +248,5 @@ function Page() {
         )}
       </OpsPage>
     </AdminShell>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-      <p className="font-display font-bold text-xl mt-1">{value}</p>
-    </div>
   );
 }

@@ -280,8 +280,7 @@ function AdminSettings() {
   return (
     <AdminShell requires="settings.manage">
       <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">Configuration</p>
-        <h1 className="text-3xl font-display font-bold">Settings</h1>
+        <h1 className="admin-title">Settings</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Everything about how the website looks, charges and takes payments.
         </p>
@@ -540,7 +539,7 @@ function AdminSettings() {
               }
               className={input}
             />
-            <span className="block text-[11px] text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               Added to the total when guests opt in. Set to 0 to hide the option.
             </span>
           </label>
@@ -556,7 +555,7 @@ function AdminSettings() {
               }
               className={input}
             />
-            <span className="block text-[11px] text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               Controls the live availability shown on tour pages.
             </span>
           </label>
@@ -573,7 +572,7 @@ function AdminSettings() {
               }
               className={input}
             />
-            <span className="block text-[11px] text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               Guests can't book or pay online for a tour starting sooner than this; they're sent to WhatsApp instead. Set to 0 to turn off.
             </span>
           </label>
@@ -588,13 +587,13 @@ function AdminSettings() {
                 Automatic group discounts (per-person tours only)
               </span>
             </label>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Larger groups get a percentage off the per-person price automatically. The highest
               matching tier wins.
             </p>
             {biz.group_discount_tiers.map((t, i) => (
               <div key={i} className="flex items-center gap-2">
-                <span className="text-[11px] text-muted-foreground">From</span>
+                <span className="text-xs text-muted-foreground">From</span>
                 <input
                   type="number"
                   min={2}
@@ -609,7 +608,7 @@ function AdminSettings() {
                   }
                   className={`${input} w-20`}
                 />
-                <span className="text-[11px] text-muted-foreground">guests →</span>
+                <span className="text-xs text-muted-foreground">guests →</span>
                 <input
                   type="number"
                   min={0}
@@ -625,7 +624,7 @@ function AdminSettings() {
                   }
                   className={`${input} w-20`}
                 />
-                <span className="text-[11px] text-muted-foreground">% off</span>
+                <span className="text-xs text-muted-foreground">% off</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -634,7 +633,7 @@ function AdminSettings() {
                       group_discount_tiers: b.group_discount_tiers.filter((_, j) => j !== i),
                     }))
                   }
-                  className="text-[11px] text-destructive underline"
+                  className="text-xs text-destructive underline"
                 >
                   Remove
                 </button>
@@ -654,14 +653,14 @@ function AdminSettings() {
             </button>
             {biz.group_discount_enabled && biz.group_discount_tiers.length > 0 && (
               <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
-                <p className="text-[11px] font-medium text-foreground">Example — €35 per person</p>
+                <p className="text-xs font-medium text-foreground">Example — €35 per person</p>
                 {[...biz.group_discount_tiers]
                   .sort((a, b) => a.min_guests - b.min_guests)
                   .map((t, i) => {
                     const gross = 35 * t.min_guests;
                     const net = gross * (1 - (t.percent || 0) / 100);
                     return (
-                      <p key={i} className="text-[11px] text-muted-foreground">
+                      <p key={i} className="text-xs text-muted-foreground">
                         {t.min_guests}+ guests → {t.percent}% off · {t.min_guests} guests pay €
                         {net.toFixed(2)} instead of €{gross.toFixed(2)}
                       </p>
@@ -813,7 +812,7 @@ function AdminSettings() {
               className={input}
               placeholder="https://g.page/r/…/review"
             />
-            <span className="block text-[11px] text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               Paste any text containing a Google review URL — it will be cleaned automatically.
             </span>
           </label>
@@ -942,7 +941,7 @@ function GatewayKeyForm({
   return (
     <div className="rounded-lg border border-border/70 bg-muted/30 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold text-foreground">
+        <p className="text-xs font-semibold text-foreground">
           {mode === "live" ? "Live" : "Test"} keys
           {savedFields.length > 0 && (
             <span className="ml-1 font-normal text-muted-foreground">· {savedFields.length} saved</span>
@@ -951,7 +950,7 @@ function GatewayKeyForm({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="text-[11px] font-semibold text-primary underline underline-offset-2"
+          className="text-xs font-semibold text-primary underline underline-offset-2"
         >
           {open ? "Close" : savedFields.length ? "Replace keys" : "Add keys"}
         </button>
@@ -961,7 +960,7 @@ function GatewayKeyForm({
         <div className="space-y-2">
           {fields.map((f) => (
             <label key={f.key} className="block space-y-1">
-              <span className="text-[11px] font-medium text-foreground">
+              <span className="text-xs font-medium text-foreground">
                 {f.label}
                 {savedFields.includes(f.key) && (
                   <span className="ml-1 text-emerald-600">· saved</span>
@@ -975,7 +974,7 @@ function GatewayKeyForm({
                 onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
                 className={input}
               />
-              <span className="block text-[10px] text-muted-foreground">{f.help}</span>
+              <span className="block text-xs text-muted-foreground">{f.help}</span>
             </label>
           ))}
           <div className="flex flex-wrap gap-2">
@@ -1113,11 +1112,11 @@ function PaymentsSettings({
                       </span>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-foreground truncate">{g.label}</p>
-                        <p className="text-[11px] text-muted-foreground">{meta.keys}</p>
+                        <p className="text-xs text-muted-foreground">{meta.keys}</p>
                       </div>
                     </div>
                     {g.is_active && (
-                      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
+                      <span className="shrink-0 text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
                         Active
                       </span>
                     )}
@@ -1132,7 +1131,7 @@ function PaymentsSettings({
                           key={m}
                           type="button"
                           onClick={() => setMode(g, m)}
-                          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold border transition ${
+                          className={`rounded-md px-2.5 py-1 text-xs font-semibold border transition ${
                             g.mode === m
                               ? "bg-foreground text-background border-foreground"
                               : "border-border text-muted-foreground hover:text-foreground"
@@ -1142,7 +1141,7 @@ function PaymentsSettings({
                         </button>
                       ))}
                       <span
-                        className={`inline-flex items-center gap-1 text-[11px] ${
+                        className={`inline-flex items-center gap-1 text-xs ${
                           credOk ? "text-emerald-600" : "text-amber-600"
                         }`}
                       >
@@ -1153,7 +1152,7 @@ function PaymentsSettings({
                   )}
 
                   {g.last_check_message && (
-                    <p className={`text-[11px] ${g.last_check_ok ? "text-emerald-600" : "text-destructive"}`}>
+                    <p className={`text-xs ${g.last_check_ok ? "text-emerald-600" : "text-destructive"}`}>
                       {g.last_check_message}
                     </p>
                   )}
@@ -1209,7 +1208,7 @@ function PaymentsSettings({
             })}
           </div>
         )}
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Keys you save here are encrypted on the server and never shown again — only whether they are present. Each
           mode (test / live) keeps its own set of keys.
         </p>

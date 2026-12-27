@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Ship, RefreshCw, Plus, Trash2, Pencil, Users, MessageCircle, AlertTriangle } from "lucide-react";
+import { RefreshCw, Plus, Trash2, Pencil, Users, MessageCircle, AlertTriangle } from "lucide-react";
 import { AdminCard } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -110,15 +110,16 @@ export function CruiseArrivals() {
     <AdminCard className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <Ship className="h-5 w-5 text-primary" strokeWidth={1.75} />
-          <h2 className="font-semibold">Lisbon cruise arrivals</h2>
+                    <h2 className="text-base">Cruise ships</h2>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="outline" onClick={() => setForm(empty(today))}>
-            <Plus className="h-4 w-4" /> Add
+            <Plus className="h-4 w-4" />
+            <span className="sr-only">Add a ship</span>
           </Button>
           <Button size="sm" variant="outline" onClick={doRefresh} disabled={busy}>
-            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} /> Refresh
+            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
+            <span className="sr-only">Refresh the schedule</span>
           </Button>
         </div>
       </div>
@@ -126,7 +127,7 @@ export function CruiseArrivals() {
       {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
       {error && <p className="text-sm text-destructive">{(error as Error).message}</p>}
       {!isLoading && !error && days.length === 0 && (
-        <p className="text-sm text-muted-foreground">No ships in the next 14 days yet. Press Refresh to load the published schedule.</p>
+        <p className="text-sm text-muted-foreground">No ships in the next 14 days yet. Refresh to load the published schedule.</p>
       )}
 
       <div className="space-y-3">

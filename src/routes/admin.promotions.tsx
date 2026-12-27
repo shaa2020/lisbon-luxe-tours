@@ -92,7 +92,7 @@ function AdminPromotions() {
       <div className="space-y-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-2">
+            <h1 className="admin-title flex items-center gap-2">
               <Megaphone className="w-5 h-5 text-primary" /> Promotions
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -120,12 +120,12 @@ function AdminPromotions() {
                       set("design", d.id);
                       setGallery(false);
                     }}
-                    className="text-xs font-semibold uppercase tracking-wide text-primary"
+                    className="text-xs font-semibold first-letter:uppercase text-primary"
                   >
                     Use design
                   </button>
                 </div>
-                <div className="overflow-hidden rounded-lg border border-border bg-white">
+                <div className="site-preview overflow-hidden rounded-lg border border-border bg-white">
                   <PromoView p={{ ...previewPromo, design: d.id }} preview />
                 </div>
               </div>
@@ -317,7 +317,7 @@ function AdminPromotions() {
               <p className="mb-3 flex items-center gap-2 text-sm font-medium">
                 <Eye className="w-4 h-4" /> Live preview
               </p>
-              <div className="overflow-hidden rounded-lg border border-border bg-white">
+              <div className="site-preview overflow-hidden rounded-lg border border-border bg-white">
                 <PromoView p={previewPromo} preview />
               </div>
             </section>
@@ -337,7 +337,7 @@ function AdminPromotions() {
                       <div className="min-w-0">
                         <p className="font-medium flex items-center gap-2">
                           {p.name}
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${STATUS_STYLE[s]}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${STATUS_STYLE[s]}`}>
                             {s}
                           </span>
                         </p>
@@ -346,7 +346,7 @@ function AdminPromotions() {
                           {PLACEMENT_LABELS[p.placement]} · {TARGET_LABELS[p.target]}
                         </p>
                         <p className="mt-1 text-sm truncate">{p.headline}</p>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {st ? `${st.impression} views · ${st.cta_click} clicks · ${st.code_copy} code copies` : "No data yet"}
                         </p>
                       </div>

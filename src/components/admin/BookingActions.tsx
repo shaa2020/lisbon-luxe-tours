@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 
 const btn =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-input bg-background px-2 sm:px-3 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50";
 
 type Props = {
   booking: any;
@@ -71,13 +71,13 @@ export function BookingActions(p: Props) {
   const skip = new Set(["booking_confirmation", "tour_reminder", "review_request"]);
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+    <div className="grid grid-cols-[1.35fr_1fr_1fr] gap-2 sm:flex sm:flex-wrap">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className={btn} disabled={!p.booking.phone}>
             <MessageCircle className="h-4 w-4 text-emerald-600" strokeWidth={1.75} />
             <span className="truncate">WhatsApp</span>
-            <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+            <ChevronDown className="hidden h-3.5 w-3.5 opacity-60 sm:block" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
@@ -121,7 +121,7 @@ export function BookingActions(p: Props) {
           <button className={btn}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" strokeWidth={1.75} />}
             <span className="truncate">Email</span>
-            <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+            <ChevronDown className="hidden h-3.5 w-3.5 opacity-60 sm:block" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64 max-h-[60vh] overflow-y-auto">

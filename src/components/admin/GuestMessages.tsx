@@ -154,7 +154,7 @@ export function GuestMessageHistory({ bookingId }: { bookingId: string }) {
   const label = (k: string) => templates.find((t) => t.key === k)?.label ?? k;
   return (
     <div className="rounded-md border border-border p-3">
-      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold first-letter:uppercase text-muted-foreground">
         <History className="h-3.5 w-3.5" strokeWidth={1.75} /> Messages sent
       </p>
       {rows.length === 0 ? (

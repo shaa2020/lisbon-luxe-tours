@@ -148,7 +148,7 @@ function GuideTaxonomyPage() {
         <Link to="/admin/guide" className="text-xs text-muted-foreground hover:text-foreground">
           ← All articles
         </Link>
-        <h1 className="text-2xl font-display font-bold mt-1">Categories, tags & redirects</h1>
+        <h1 className="admin-title mt-1">Categories, tags & redirects</h1>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">

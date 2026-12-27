@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { AdminShell } from "@/components/admin/AdminShell";
+import { AdminShell, AdminStats } from "@/components/admin/AdminShell";
 import { OpsPage } from "@/components/admin/ops/OpsNav";
 import {
   opsAllPaymentsQuery,
@@ -83,12 +83,14 @@ function Page() {
           </div>
         }
       >
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-          <Stat label="Jobs today" value={String(todays.length)} />
-          <Stat label="Needs dispatch" value={String(unassigned.length)} />
-          <Stat label="Open requests" value={String(openRequests.length)} />
-          <Stat label="Outstanding" value={money(outstanding)} />
-        </div>
+        <AdminStats
+          items={[
+            { label: "Jobs today", value: todays.length },
+            { label: "Need a guide or vehicle", value: unassigned.length },
+            { label: "Open requests", value: openRequests.length },
+            { label: "Still owed", value: money(outstanding) },
+          ]}
+        />
 
         <div className="grid lg:grid-cols-2 gap-4">
           <Panel
@@ -129,7 +131,7 @@ function Page() {
               <div key={v.id} className="flex items-center justify-between py-2 text-sm">
                 <span>{v.name}</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusTone[v.status] ?? "bg-muted"}`}
+                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${statusTone[v.status] ?? "bg-muted"}`}
                 >
                   {v.status}
                 </span>
@@ -139,15 +141,6 @@ function Page() {
         </div>
       </OpsPage>
     </AdminShell>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-      <p className="font-display font-bold text-2xl mt-1">{value}</p>
-    </div>
   );
 }
 
@@ -208,7 +201,7 @@ function JobRow({
         <span className="block text-xs text-muted-foreground truncate">{sub}</span>
       </span>
       <span
-        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusTone[status] ?? "bg-muted"}`}
+        className={`px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${statusTone[status] ?? "bg-muted"}`}
       >
         {status}
       </span>

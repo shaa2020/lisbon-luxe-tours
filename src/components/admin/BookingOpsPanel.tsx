@@ -166,13 +166,13 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
   return (
     <div className="mt-5 pt-5 border-t border-border space-y-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-          Operations
+        <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-3">
+          Guide, vehicle and pickup
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-border bg-muted/30 p-3">
             <div className="flex items-center justify-between mb-1">
-              <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+              <p className="flex items-center gap-1.5 text-xs first-letter:uppercase text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5" /> Pickup
               </p>
               {!editPickup && (
@@ -266,7 +266,7 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
           </div>
 
           <div>
-            <label className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
+            <label className="flex items-center gap-1.5 text-xs first-letter:uppercase text-muted-foreground mb-1">
               <User className="w-3.5 h-3.5" /> Guide
             </label>
             <select
@@ -286,7 +286,7 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
           </div>
 
           <div>
-            <label className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
+            <label className="flex items-center gap-1.5 text-xs first-letter:uppercase text-muted-foreground mb-1">
               <Car className="w-3.5 h-3.5" /> Vehicle
             </label>
             <select
@@ -316,7 +316,7 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
                 onClick={() => save({ tour_status: s })}
                 className={`px-3 py-1.5 rounded-md text-xs border transition-colors ${
                   active
-                    ? "bg-emerald-600 text-white border-emerald-600"
+                    ? "bg-primary text-white border-primary"
                     : "border-border hover:bg-accent"
                 }`}
               >
@@ -329,7 +329,7 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
 
       <div>
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
             Payments
             {ledger ? (
               <span className="ml-2 normal-case tracking-normal text-foreground">
@@ -370,7 +370,7 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {PAYMENT_METHODS.find((m) => m.value === form.method)?.hint}
               </p>
             </div>
@@ -393,7 +393,7 @@ export function BookingOpsPanel({ booking, ledger }: { booking: B; ledger?: Book
               <button
                 onClick={submitPayment}
                 disabled={busy}
-                className="shrink-0 rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                className="shrink-0 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
               >
                 {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save"}
               </button>

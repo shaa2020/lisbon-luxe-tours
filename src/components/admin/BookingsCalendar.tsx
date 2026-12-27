@@ -126,27 +126,28 @@ export function BookingsCalendar({
         }`}
       >
         <span
-          className={`text-[11px] font-semibold ${isToday ? "text-primary" : "text-muted-foreground"}`}
+          className={`text-xs font-semibold ${isToday ? "text-primary" : "text-muted-foreground"}`}
         >
           {Number(k.slice(-2))}
         </span>
         {list.length > 0 && (
           <>
-            <span className="mt-1 inline-flex w-fit items-center rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-              {list.length} · {guests}p
+            <span className="mt-1 inline-flex w-fit items-center rounded-full bg-primary/15 px-1.5 py-0.5 text-xs font-semibold text-primary">
+              {list.length}
+              <span className="ml-1 max-sm:sr-only">{list.length === 1 ? "tour" : "tours"}, {guests} guests</span>
             </span>
             {!compact && (
               <span className="mt-1 space-y-0.5">
                 {list.slice(0, 2).map((b) => (
                   <span
                     key={b.id}
-                    className="block truncate rounded bg-muted px-1 py-0.5 text-[10px] text-foreground"
+                    className="block truncate rounded bg-muted px-1 py-0.5 text-xs text-foreground"
                   >
                     {(b.travel_time || "").slice(0, 5)} {b.customer_name}
                   </span>
                 ))}
                 {list.length > 2 && (
-                  <span className="block text-[10px] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     +{list.length - 2} more
                   </span>
                 )}
@@ -211,7 +212,7 @@ export function BookingsCalendar({
 
       {view !== "day" && (
         <>
-          <div className="mb-1 grid grid-cols-7 gap-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <div className="mb-1 grid grid-cols-7 gap-1 text-xs first-letter:uppercase text-muted-foreground">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
               <div key={d} className="py-1 text-center">
                 <span className="sm:hidden">{d.slice(0, 1)}</span>
@@ -232,7 +233,7 @@ export function BookingsCalendar({
       )}
 
       <div className="mt-4 border-t border-border pt-3">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="mb-2 text-xs font-semibold first-letter:uppercase text-muted-foreground">
           {fromKey(selected).toLocaleDateString(undefined, {
             weekday: "long",
             day: "numeric",
@@ -273,12 +274,12 @@ export function BookingsCalendar({
                   {l && (
                     <>
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${tourStageClass(l.tourStage)}`}
+                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold first-letter:uppercase ${tourStageClass(l.tourStage)}`}
                       >
                         {TOUR_STAGE_LABEL[l.tourStage]}
                       </span>
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${paymentStateClass(l.paymentState)}`}
+                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold first-letter:uppercase ${paymentStateClass(l.paymentState)}`}
                       >
                         {PAYMENT_STATE_LABEL[l.paymentState]}
                       </span>

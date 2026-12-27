@@ -99,7 +99,6 @@ function ApiBody() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Integrations"
         title="API keys"
         description="Server-to-server access for WhatsApp automations, n8n workflows and AI agents."
       />
@@ -154,7 +153,7 @@ function ApiBody() {
                       onClick={() =>
                         setScopes((prev) => (on ? prev.filter((s) => s !== scope) : [...prev, scope]))
                       }
-                      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition ${
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                         on
                           ? "border-primary bg-primary/10 text-primary"
                           : "border-border text-muted-foreground hover:border-primary/40"
@@ -193,7 +192,7 @@ function ApiBody() {
                       <p className="flex items-center gap-2 text-sm font-semibold">
                         {k.name}
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                             k.active ? "bg-emerald-100 text-emerald-700" : "bg-muted text-muted-foreground"
                           }`}
                         >
@@ -206,7 +205,7 @@ function ApiBody() {
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {k.scopes.map((s) => (
-                          <span key={s} className="rounded bg-muted px-1.5 py-0.5 text-[10px]">
+                          <span key={s} className="rounded bg-muted px-1.5 py-0.5 text-xs">
                             {s}
                           </span>
                         ))}

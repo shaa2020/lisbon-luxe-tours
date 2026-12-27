@@ -51,9 +51,9 @@ function AdminBlogPage() {
 
   return (
     <AdminShell requires="content.manage">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-display font-bold">Journal</h1>
+          <h1 className="admin-title">Journal</h1>
           <p className="text-sm text-muted-foreground">{data.length} stories</p>
         </div>
         <Link
@@ -73,8 +73,8 @@ function AdminBlogPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+          <table className="stack-table w-full text-sm">
+            <thead className="bg-muted/50 text-xs first-letter:uppercase text-muted-foreground">
               <tr>
                 <th className="text-left p-3">Post</th>
                 <th className="text-left p-3 hidden md:table-cell">Category</th>
@@ -89,7 +89,7 @@ function AdminBlogPage() {
                   <td className="p-3">
                     <div className="flex items-center gap-3">
                       {p.image_url ? (
-                        <img src={p.image_url} alt="" className="w-12 h-12 rounded object-cover" />
+                        <img src={p.image_url} alt="" className="w-12 h-12 shrink-0 rounded-md object-cover" />
                       ) : (
                         <div className="w-12 h-12 rounded bg-muted" />
                       )}
@@ -106,9 +106,9 @@ function AdminBlogPage() {
                   <td className="p-3">
                     <button
                       onClick={() => togglePublish(p.id, !p.published)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                         p.published
-                          ? "bg-primary/15 text-primary"
+                          ? "bg-emerald-50 text-emerald-800"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -120,13 +120,13 @@ function AdminBlogPage() {
                       <Link
                         to="/admin/blog/$id"
                         params={{ id: p.id }}
-                        className="px-2.5 py-1 text-xs rounded border border-border hover:bg-accent"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-border hover:bg-accent"
                       >
                         Edit
                       </Link>
                       <button
                         onClick={() => remove(p.id, p.title)}
-                        className="px-2.5 py-1 text-xs rounded border border-destructive/30 text-destructive hover:bg-destructive/10"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10"
                       >
                         Delete
                       </button>

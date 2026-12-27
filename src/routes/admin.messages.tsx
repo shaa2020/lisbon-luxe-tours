@@ -79,8 +79,7 @@ function MessagesInbox() {
   return (
     <AdminShell requires="messages.view">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">Inbox</p>
-        <h1 className="text-3xl font-display font-bold">Messages</h1>
+        <h1 className="admin-title">Messages</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Contact form submissions from your website.
         </p>
@@ -122,7 +121,7 @@ function MessagesInbox() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-display text-xl">{m.name}</h3>
                     <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${statusBadge(m.status)}`}
+                      className={`text-xs font-semibold first-letter:uppercase px-2 py-0.5 rounded-full border ${statusBadge(m.status)}`}
                     >
                       {m.status}
                     </span>

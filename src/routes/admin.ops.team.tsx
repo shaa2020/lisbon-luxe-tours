@@ -10,7 +10,7 @@ export const Route = createFileRoute("/admin/ops/team")({ component: Page });
 function Page() {
   return (
     <AdminShell requires="ops.manage">
-      <OpsPage title="Guides & drivers" description="Your team and who can be assigned to jobs.">
+      <OpsPage title="Guides and drivers" description="Your team and who can be assigned to jobs.">
         <GuideLinks />
         <ResourceManager
           table="ops_staff"

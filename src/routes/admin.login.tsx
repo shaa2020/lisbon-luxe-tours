@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useAdminTheme } from "@/lib/admin-theme";
 import { useSiteBrand } from "@/lib/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/login")({
 
 function AdminLoginPage() {
   const { user, isAdmin, loading, signIn } = useAuth();
+  useAdminTheme();
   const { brandName } = useSiteBrand();
   const navigate = useNavigate();
   const { redirect } = Route.useSearch();
@@ -77,52 +79,56 @@ function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm bg-card border border-border rounded-2xl p-8 shadow-sm">
-        <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">
-          ← Back to site
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 sm:p-8">
+        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
+          Back to website
         </Link>
-        <h1 className="font-display text-2xl font-bold text-foreground mt-4 mb-1">
-{brandName} Admin
-        </h1>
+        <h1 className="admin-title mb-1 mt-4">{brandName} admin</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Sign in to manage tours and stories.
+          Sign in to manage bookings, tours and guests.
         </p>
 
         {user && !isAdmin && (
-          <div className="mb-4 text-xs rounded-md border border-destructive/30 bg-destructive/10 text-destructive p-3">
+          <div className="mb-4 text-xs rounded-lg border border-destructive/30 bg-destructive/10 text-destructive p-3">
             Signed in as {user.email}, but this account is not an admin.
           </div>
         )}
 
-        <form onSubmit={onSubmit} className="space-y-3">
+        <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-foreground">Email</label>
+            <label htmlFor="email" className="text-sm font-medium text-foreground">
+              Email
+            </label>
             <input
+              id="email"
               type="email"
               required
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 w-full rounded-lg border border-border bg-background h-11 px-3 text-sm"
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-foreground">Password</label>
+            <label htmlFor="password" className="text-sm font-medium text-foreground">
+              Password
+            </label>
             <input
+              id="password"
               type="password"
               required
               minLength={6}
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              className="mt-1 w-full rounded-lg border border-border bg-background h-11 px-3 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-md bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
+            className="w-full rounded-lg bg-primary text-primary-foreground h-11 px-4 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
           >
             {busy ? "Please wait…" : "Sign in"}
           </button>
@@ -133,13 +139,14 @@ function AdminLoginPage() {
             type="button"
             onClick={sendReset}
             disabled={resetting}
-            className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
+            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50"
           >
             {resetting ? "Sending…" : "Forgot your password?"}
           </button>
           {resetSent && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              If {email} has an account, a reset link is on its way. It expires shortly — check spam too.
+            <p className="mt-2 text-sm text-muted-foreground">
+              If {email} has an account, a reset link is on its way. It expires soon, so check your
+              spam folder too.
             </p>
           )}
         </div>

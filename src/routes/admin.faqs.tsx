@@ -123,10 +123,7 @@ function FaqsAdmin() {
     <AdminShell requires="faqs.manage">
       <div className="mb-8 flex items-end justify-between flex-wrap gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">
-            Content
-          </p>
-          <h1 className="text-3xl font-display font-bold">FAQs</h1>
+          <h1 className="admin-title">FAQs</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Edit the questions and answers shown on your public FAQ page.
           </p>

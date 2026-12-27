@@ -14,7 +14,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { AdminShell, AdminPageHeader, AdminCard } from "@/components/admin/AdminShell";
+import { AdminShell, AdminStats, AdminPageHeader, AdminCard } from "@/components/admin/AdminShell";
 import {
   adminReconciliation,
   adminVerifyPaymentWithProvider,
@@ -164,9 +164,8 @@ function ReconciliationBody() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Money"
-        title="Payment reconciliation"
-        description="Every booking checked against every PayPal, Mollie, Stripe and manual payment — deposits, refunds and what's still owed."
+        title="Balances and cash"
+        description="What each guest has paid, online or in person, and what they still owe."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {RANGES.map((r) => (
@@ -207,24 +206,36 @@ function ReconciliationBody() {
         </AdminCard>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi label="Booked value" value={money(t?.bookedValueCents ?? 0)} tone="sky" note={`${t?.bookings ?? 0} bookings`} />
-            <Kpi label="Collected online" value={money(t?.onlineCents ?? 0)} tone="emerald" note="Confirmed by the provider" />
-            <Kpi label="Collected in person" value={money(t?.manualCents ?? 0)} tone="violet" note="Cash or card to a guide, bank, other" />
-            <Kpi label="Outstanding" value={money(t?.outstandingCents ?? 0)} tone="rose" note={`${money(t?.depositsOpenCents ?? 0)} of it deposit balances`} />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi label="Total paid" value={money(t?.collectedCents ?? 0)} tone="slate" note={`Refunded ${money(t?.refundedCents ?? 0)} · net ${money(t?.netCents ?? 0)}`} />
-            <Kpi label="Awaiting confirmation" value={money(t?.pendingCents ?? 0)} tone="slate" note="Started but never confirmed" />
-            <Kpi label="Fully settled" value={String(t?.fullySettled ?? 0)} tone="emerald" note={`${t?.partiallyPaid ?? 0} partly paid · ${t?.pendingBalance ?? 0} pending`} />
-            <Kpi
-              label="Discrepancies"
-              value={String(issueCount)}
-              tone={issueCount ? "rose" : "emerald"}
-              note={issueCount ? "Bookings needing a look" : "Everything balances"}
-            />
-          </div>
+          <AdminStats
+            items={[
+              { label: "Booked value", value: money(t?.bookedValueCents ?? 0), note: `${t?.bookings ?? 0} bookings` },
+              {
+                label: "Total paid",
+                value: money(t?.collectedCents ?? 0),
+                note: `Refunded ${money(t?.refundedCents ?? 0)}, net ${money(t?.netCents ?? 0)}`,
+              },
+              {
+                label: "Still owed",
+                value: money(t?.outstandingCents ?? 0),
+                note: `${money(t?.depositsOpenCents ?? 0)} of it after a deposit`,
+                tone: t?.outstandingCents ? "warn" : undefined,
+              },
+              {
+                label: "Need checking",
+                value: issueCount,
+                note: issueCount ? "Bookings that don't add up" : "Everything balances",
+                tone: issueCount ? "warn" : undefined,
+              },
+              { label: "Paid online", value: money(t?.onlineCents ?? 0), note: "Confirmed by the provider" },
+              { label: "Paid in person", value: money(t?.manualCents ?? 0), note: "Cash, card to a guide, bank" },
+              { label: "Awaiting confirmation", value: money(t?.pendingCents ?? 0), note: "Started, never confirmed" },
+              {
+                label: "Fully settled",
+                value: t?.fullySettled ?? 0,
+                note: `${t?.partiallyPaid ?? 0} partly paid, ${t?.pendingBalance ?? 0} pending`,
+              },
+            ]}
+          />
 
           <AdminCard className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -232,7 +243,7 @@ function ReconciliationBody() {
                 {(
                   [
                     ["all", "All bookings"],
-                    ["issues", `Discrepancies (${issueCount})`],
+                    ["issues", `Need checking (${issueCount})`],
                     ["pending_balance", "Pending balance"],
                     ["partially_paid", "Partially paid"],
                     ["fully_settled", "Fully settled"],
@@ -247,7 +258,7 @@ function ReconciliationBody() {
                     onClick={() => setFilter(key)}
                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       filter === key
-                        ? "bg-foreground text-background"
+                        ? "bg-primary text-primary-foreground"
                         : "border border-border text-muted-foreground hover:border-primary"
                     }`}
                   >
@@ -273,7 +284,7 @@ function ReconciliationBody() {
               <div className="flex flex-wrap gap-3">
                 {report.data.byProvider.map((p) => (
                   <div key={p.provider} className="rounded-xl border border-border px-4 py-3">
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground">{p.provider}</p>
+                    <p className="text-xs first-letter:uppercase text-muted-foreground">{p.provider.replace(/_/g, " ")}</p>
                     <p className="text-lg font-bold text-foreground">{money(p.collectedCents)}</p>
                     <p className="text-xs text-muted-foreground">{p.count} transactions</p>
                   </div>
@@ -348,34 +359,6 @@ function ReconciliationBody() {
   );
 }
 
-function Kpi({
-  label,
-  value,
-  note,
-  tone,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-  tone: "sky" | "emerald" | "amber" | "rose" | "slate" | "violet";
-}) {
-  const tones: Record<string, string> = {
-    sky: "bg-sky-50 border-sky-200 dark:bg-sky-950/30 dark:border-sky-900",
-    emerald: "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900",
-    amber: "bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900",
-    rose: "bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-900",
-    violet: "bg-violet-50 border-violet-200 dark:bg-violet-950/30 dark:border-violet-900",
-    slate: "bg-muted/50 border-border",
-  };
-  return (
-    <div className={`rounded-2xl border p-4 ${tones[tone]}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-foreground">{value}</p>
-      {note ? <p className="mt-0.5 text-xs text-muted-foreground">{note}</p> : null}
-    </div>
-  );
-}
-
 function BookingRow({
   b,
   expanded,
@@ -410,7 +393,7 @@ function BookingRow({
               )}
               {b.customerName || "Unnamed"}
               <span className="text-xs font-normal text-muted-foreground">{b.tourTitle || "—"}</span>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badge.cls}`}>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge.cls}`}>
                 {badge.label}
               </span>
             </p>
@@ -437,7 +420,7 @@ function BookingRow({
             {b.issues.map((i) => (
               <span
                 key={i}
-                className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
+                className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
               >
                 {ISSUE_LABELS[i]}
               </span>
@@ -461,7 +444,7 @@ function BookingRow({
                     <p className="font-medium text-foreground">
                       {p.provider} · {money(p.amountCents)}
                       <span
-                        className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${
                           p.status === "paid"
                             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
                             : p.status === "failed"
@@ -472,7 +455,7 @@ function BookingRow({
                         {p.status}
                       </span>
                     </p>
-                    <p className="truncate font-mono text-[11px] text-muted-foreground">
+                    <p className="truncate font-mono text-xs text-muted-foreground">
                       {p.reference || "no reference"} · {day(p.createdAt)}
                     </p>
                   </div>
@@ -513,7 +496,7 @@ function BookingRow({
           <SettlementList bookingId={b.bookingId} settlements={b.settlements} />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-[11px] text-muted-foreground">{b.bookingId}</p>
+            <p className="font-mono text-xs text-muted-foreground">{b.bookingId}</p>
             <button
               type="button"
               onClick={onSettle}
@@ -570,7 +553,7 @@ function SettlementList({
 
   return (
     <div className="mt-3 rounded-xl border border-border p-3">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+      <h3 className="mb-2 text-xs font-semibold first-letter:uppercase text-muted-foreground">
         Payments collected in person
       </h3>
       <div className="space-y-2">
@@ -582,7 +565,7 @@ function SettlementList({
                   {money(s.amountCents)} · {methodLabel(s.method)}
                   {s.collectedBy ? ` · collected by ${s.collectedBy}` : ""}
                 </p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {day(s.paidAt)}
                   {s.notes ? ` · ${s.notes}` : ""}
                 </p>
@@ -654,7 +637,7 @@ function SettlementList({
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">
+      <p className="mt-2 text-xs text-muted-foreground">
         Every change is kept in the activity log — booking {bookingId.slice(0, 8)}.
       </p>
     </div>
@@ -825,7 +808,7 @@ function SettleDialog({
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-muted/40 p-2">
-      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="text-xs first-letter:uppercase text-muted-foreground">{label}</p>
       <p className="text-sm font-bold text-foreground">{value}</p>
     </div>
   );
@@ -834,7 +817,7 @@ function Mini({ label, value }: { label: string; value: string }) {
 function Cell({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="text-right">
-      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="text-xs first-letter:uppercase text-muted-foreground">{label}</p>
       <p className={`font-semibold ${tone || "text-foreground"}`}>{value}</p>
     </div>
   );

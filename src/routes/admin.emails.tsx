@@ -76,7 +76,7 @@ function StatusBadge({ status }: { status: string }) {
   };
   return (
     <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${styles[normalized] ?? "border-border"}`}
+      className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold uppercase ${styles[normalized] ?? "border-border"}`}
     >
       {normalized === "pending" ? "queued" : normalized}
     </span>
@@ -188,10 +188,7 @@ function EmailsAdmin() {
   return (
     <AdminShell requires="emails.manage">
       <div className="mb-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-2">
-          Customer communications
-        </p>
-        <h1 className="text-3xl font-display font-bold">Email delivery</h1>
+        <h1 className="admin-title">Emails</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Monitor delivery, manage automation, and edit the messages guests receive.
         </p>
