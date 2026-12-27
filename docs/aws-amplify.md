@@ -37,3 +37,7 @@ The code uses these when set, and otherwise falls back to Lovable where `LOVABLE
 - Stripe (not in use): `STRIPE_LIVE_API_KEY` and `PAYMENTS_LIVE_WEBHOOK_SECRET`.
 
 Firecrawl research still needs Lovable. Password-reset and invite emails are sent by Supabase itself.
+
+## Staff reset and invite emails
+
+With `BREVO_API_KEY` (and `BREVO_SENDER`) or `RESEND_API_KEY` set, password-reset and team-invite emails are sent by the site itself (`src/lib/auth-email.server.ts`), so Supabase needs no SMTP settings. Links point at the live domain or the address in `SITE_URL`. Without an email key the login page says reset emails aren't connected. On Lovable the old route is unchanged.

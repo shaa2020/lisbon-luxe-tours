@@ -39,6 +39,13 @@ function SetPasswordPage() {
           /* handled by the session check below */
         }
       }
+      // Links we e-mail ourselves carry a one-time token instead.
+      const tokenHash = url.searchParams.get("token_hash");
+      const type = url.searchParams.get("type");
+      if (tokenHash && (type === "recovery" || type === "invite")) {
+        window.history.replaceState(null, "", url.pathname);
+        await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+      }
       const { data } = await supabase.auth.getSession();
       if (!active) return;
       setHasSession(Boolean(data.session));

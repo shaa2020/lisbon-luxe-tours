@@ -98,7 +98,16 @@ export const inviteTeamMember = createServerFn({ method: "POST" })
     const { data: existing } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
     let userId = existing?.users.find((u) => u.email?.toLowerCase() === data.email.toLowerCase())?.id;
 
-    if (!userId) {
+    const { ownAuthEmails, sendAuthLink } = await import("./auth-email.server");
+    if (ownAuthEmails()) {
+      userId =
+        (await sendAuthLink({
+          type: userId ? "recovery" : "invite",
+          email: data.email,
+          origin: data.origin,
+          fullName: data.fullName,
+        })) ?? undefined;
+    } else if (!userId) {
       const { data: invited, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
         data: { full_name: data.fullName ?? null },
         redirectTo,
@@ -199,6 +208,11 @@ export const sendTeamPasswordReset = createServerFn({ method: "POST" })
     await assertPermission(context, "team.manage");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    const { ownAuthEmails, sendAuthLink } = await import("./auth-email.server");
+    if (ownAuthEmails()) {
+      await sendAuthLink({ type: "recovery", email: data.email, origin: data.origin });
+      return { ok: true };
+    }
     const { error } = await supabaseAdmin.auth.resetPasswordForEmail(data.email, {
       redirectTo: `${safeOrigin(data.origin)}/admin/set-password`,
     });

@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { useSiteBrand } from "@/lib/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { requestPasswordReset } from "@/lib/password-reset.functions";
 
 export const Route = createFileRoute("/admin/login")({
   validateSearch: (s) => ({ redirect: (s.redirect as string) || "/admin" }),
@@ -22,21 +23,37 @@ function AdminLoginPage() {
   const [resetSent, setResetSent] = useState(false);
 
   const sendReset = async () => {
-    if (!email.trim()) {
-      toast.error("Enter your email address first.");
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      toast.error("Enter your full email address first, e.g. name@gmail.com.");
       return;
     }
     setResetting(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/admin/set-password`,
-    });
-    setResetting(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      const { status } = await requestPasswordReset({
+        data: { email: address, origin: window.location.origin },
+      });
+      if (status === "not_configured") {
+        toast.error("Reset emails aren't connected on this site yet.");
+        return;
+      }
+      if (status === "use_platform") {
+        const { error } = await supabase.auth.resetPasswordForEmail(address, {
+          redirectTo: `${window.location.origin}/admin/set-password`,
+        });
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+      }
+    } catch {
+      toast.error("Could not send the reset link. Please try again.");
       return;
+    } finally {
+      setResetting(false);
     }
     setResetSent(true);
-    toast.success("Reset link sent — check your inbox.");
+    toast.success("If that account exists, a reset link is on its way.");
   };
 
   useEffect(() => {
@@ -122,7 +139,7 @@ function AdminLoginPage() {
           </button>
           {resetSent && (
             <p className="mt-2 text-xs text-muted-foreground">
-              We emailed a reset link to {email}. It expires shortly — check spam too.
+              If {email} has an account, a reset link is on its way. It expires shortly — check spam too.
             </p>
           )}
         </div>
