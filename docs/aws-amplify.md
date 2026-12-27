@@ -10,7 +10,7 @@ Status: the build is ready. Nothing is deployed, and the live site and database 
 
 ## Server settings to enter in Amplify
 
-Set each with `aws amplifygen3 var set <NAME> --secret`. Never commit the values.
+Set each with `aws amplifygen3 var set <NAME> --secret`. Keep the default scope (`ALL`): with `--scope BACKEND` the website's server can't read the value. Never commit the values.
 
 - Database (required; the home page fails without them): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
 - Sessions and jobs: `GUIDE_SESSION_SECRET`, `CRON_SECRET`, `GATEWAY_SECRET_ENC_KEY`
