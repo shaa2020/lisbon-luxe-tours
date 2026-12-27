@@ -27,4 +27,4 @@ The source is a Lovable Cloud database. Its owner exports it in Lovable: More > 
 
 ## Still tied to Lovable
 
-These stop working away from Lovable until replaced: email sending, Stripe payments, the AI writers, Firecrawl, and the logo and social images under `/__l5e/assets-v1/`.
+These stop working away from Lovable until replaced: email sending, Stripe payments, the AI writers and Firecrawl. The logo and social images under `/__l5e/assets-v1/` are now copied into `public/`.
