@@ -4,9 +4,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Always use this bun version: Amplify's own (1.5.0) installs the packages in a
-# way that breaks the build. It goes outside the project because npm refuses this
-# package.json (its "overrides" clash with direct dependencies).
+# The build opens many files; use the highest limit this machine allows.
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
+
+# Use one fixed bun version, so builds do not change when Amplify updates its own.
+# It goes outside the project because npm refuses this package.json (its
+# "overrides" clash with direct dependencies).
 BUN_VERSION=1.4.5
 BUN_DIR="${TMPDIR:-/tmp}/amplify-bun-$BUN_VERSION"
 if [ ! -x "$BUN_DIR/node_modules/.bin/bun" ]; then

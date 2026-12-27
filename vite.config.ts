@@ -25,9 +25,18 @@ function cloudflareWorkersStub(): Plugin {
   };
 }
 
+// Amplify's build machine allows few open files, and Rollup reads up to 1000 at
+// once by default ("EMFILE: too many open files").
+function limitOpenFiles(): Plugin {
+  return {
+    name: "limit-open-files",
+    configEnvironment: () => ({ build: { rollupOptions: { maxParallelFileOps: 50 } } }),
+  };
+}
+
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
-  plugins: [mcpPlugin(), ...(isNodeBuild ? [cloudflareWorkersStub()] : [])],
+  plugins: [mcpPlugin(), ...(isNodeBuild ? [cloudflareWorkersStub(), limitOpenFiles()] : [])],
 });
