@@ -4,13 +4,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# npm/npx refuse this package.json (its "overrides" clash with direct
-# dependencies), so bun is installed outside the project.
-export PATH="${TMPDIR:-/tmp}/amplify-bun/node_modules/.bin:$PATH"
-command -v bun >/dev/null || (
-  mkdir -p "${TMPDIR:-/tmp}/amplify-bun" && cd "${TMPDIR:-/tmp}/amplify-bun" &&
-    npm install --no-save --no-audit --no-fund --prefix . bun@1.3
-)
+# Always use this bun version: Amplify's own (1.5.0) installs the packages in a
+# way that breaks the build. It goes outside the project because npm refuses this
+# package.json (its "overrides" clash with direct dependencies).
+BUN_VERSION=1.4.5
+BUN_DIR="${TMPDIR:-/tmp}/amplify-bun-$BUN_VERSION"
+if [ ! -x "$BUN_DIR/node_modules/.bin/bun" ]; then
+  mkdir -p "$BUN_DIR"
+  (cd "$BUN_DIR" && npm install --no-save --no-audit --no-fund --prefix . "bun@$BUN_VERSION")
+fi
+export PATH="$BUN_DIR/node_modules/.bin:$PATH"
+echo "bun $(bun --version)"
 
 case "${1:-}" in
   install)
