@@ -10,7 +10,7 @@ type BrandLogoProps = {
 export function BrandLogo({
   brandName,
   logoUrl,
-  imageHeightClassName = "h-8 lg:h-7 xl:h-8",
+  imageHeightClassName = "h-[22px]",
   className,
 }: BrandLogoProps) {
   const brand = useSiteBrand();
