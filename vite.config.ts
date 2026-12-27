@@ -1,6 +1,6 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
-import { loadEnv } from "vite";
+import { loadEnv, type Plugin } from "vite";
 
 // Load all env vars (including non-VITE_ server secrets like
 // SUPABASE_SERVICE_ROLE_KEY) into process.env for server routes only.
@@ -10,9 +10,24 @@ Object.assign(
   loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), ""),
 );
 
+// Outside Cloudflare (NITRO_PRESET=node-server, used for AWS Amplify) there is no
+// "cloudflare:workers" module. The MCP package only uses it as an optional
+// fallback for reading env vars, so an empty `env` is enough there.
+const isNodeBuild = process.env.NITRO_PRESET === "node-server";
+
+function cloudflareWorkersStub(): Plugin {
+  const id = "\0cloudflare-workers-stub";
+  return {
+    name: "cloudflare-workers-stub",
+    enforce: "pre",
+    resolveId: (source) => (source === "cloudflare:workers" ? id : null),
+    load: (loaded) => (loaded === id ? "export const env = {};" : null),
+  };
+}
+
 export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
-  plugins: [mcpPlugin()],
+  plugins: [mcpPlugin(), ...(isNodeBuild ? [cloudflareWorkersStub()] : [])],
 });

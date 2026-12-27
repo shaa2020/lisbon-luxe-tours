@@ -1,0 +1,9 @@
+{
+  // AWS Amplify Gen 3 hosting. See docs/aws-amplify.md.
+  "name": "tuktuk24-lisbon",
+  "deploy": {
+    "install": "bash scripts/amplify-build.sh install",
+    "build": "bash scripts/amplify-build.sh build",
+    "output_directory": ".amplify"
+  }
+}
