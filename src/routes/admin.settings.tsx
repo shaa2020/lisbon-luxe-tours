@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BrandLogo } from "@/components/site/BrandLogo";
+import { brandLogoFrom, brandNameFrom } from "@/lib/brand";
 import { uploadMediaFile } from "@/lib/admin-helpers";
 import { versionedUrl } from "@/lib/media";
 import { HeroSlideshow, useSlideRotation } from "@/components/site/HeroSlideshow";
@@ -82,7 +83,7 @@ function AdminSettings() {
     },
   });
 
-  const [brandName, setBrandName] = useState("Tuk Tuk 24");
+  const [brandName, setBrandName] = useState("TukTuk24");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [savingBrand, setSavingBrand] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -135,8 +136,8 @@ function AdminSettings() {
   useEffect(() => {
     const d: any = brand.data;
     if (!d) return;
-    setBrandName(d.brand_name || "Tuk Tuk 24");
-    setLogoUrl(d.logo_url ?? null);
+    setBrandName(brandNameFrom(d.brand_name));
+    setLogoUrl(brandLogoFrom(d.logo_url));
     setHeroImage(d.hero_image_url ?? null);
     setAboutImage(d.about_image_url ?? null);
     setHeroSlides(Array.isArray(d.hero_slides) ? (d.hero_slides as HeroSlideRow[]) : []);
@@ -191,7 +192,7 @@ function AdminSettings() {
     setSavingBrand(true);
     const { error } = await supabase
       .from("site_settings")
-      .upsert({ id: true, brand_name: brandName.trim() || "Tuk Tuk 24", logo_url: logoUrl });
+      .upsert({ id: true, brand_name: brandName.trim() || "TukTuk24", logo_url: logoUrl });
     setSavingBrand(false);
     if (error) return toast.error(error.message);
     toast.success("Brand updated");
@@ -310,7 +311,7 @@ function AdminSettings() {
             <p className="text-xs text-muted-foreground">Public company name and logo.</p>
           </div>
           <div className="rounded-lg border border-border bg-background p-4">
-            <BrandLogo brandName={brandName} logoUrl={logoUrl} showTagline />
+            <BrandLogo brandName={brandName} logoUrl={logoUrl} />
           </div>
           <label className="block space-y-2">
             <span className="text-xs font-medium text-foreground">Company name</span>

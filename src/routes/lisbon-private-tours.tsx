@@ -48,7 +48,7 @@ export const Route = createFileRoute("/lisbon-private-tours")({
       eyebrow="Lisbon"
       h1="Private Tuk-Tuk Tours in Lisbon"
       intro="See Alfama's lanes, the Belém riverfront and the viewpoints most visitors miss — with a driver who lives here and a tuk-tuk that fits streets buses can't reach. Private to your group, always."
-      whatsappMessage="Hi Tuk Tuk 24! I'm interested in a private Lisbon tour — what do you recommend?"
+      whatsappMessage="Hi TukTuk24! I'm interested in a private Lisbon tour — what do you recommend?"
       bullets={[
         "Your group only",
         "Local Lisbon drivers",

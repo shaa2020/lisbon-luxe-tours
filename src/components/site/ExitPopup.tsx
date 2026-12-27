@@ -52,7 +52,7 @@ export function ExitPopup() {
   if (!open) return null;
 
   const waHref = `https://wa.me/${(business.whatsappPhone || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent(
-    "Hi Tuk Tuk 24! I have a question about booking a tour.",
+    "Hi TukTuk24! I have a question about booking a tour.",
   )}`;
 
   return (

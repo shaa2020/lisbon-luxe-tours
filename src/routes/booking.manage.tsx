@@ -12,7 +12,7 @@ export const Route = createFileRoute("/booking/manage")({
   component: ManageBookingPage,
   head: () => ({
     meta: [
-      { title: "Manage your booking · Tuk Tuk 24" },
+      { title: "Manage your booking · TukTuk24" },
       { name: "robots", content: "noindex" },
     ],
   }),

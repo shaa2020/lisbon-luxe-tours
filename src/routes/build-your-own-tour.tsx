@@ -72,7 +72,7 @@ export const Route = createFileRoute("/build-your-own-tour")({
 
 function BuildYourOwnTourPage() {
   const { heroImageUrl } = useSiteBrand();
-  const wa = "Hi Tuk Tuk 24! I'd like to build a custom tour — here's what we have in mind:";
+  const wa = "Hi TukTuk24! I'd like to build a custom tour — here's what we have in mind:";
 
   return (
     <div className="min-h-screen bg-paper text-ink overflow-x-clip">

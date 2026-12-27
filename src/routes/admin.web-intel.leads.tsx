@@ -31,7 +31,7 @@ import {
 export const Route = createFileRoute("/admin/web-intel/leads")({
   component: LeadFinder,
   head: () => ({
-    meta: [{ title: "Lead Finder · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Lead Finder · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });
 

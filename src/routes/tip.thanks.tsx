@@ -11,10 +11,10 @@ export const Route = createFileRoute("/tip/thanks")({
   }),
   head: () => ({
     meta: [
-      { title: "Thank you · Tuk Tuk 24 Lisbon" },
-      { name: "description", content: "Thank you for tipping your Tuk Tuk 24 guide in Lisbon." },
-      { property: "og:title", content: "Thank you · Tuk Tuk 24 Lisbon" },
-      { property: "og:description", content: "Thank you for tipping your Tuk Tuk 24 guide." },
+      { title: "Thank you · TukTuk24 Lisbon" },
+      { name: "description", content: "Thank you for tipping your TukTuk24 guide in Lisbon." },
+      { property: "og:title", content: "Thank you · TukTuk24 Lisbon" },
+      { property: "og:description", content: "Thank you for tipping your TukTuk24 guide." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },

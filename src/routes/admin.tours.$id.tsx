@@ -456,7 +456,7 @@ function TourEditPage() {
             value={seo}
             onChange={(patch) => setSeo((prev) => ({ ...prev, ...patch }))}
             previewUrl={`https://tuktuk24lisbon.com/tours/${form.slug || "your-tour"}`}
-            fallbackTitle={form.title ? `${form.title} | Tuk Tuk 24 Lisbon` : undefined}
+            fallbackTitle={form.title ? `${form.title} | TukTuk24 Lisbon` : undefined}
             fallbackDescription={form.tagline || form.description?.slice(0, 158) || undefined}
           />
         </div>

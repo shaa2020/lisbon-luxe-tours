@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin/commission")({
   component: CommissionPage,
   head: () => ({
     meta: [
-      { title: "Commission · Tuk Tuk 24 admin" },
+      { title: "Commission · TukTuk24 admin" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

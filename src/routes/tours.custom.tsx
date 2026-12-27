@@ -14,13 +14,13 @@ export const Route = createFileRoute("/tours/custom")({
   component: CustomBuilderPage,
   head: () => ({
     meta: [
-      { title: "Build Your Custom Lisbon Tour | Tuk Tuk 24" },
+      { title: "Build Your Custom Lisbon Tour | TukTuk24" },
       {
         name: "description",
         content:
           "Design your own private Lisbon experience. Choose vehicle, destinations, duration, and add-ons — see live pricing and book instantly.",
       },
-      { property: "og:title", content: "Build Your Custom Lisbon Tour | Tuk Tuk 24" },
+      { property: "og:title", content: "Build Your Custom Lisbon Tour | TukTuk24" },
       {
         property: "og:description",
         content:
@@ -244,7 +244,7 @@ function CustomBuilderPage() {
                               onClick={() => toggle(c.id, cat)}
                               className={`text-left rounded-xl border p-4 transition-all ${
                                 isSel
-                                  ? "border-gold bg-gold/5 shadow-[0_4px_16px_rgba(43,182,247,0.15)]"
+                                  ? "border-gold bg-gold/5 shadow-[0_4px_16px_rgba(225,37,27,0.15)]"
                                   : "border-border bg-white hover:border-gold/50"
                               }`}
                             >

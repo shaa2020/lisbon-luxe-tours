@@ -15,7 +15,7 @@ export const Route = createFileRoute("/booking/success")({
   component: SuccessPage,
   head: () => ({
     meta: [
-      { title: "Booking confirmed · Tuk Tuk 24" },
+      { title: "Booking confirmed · TukTuk24" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -257,7 +257,7 @@ function calRange(dateStr: string) {
 }
 
 function calTitle(s: SuccessState) {
-  return `${s.tour || "Tuk Tuk 24 tour"} · Lisbon`;
+  return `${s.tour || "TukTuk24 tour"} · Lisbon`;
 }
 
 function calDetails(s: SuccessState) {
@@ -287,7 +287,7 @@ function downloadIcs(s: SuccessState) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Tuk Tuk 24//Booking//EN",
+    "PRODID:-//TukTuk24//Booking//EN",
     "BEGIN:VEVENT",
     `UID:${s.bookingId || Date.now()}@tuktuk24lisbon.com`,
     `DTSTAMP:${start}`,

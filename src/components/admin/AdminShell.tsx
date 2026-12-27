@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useSiteBrand } from "@/lib/brand";
+import { DEFAULT_BRAND_LOGO_WHITE, useSiteBrand } from "@/lib/brand";
 import { useAdminBadges } from "@/lib/admin-stats";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { ROLE_LABELS, type Permission } from "@/lib/permissions";
@@ -56,7 +56,7 @@ function Count({ n, className = "" }: { n: number; className?: string }) {
 export function AdminShell({ children, requires }: { children: ReactNode; requires?: Permission }) {
   useAdminTheme();
   const { user, isAdmin, role, can, loading, signOut } = useAuth();
-  const { brandName, logoUrl } = useSiteBrand();
+  const { brandName } = useSiteBrand();
   const navigate = useNavigate();
   const { location } = useRouterState();
   const { data: badges } = useAdminBadges();
@@ -152,17 +152,12 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
   const sidebar = (
     <>
       <Link to="/admin" className="flex h-16 shrink-0 items-center gap-3 px-5">
-        {logoUrl && (
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white p-1">
-            <img src={logoUrl} alt="" className="max-h-full object-contain" />
-          </span>
-        )}
-        <span className="truncate text-base font-semibold text-white">{brandName}</span>
+        <img src={DEFAULT_BRAND_LOGO_WHITE} alt={brandName} className="h-7 w-auto" />
       </Link>
 
       <nav
         aria-label="Admin sections"
-        className="flex-1 overflow-y-auto px-3 pb-6 pt-2 [scrollbar-color:#3a5170_transparent] [scrollbar-width:thin]"
+        className="flex-1 overflow-y-auto px-3 pb-6 pt-2 [scrollbar-color:#4a4a4a_transparent] [scrollbar-width:thin]"
       >
         {groups.map((group) => {
           const hasActive = group.items.some((n) => n.to === active);
@@ -174,7 +169,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                 type="button"
                 aria-expanded={open}
                 onClick={() => !hasActive && toggleGroup(group.title, open)}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium text-[#9fb2c9] hover:text-white"
+                className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs font-medium text-[#a8a8a8] hover:text-white"
               >
                 {group.title}
                 {!open && <Count n={hidden} />}
@@ -194,8 +189,8 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                           aria-current={on ? "page" : undefined}
                           className={`flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors md:min-h-9 ${
                             on
-                              ? "bg-white font-semibold text-[#11243c]"
-                              : "text-[#d8e2ee] hover:bg-white/10 hover:text-white"
+                              ? "bg-white font-semibold text-[#111111]"
+                              : "text-[#dedede] hover:bg-white/10 hover:text-white"
                           }`}
                         >
                           <n.icon className="h-4 w-4 shrink-0" />
@@ -216,7 +211,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
         href="/"
         target="_blank"
         rel="noreferrer"
-        className="flex h-12 shrink-0 items-center gap-2 border-t border-white/10 px-6 text-sm text-[#d8e2ee] hover:text-white"
+        className="flex h-12 shrink-0 items-center gap-2 border-t border-white/10 px-6 text-sm text-[#dedede] hover:text-white"
       >
         <ExternalLink className="h-4 w-4" /> View website
       </a>

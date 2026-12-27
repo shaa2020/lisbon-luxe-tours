@@ -114,7 +114,7 @@ export function WhatsappFab() {
       </div>
 
       {showPrompt && (
-        <div className="hidden lg:block fixed bottom-24 right-6 z-40 max-w-[240px] rounded-xl bg-white border border-border shadow-[0_12px_40px_rgba(30,58,95,0.18)] p-3 animate-fade-in">
+        <div className="hidden lg:block fixed bottom-24 right-6 z-40 max-w-[240px] rounded-xl bg-white border border-border shadow-[0_12px_40px_rgba(17,17,17,0.18)] p-3 animate-fade-in">
           <button
             onClick={dismiss}
             aria-label="Dismiss WhatsApp message"

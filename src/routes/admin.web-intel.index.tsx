@@ -5,7 +5,7 @@ import { STATUS_BADGE } from "@/lib/web-intel";
 export const Route = createFileRoute("/admin/web-intel/")({
   component: CommandCenter,
   head: () => ({
-    meta: [{ title: "Web Intelligence · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Web Intelligence · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });
 

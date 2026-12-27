@@ -189,9 +189,9 @@ export function ReviewsSection({
               Our guests rate us 5★ on TripAdvisor, Google and GetYourGuide. We're collecting reviews here too — be among the first to share your experience of this tour.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs uppercase tracking-widest text-ink/60 font-semibold">
-              <span className="inline-flex items-center gap-1.5"><span className="text-gold text-base">★★★★★</span> TripAdvisor</span>
-              <span className="inline-flex items-center gap-1.5"><span className="text-gold text-base">★★★★★</span> Google</span>
-              <span className="inline-flex items-center gap-1.5"><span className="text-gold text-base">★★★★★</span> GetYourGuide</span>
+              <span className="inline-flex items-center gap-1.5"><span className="text-amber-400 text-base">★★★★★</span> TripAdvisor</span>
+              <span className="inline-flex items-center gap-1.5"><span className="text-amber-400 text-base">★★★★★</span> Google</span>
+              <span className="inline-flex items-center gap-1.5"><span className="text-amber-400 text-base">★★★★★</span> GetYourGuide</span>
             </div>
             <button
               onClick={() => setOpen(true)}
@@ -206,7 +206,7 @@ export function ReviewsSection({
           {reviews.map((r) => (
             <article
               key={r.id}
-              className="p-6 rounded-2xl border border-border bg-white hover:shadow-[0_10px_30px_rgba(30,58,95,0.06)] transition-shadow"
+              className="p-6 rounded-2xl border border-border bg-white hover:shadow-[0_10px_30px_rgba(17,17,17,0.06)] transition-shadow"
             >
               <div className="flex items-center justify-between mb-3">
                 <StarRating value={r.rating} readOnly size={16} />

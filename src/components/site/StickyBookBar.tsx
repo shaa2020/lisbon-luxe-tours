@@ -59,7 +59,7 @@ export function StickyBookBar() {
   return (
     <div
       ref={barRef}
-      className="lg:hidden fixed inset-x-0 z-40 border-t border-ink/10 bg-white/95 backdrop-blur shadow-[0_-8px_24px_rgba(30,58,95,0.12)]"
+      className="lg:hidden fixed inset-x-0 z-40 border-t border-ink/10 bg-white/95 backdrop-blur shadow-[0_-8px_24px_rgba(17,17,17,0.12)]"
       style={{ bottom: offset }}
     >
       <div className="flex items-center gap-3 px-4 py-2.5">
@@ -81,7 +81,7 @@ export function StickyBookBar() {
         <a
           href={whatsappHref(
             business.whatsappPhone,
-            "Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Lisbon.",
+            "Hi TukTuk24! I'd like to book a private tuk-tuk tour in Lisbon.",
           )}
           target="_blank"
           rel="noreferrer"

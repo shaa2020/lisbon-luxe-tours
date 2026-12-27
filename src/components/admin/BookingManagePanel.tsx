@@ -65,7 +65,7 @@ export function BookingManagePanel({ booking }: { booking: Booking }) {
   const reqCents = totalCents ? Math.max(1, Math.round((totalCents * reqPct) / 100)) : 0;
   const payUrl = `https://tuktuk24lisbon.com/booking/pay/${booking.id}`;
   const waText = encodeURIComponent(
-    `Hello ${booking.customer_name.split(" ")[0]}! To secure your Tuk Tuk 24 booking, please pay €${(reqCents / 100).toFixed(2)} here: ${payUrl}`,
+    `Hello ${booking.customer_name.split(" ")[0]}! To secure your TukTuk24 booking, please pay €${(reqCents / 100).toFixed(2)} here: ${payUrl}`,
   );
   const waHref = booking.phone
     ? `https://wa.me/${String(booking.phone).replace(/\D/g, "")}?text=${waText}`

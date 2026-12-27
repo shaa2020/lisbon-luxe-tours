@@ -401,7 +401,7 @@ function DestinationsAdmin() {
             value={seo}
             onChange={(patch) => setSeo((prev) => ({ ...prev, ...patch }))}
             previewUrl={`https://tuktuk24lisbon.com/destinations/${form.slug || "your-page"}`}
-            fallbackTitle={form.name ? `${form.name} Tuk Tuk Tours | Tuk Tuk 24 Lisbon` : undefined}
+            fallbackTitle={form.name ? `${form.name} Tuk Tuk Tours | TukTuk24 Lisbon` : undefined}
             fallbackDescription={form.intro || undefined}
           />
 

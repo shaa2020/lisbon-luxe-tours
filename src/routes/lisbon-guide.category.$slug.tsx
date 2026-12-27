@@ -23,11 +23,11 @@ export const Route = createFileRoute("/lisbon-guide/category/$slug")({
         meta: [{ title: "Topic not found — Lisbon Travel Guide" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = c.seo_title || `${c.name} — Lisbon Travel Guide | Tuk Tuk 24`;
+    const title = c.seo_title || `${c.name} — Lisbon Travel Guide | TukTuk24`;
     const description =
       c.meta_description ||
       c.description ||
-      `${c.name} articles from the Tuk Tuk 24 Lisbon travel guide, written by local drivers.`;
+      `${c.name} articles from the TukTuk24 Lisbon travel guide, written by local drivers.`;
     return {
       meta: [
         { title },

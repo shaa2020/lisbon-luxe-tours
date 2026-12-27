@@ -12,13 +12,13 @@ export const Route = createFileRoute("/booking/pay/$id")({
   component: PayBalancePage,
   head: () => ({
     meta: [
-      { title: "Pay your balance · Tuk Tuk 24 Lisbon" },
+      { title: "Pay your balance · TukTuk24 Lisbon" },
       {
         name: "description",
         content: "Securely pay the outstanding balance for your private tuk-tuk tour in Lisbon.",
       },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Pay your balance · Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Pay your balance · TukTuk24 Lisbon" },
       {
         property: "og:description",
         content: "Securely pay the outstanding balance for your private tuk-tuk tour in Lisbon.",
@@ -121,8 +121,8 @@ function PayBalancePage() {
   return (
     <main className="min-h-[80vh] bg-muted/40 py-12 px-4">
       <div className="max-w-lg mx-auto">
-        <div className="rounded-t-2xl bg-[#1e3a5f] px-6 py-5 text-white">
-          <p className="text-lg font-bold">Tuk Tuk 24</p>
+        <div className="rounded-t-2xl bg-[#111111] px-6 py-5 text-white">
+          <p className="text-lg font-bold">TukTuk24</p>
           <p className="text-[11px] tracking-widest text-sky-200 mt-0.5">
             PRIVATE TUK-TUK TOURS · LISBON
           </p>
@@ -241,7 +241,7 @@ function PayBalancePage() {
                   <div className="mt-3">
                     <PaypalWallet
                       amount={(selectedCents + tipCents) / 100}
-                      label={data.tourTitle || "Tuk Tuk 24 tour"}
+                      label={data.tourTitle || "TukTuk24 tour"}
                       disabled={busy}
                       createOrder={startWalletOrder}
                       onPaid={finishWalletOrder}

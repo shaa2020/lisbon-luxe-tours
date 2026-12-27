@@ -65,13 +65,13 @@ function DestinationsIndex() {
                 key={d.id}
                 to="/destinations/$slug"
                 params={{ slug: d.slug }}
-                className="group block bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(30,58,95,0.06)] hover:shadow-[0_20px_40px_rgba(30,58,95,0.12)] hover:-translate-y-1 transition-all duration-500"
+                className="group block bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(17,17,17,0.06)] hover:shadow-[0_20px_40px_rgba(17,17,17,0.12)] hover:-translate-y-1 transition-all duration-500"
               >
                 {d.imageUrl && (
                   <div className="aspect-[16/10] overflow-hidden">
                     <MediaImage
                       src={d.imageUrl}
-                      alt={d.imageAlt || `${d.name} seen from a Tuk Tuk 24 tour`}
+                      alt={d.imageAlt || `${d.name} seen from a TukTuk24 tour`}
                       wrapperClassName="w-full h-full"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />

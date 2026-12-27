@@ -63,7 +63,7 @@ export const Route = createFileRoute("/belem-tuk-tuk-tours")({
       eyebrow="Belém"
       h1="Belém Tuk Tuk Tours from Lisbon"
       intro="Belém is where Portugal's ships left for the Atlantic, and it is still the city's grandest stretch of riverfront. It is also 6 km from the centre — a comfortable ride by tuk-tuk, a long walk on foot."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private tuk-tuk tour to Belém — what's available?"
+      whatsappMessage="Hi TukTuk24! I'd like a private tuk-tuk tour to Belém — what's available?"
       bullets={[
         "Belém Tower & Jerónimos",
         "Pastéis de Belém stop",

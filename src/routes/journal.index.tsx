@@ -8,13 +8,13 @@ import { useBlogPosts } from "@/lib/cms";
 export const Route = createFileRoute("/journal/")({
   head: () => ({
     meta: [
-      { title: "Journal — Tuk Tuk 24 Travel Stories & Portugal Guides" },
+      { title: "Journal — TukTuk24 Travel Stories & Portugal Guides" },
       {
         name: "description",
         content:
-          "Read Tuk Tuk 24's Portugal journal with practical guides, Lisbon tips, Sintra weekend ideas and coastal travel advice.",
+          "Read TukTuk24's Portugal journal with practical guides, Lisbon tips, Sintra weekend ideas and coastal travel advice.",
       },
-      { property: "og:title", content: "Journal — Tuk Tuk 24" },
+      { property: "og:title", content: "Journal — TukTuk24" },
       {
         property: "og:description",
         content: "Notes, tips and route ideas from our Lisbon tuk-tuk drivers.",
@@ -37,7 +37,7 @@ function JournalPage() {
 
       <section className="pt-[94px] md:pt-[118px] pb-10 md:pb-14 bg-cloud/45">
         <div className="container-x">
-          <p className="eyebrow text-gold mb-3">Tuk Tuk 24 Journal</p>
+          <p className="eyebrow text-gold mb-3">TukTuk24 Journal</p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-ink max-w-3xl leading-[1.02]">
             Portugal stories, planning notes and local travel advice.
           </h1>
@@ -69,7 +69,7 @@ function JournalPage() {
             <Link
               to="/journal/$slug"
               params={{ slug: featured.slug }}
-              className="grid lg:grid-cols-[1.2fr_0.8fr] overflow-hidden rounded-xl bg-white border border-border shadow-[0_10px_30px_rgba(30,58,95,0.08)]"
+              className="grid lg:grid-cols-[1.2fr_0.8fr] overflow-hidden rounded-xl bg-white border border-border shadow-[0_10px_30px_rgba(17,17,17,0.08)]"
             >
               <div className="aspect-[16/11] lg:aspect-auto min-h-[280px]">
                 <MediaImage src={featured.image} alt={featured.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover" />
@@ -94,7 +94,7 @@ function JournalPage() {
               {rest.map((post) => (
                 <article
                   key={post.slug}
-                  className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(30,58,95,0.06)]"
+                  className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(17,17,17,0.06)]"
                 >
                   <Link to="/journal/$slug" params={{ slug: post.slug }} className="block aspect-[16/10] overflow-hidden">
                     <MediaImage src={post.image} alt={post.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover transition-transform duration-700 hover:scale-105" />

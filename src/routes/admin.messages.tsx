@@ -71,8 +71,8 @@ function MessagesInbox() {
   };
 
   const mailto = (m: Message) => {
-    const subject = m.subject ? `Re: ${m.subject}` : "Re: your message to Tuk Tuk 24";
-    const body = `Hi ${m.name},\n\nThanks for reaching out.\n\n— Tuk Tuk 24\n\n---\n> ${m.message.split("\n").join("\n> ")}`;
+    const subject = m.subject ? `Re: ${m.subject}` : "Re: your message to TukTuk24";
+    const body = `Hi ${m.name},\n\nThanks for reaching out.\n\n— TukTuk24\n\n---\n> ${m.message.split("\n").join("\n> ")}`;
     return `mailto:${m.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 

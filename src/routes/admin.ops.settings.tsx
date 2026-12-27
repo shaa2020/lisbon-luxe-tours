@@ -27,7 +27,7 @@ function Page() {
     setSaving(true);
     const { error } = await supabase.from("ops_settings").upsert({
       id: true,
-      business_name: form.business_name ?? "Tuk Tuk 24",
+      business_name: form.business_name ?? "TukTuk24",
       business_email: form.business_email ?? null,
       business_phone: form.business_phone ?? null,
       currency: form.currency ?? "EUR",

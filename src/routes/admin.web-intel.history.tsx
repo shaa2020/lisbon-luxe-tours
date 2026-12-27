@@ -8,7 +8,7 @@ import { listResearchJobs } from "@/lib/web-intel.functions";
 export const Route = createFileRoute("/admin/web-intel/history")({
   component: History,
   head: () => ({
-    meta: [{ title: "Research history · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Research history · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });
 

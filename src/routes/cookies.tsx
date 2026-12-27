@@ -6,16 +6,16 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 export const Route = createFileRoute("/cookies")({
   head: () => ({
     meta: [
-      { title: "Cookie Policy — Tuk Tuk 24" },
+      { title: "Cookie Policy — TukTuk24" },
       {
         name: "description",
         content:
-          "Cookie policy for Tuk Tuk 24: learn what cookies we use, why we use them, and how to manage your preferences.",
+          "Cookie policy for TukTuk24: learn what cookies we use, why we use them, and how to manage your preferences.",
       },
-      { property: "og:title", content: "Cookie Policy — Tuk Tuk 24" },
+      { property: "og:title", content: "Cookie Policy — TukTuk24" },
       {
         property: "og:description",
-        content: "How Tuk Tuk 24 uses cookies and similar technologies on its website.",
+        content: "How TukTuk24 uses cookies and similar technologies on its website.",
       },
       { property: "og:url", content: "/cookies" },
       { property: "og:type", content: "website" },
@@ -39,7 +39,7 @@ function CookiesPage() {
 
           <div className="prose prose-ink max-w-none">
             <p className="text-body leading-relaxed">
-              This Cookie Policy explains what cookies are, how Tuk Tuk 24 uses them, and how you can control them.
+              This Cookie Policy explains what cookies are, how TukTuk24 uses them, and how you can control them.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">1. What are cookies?</h2>

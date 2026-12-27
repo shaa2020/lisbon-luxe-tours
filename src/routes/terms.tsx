@@ -6,16 +6,16 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions — Tuk Tuk 24" },
+      { title: "Terms & Conditions — TukTuk24" },
       {
         name: "description",
         content:
-          "Terms and conditions for booking private tuk-tuk tours, custom tours, and airport transfers with Tuk Tuk 24 in Lisbon.",
+          "Terms and conditions for booking private tuk-tuk tours, custom tours, and airport transfers with TukTuk24 in Lisbon.",
       },
-      { property: "og:title", content: "Terms & Conditions — Tuk Tuk 24" },
+      { property: "og:title", content: "Terms & Conditions — TukTuk24" },
       {
         property: "og:description",
-        content: "Booking terms, cancellation policy, and liability information for Tuk Tuk 24 tours.",
+        content: "Booking terms, cancellation policy, and liability information for TukTuk24 tours.",
       },
       { property: "og:url", content: "/terms" },
       { property: "og:type", content: "website" },
@@ -39,12 +39,12 @@ function TermsPage() {
 
           <div className="prose prose-ink max-w-none">
             <p className="text-body leading-relaxed">
-              These Terms & Conditions govern all bookings made through the Tuk Tuk 24 website. By booking a tour, you agree to the terms below.
+              These Terms & Conditions govern all bookings made through the TukTuk24 website. By booking a tour, you agree to the terms below.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">1. Bookings</h2>
             <p className="text-body leading-relaxed">
-              All tours are private and must be booked in advance. A booking is confirmed only after full payment has been received or an explicit written confirmation has been sent by Tuk Tuk 24.
+              All tours are private and must be booked in advance. A booking is confirmed only after full payment has been received or an explicit written confirmation has been sent by TukTuk24.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">2. Pricing</h2>
@@ -69,12 +69,12 @@ function TermsPage() {
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">6. Weather and safety</h2>
             <p className="text-body leading-relaxed">
-              Tours run in most weather conditions. In the event of severe weather or unsafe conditions, we will offer a rescheduling option or a full refund. The final decision rests with Tuk Tuk 24.
+              Tours run in most weather conditions. In the event of severe weather or unsafe conditions, we will offer a rescheduling option or a full refund. The final decision rests with TukTuk24.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">7. Liability</h2>
             <p className="text-body leading-relaxed">
-              Tuk Tuk 24 holds valid passenger liability insurance. We are not liable for loss or damage to personal belongings, missed flights, or expenses arising from factors outside our reasonable control.
+              TukTuk24 holds valid passenger liability insurance. We are not liable for loss or damage to personal belongings, missed flights, or expenses arising from factors outside our reasonable control.
             </p>
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">8. Governing law</h2>

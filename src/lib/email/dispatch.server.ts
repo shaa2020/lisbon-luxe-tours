@@ -4,7 +4,7 @@ import BookingNotice from "@/lib/email-templates/booking-notice";
 import { fromHeader, REPLY_TO } from "./mailboxes";
 import { getOrCreateUnsubscribeToken } from "./unsubscribe-token.server";
 
-const SITE_NAME = "Tuk Tuk 24";
+const SITE_NAME = "TukTuk24";
 const SENDER_DOMAIN = "notify.tuktuk24lisbon.com";
 const SITE_URL = "https://tuktuk24lisbon.com";
 

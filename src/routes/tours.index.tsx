@@ -25,7 +25,7 @@ export const Route = createFileRoute("/tours/")({
         content:
           "Every private tour we run in Lisbon, Sintra, Belém and Cascais — with real prices, durations, what's included, pick-up details and our cancellation policy.",
       },
-      { property: "og:title", content: "Private Lisbon Tours — Tuk Tuk 24" },
+      { property: "og:title", content: "Private Lisbon Tours — TukTuk24" },
       {
         property: "og:description",
         content:
@@ -134,7 +134,7 @@ function ToursPage() {
     () => ({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Private tours by Tuk Tuk 24 in Lisbon",
+      name: "Private tours by TukTuk24 in Lisbon",
       itemListElement: tours.map((t, i) => {
         const p = tourPricing(t);
         const s = statsBySlug[t.slug];
@@ -178,7 +178,7 @@ function ToursPage() {
         <div className="relative h-[300px] md:h-[360px] overflow-hidden">
           <MediaImage
             src={heroImageUrl}
-            alt="A Tuk Tuk 24 electric tuk-tuk on a cobbled Lisbon street"
+            alt="A TukTuk24 electric tuk-tuk on a cobbled Lisbon street"
             loading="eager"
             fetchPriority="high"
             wrapperClassName="absolute inset-0"
@@ -218,7 +218,7 @@ function ToursPage() {
       </header>
 
       {/* STICKY FILTER BAR */}
-      <div className="sticky top-[78px] z-30 bg-white border-b border-border shadow-[0_4px_15px_rgba(30,58,95,0.05)]">
+      <div className="sticky top-[78px] z-30 bg-white border-b border-border shadow-[0_4px_15px_rgba(17,17,17,0.05)]">
         <div className="container-x py-4 flex flex-col gap-3">
           <div className="flex flex-row gap-2 items-center md:justify-between">
             <div className="relative flex-1 md:max-w-md">
@@ -548,7 +548,7 @@ function FilterChip({
       onClick={onClick}
       className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-widest transition-all border flex items-center gap-2 ${
         active
-          ? "bg-gold text-white border-gold shadow-[0_6px_15px_rgba(43,182,247,0.3)]"
+          ? "bg-gold text-white border-gold shadow-[0_6px_15px_rgba(225,37,27,0.3)]"
           : "bg-white border-border text-ink hover:border-gold hover:text-gold"
       }`}
     >
@@ -571,7 +571,7 @@ function TourGridCard({
   const included = (tour.included ?? []).slice(0, 3);
 
   return (
-    <article className="group bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(30,58,95,0.06)] hover:shadow-[0_20px_40px_rgba(30,58,95,0.12)] hover:-translate-y-1 transition-all duration-500 flex flex-col">
+    <article className="group bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(17,17,17,0.06)] hover:shadow-[0_20px_40px_rgba(17,17,17,0.12)] hover:-translate-y-1 transition-all duration-500 flex flex-col">
       <Link to="/tours/$slug" params={{ slug: tour.slug }} className="relative block aspect-[16/10] overflow-hidden">
         <MediaImage
           src={tour.image}
@@ -591,7 +591,7 @@ function TourGridCard({
         )}
         {stats && stats.count > 0 && (
           <span className="absolute top-3 right-3 bg-white/95 text-ink text-[11px] font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-            <span className="text-gold">★</span> {stats.average.toFixed(1)}
+            <span className="text-amber-400">★</span> {stats.average.toFixed(1)}
             <span className="text-ink/50 font-normal">({stats.count})</span>
           </span>
         )}
@@ -643,7 +643,7 @@ function TourGridCard({
             <button
               type="button"
               onClick={onBook}
-              className="px-5 py-2.5 rounded-full bg-gold text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(43,182,247,0.3)]"
+              className="px-5 py-2.5 rounded-full bg-gold text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(225,37,27,0.3)]"
             >
               Book →
             </button>

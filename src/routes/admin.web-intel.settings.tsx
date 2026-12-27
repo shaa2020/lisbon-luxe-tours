@@ -8,7 +8,7 @@ import { updateWebIntelSettings } from "@/lib/web-intel.functions";
 export const Route = createFileRoute("/admin/web-intel/settings")({
   component: FirecrawlSettings,
   head: () => ({
-    meta: [{ title: "Firecrawl settings · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Firecrawl settings · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });
 

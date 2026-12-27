@@ -9,7 +9,7 @@ export const Route = createFileRoute("/admin/set-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Set your password — Tuk Tuk 24 Admin" },
+      { title: "Set your password — TukTuk24 Admin" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

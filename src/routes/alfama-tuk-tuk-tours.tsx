@@ -67,7 +67,7 @@ export const Route = createFileRoute("/alfama-tuk-tuk-tours")({
       eyebrow="Alfama"
       h1="Alfama Tuk Tuk Tours in Lisbon"
       intro="Alfama survived the 1755 earthquake, so its street plan is still medieval — narrow, stepped and steep. A private tuk-tuk takes the climbing out of it and gets you to the viewpoints most visitors give up on."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private tuk-tuk tour of Alfama — what's available?"
+      whatsappMessage="Hi TukTuk24! I'd like a private tuk-tuk tour of Alfama — what's available?"
       bullets={[
         "Portas do Sol & Santa Luzia viewpoints",
         "No hills to climb on foot",

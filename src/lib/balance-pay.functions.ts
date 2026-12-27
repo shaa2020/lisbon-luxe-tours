@@ -69,7 +69,7 @@ export const createBalanceCheckout = createServerFn({ method: "POST" })
 
     const payment = await createPayment(supabaseAdmin, {
       amountCents: chargeCents + tipCents,
-      description: `${booking.tour_title || "Tuk Tuk 24 tour"} — ${isDeposit ? "deposit payment" : "balance payment"}${tipCents > 0 ? " + guide tip" : ""}`,
+      description: `${booking.tour_title || "TukTuk24 tour"} — ${isDeposit ? "deposit payment" : "balance payment"}${tipCents > 0 ? " + guide tip" : ""}`,
       origin,
       metadata: {
         booking_id: data.id,

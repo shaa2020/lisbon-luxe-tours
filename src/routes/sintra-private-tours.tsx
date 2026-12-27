@@ -48,7 +48,7 @@ export const Route = createFileRoute("/sintra-private-tours")({
       eyebrow="Sintra"
       h1="Private Sintra Tours from Lisbon"
       intro="Pena Palace, Quinta da Regaleira, the misty old town and the Atlantic cliffs at Cabo da Roca — one private vehicle, one driver, no waiting for a coach group of forty."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private Sintra day tour from Lisbon — what's available?"
+      whatsappMessage="Hi TukTuk24! I'd like a private Sintra day tour from Lisbon — what's available?"
       bullets={[
         "Full day from Lisbon",
         "Hotel pick-up & drop-off",

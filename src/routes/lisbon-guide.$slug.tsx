@@ -56,7 +56,7 @@ export const Route = createFileRoute("/lisbon-guide/$slug")({
       };
     }
     const g = loaderData.guide;
-    const title = g.seo_title || `${g.title} | Tuk Tuk 24 Lisbon Guide`;
+    const title = g.seo_title || `${g.title} | TukTuk24 Lisbon Guide`;
     const description = (g.meta_description || g.excerpt || "").slice(0, 158);
     const image = g.og_image || g.hero_image_url;
     const canonical = g.canonical_url || url;
@@ -70,8 +70,8 @@ export const Route = createFileRoute("/lisbon-guide/$slug")({
         image: image ?? undefined,
         datePublished: g.published_at ?? undefined,
         dateModified: g.content_updated_at ?? g.updated_at ?? g.published_at ?? undefined,
-        author: { "@type": "Organization", name: g.author || "Tuk Tuk 24" },
-        publisher: { "@type": "Organization", name: "Tuk Tuk 24" },
+        author: { "@type": "Organization", name: g.author || "TukTuk24" },
+        publisher: { "@type": "Organization", name: "TukTuk24" },
         mainEntityOfPage: canonical,
         inLanguage: g.locale || "en",
       },
@@ -345,7 +345,7 @@ function GuideArticlePage() {
                       onClick={() =>
                         trackEvent("guide_tour_click", { guide_slug: guide.slug, tour_slug: t.slug })
                       }
-                      className="group overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(30,58,95,0.12)]"
+                      className="group overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(17,17,17,0.12)]"
                     >
                       <div className="aspect-[4/3] overflow-hidden bg-cloud">
                         {t.image_url ? (

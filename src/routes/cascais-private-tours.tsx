@@ -63,7 +63,7 @@ export const Route = createFileRoute("/cascais-private-tours")({
       eyebrow="Cascais"
       h1="Private Cascais Tours from Lisbon"
       intro="Thirty kilometres of Atlantic coast separate Lisbon from Cascais, and the road that links them — through Belém, Estoril and the seafront promenade — is one of the best drives in the country."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private tour to Cascais from Lisbon — what's available?"
+      whatsappMessage="Hi TukTuk24! I'd like a private tour to Cascais from Lisbon — what's available?"
       bullets={[
         "Estoril coast road",
         "Cascais old town & harbour",

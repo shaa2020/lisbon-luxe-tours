@@ -6,7 +6,7 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 import { GuideCard } from "@/components/guide/GuideCard";
 import { useGuideCategories, usePublishedGuides } from "@/lib/travel-guide";
 
-const TITLE = "Lisbon Travel Guide — Itineraries, Tips & Day Trips | Tuk Tuk 24";
+const TITLE = "Lisbon Travel Guide — Itineraries, Tips & Day Trips | TukTuk24";
 const DESCRIPTION =
   "A practical Lisbon travel guide written by local tuk-tuk drivers: itineraries, neighbourhoods, day trips, transport, prices and honest tips for your visit.";
 const URL = "https://tuktuk24lisbon.com/lisbon-guide";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/lisbon-guide/")({
           name: "Lisbon Travel Guide",
           description: DESCRIPTION,
           url: URL,
-          publisher: { "@type": "Organization", name: "Tuk Tuk 24" },
+          publisher: { "@type": "Organization", name: "TukTuk24" },
         }),
       },
     ],
@@ -103,7 +103,7 @@ function GuideHubPage() {
                 key={c.id}
                 to="/lisbon-guide/category/$slug"
                 params={{ slug: c.slug }}
-                className="group rounded-xl border border-border bg-white p-5 transition-shadow hover:shadow-[0_14px_36px_rgba(30,58,95,0.1)]"
+                className="group rounded-xl border border-border bg-white p-5 transition-shadow hover:shadow-[0_14px_36px_rgba(17,17,17,0.1)]"
               >
                 <h3 className="font-display text-lg font-bold group-hover:text-gold transition-colors">
                   {c.name}

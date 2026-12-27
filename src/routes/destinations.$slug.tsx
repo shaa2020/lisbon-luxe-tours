@@ -20,7 +20,7 @@ export const Route = createFileRoute("/destinations/$slug")({
     const d = loaderData?.destination;
     const url = `https://tuktuk24lisbon.com/destinations/${params.slug}`;
     const canonical = d?.canonicalUrl || url;
-    const title = d?.seoTitle || (d ? `${d.name} Tuk Tuk Tours | Tuk Tuk 24 Lisbon` : "Destination | Tuk Tuk 24");
+    const title = d?.seoTitle || (d ? `${d.name} Tuk Tuk Tours | TukTuk24 Lisbon` : "Destination | TukTuk24");
     const description =
       d?.metaDescription ||
       (d?.intro ? d.intro.slice(0, 158) : "Private tuk-tuk tours with licensed local drivers in Lisbon, Portugal.");
@@ -115,7 +115,7 @@ function DestinationPage() {
             <div className="mt-8 rounded-2xl overflow-hidden">
               <MediaImage
                 src={d.imageUrl}
-                alt={d.imageAlt || `${d.name}, Lisbon — Tuk Tuk 24 private tour`}
+                alt={d.imageAlt || `${d.name}, Lisbon — TukTuk24 private tour`}
                 wrapperClassName="w-full aspect-[16/8]"
                 className="w-full h-full object-cover"
               />

@@ -36,7 +36,7 @@ export function Footer() {
       <div className="bg-cloud/70">
         <div className="container-x py-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2bb6f7" strokeWidth="1.5">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#E1251B" strokeWidth="1.5">
               <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
               <path d="M22 2 12 12" strokeLinecap="round" />
             </svg>
@@ -68,7 +68,7 @@ export function Footer() {
       <div className="container-x py-16 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-4">
           <div className="mb-5">
-            <BrandLogo wordmarkClassName="text-2xl text-ink" />
+            <BrandLogo />
           </div>
           <p className="text-sm text-body leading-relaxed mb-6 max-w-xs">
             Boutique private tours of Lisboa, Sintra and the Atlantic coast — built day by day,
@@ -133,7 +133,7 @@ export function Footer() {
               rel="noreferrer"
               className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-cloud px-4 py-2 text-[12px] text-ink hover:border-gold transition-colors"
             >
-              <span className="text-gold tracking-[0.1em]">★★★★★</span>
+              <span className="text-amber-400 tracking-[0.1em]">★★★★★</span>
               Review us on Google
             </a>
           )}

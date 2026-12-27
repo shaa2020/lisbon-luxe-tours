@@ -35,7 +35,7 @@ export function StarRating({
               width={size}
               height={size}
               className={cn(
-                filled ? "fill-gold text-gold" : "fill-transparent text-ink/25",
+                filled ? "fill-amber-400 text-amber-400" : "fill-transparent text-ink/25",
               )}
             />
           </Cmp>

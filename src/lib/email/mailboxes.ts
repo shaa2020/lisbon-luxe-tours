@@ -43,7 +43,7 @@ export function mailboxFor(label?: string | null): string {
   return MAILBOXES.support;
 }
 
-/** Full From header, e.g. `Tuk Tuk 24 <bookings@tuktuk24lisbon.com>`. */
+/** Full From header, e.g. `TukTuk24 <bookings@tuktuk24lisbon.com>`. */
 export function fromHeader(brandName: string, label?: string | null) {
   return `${brandName} <${mailboxFor(label)}>`;
 }

@@ -67,7 +67,7 @@ function InlineTourCard({ slug }: { slug: string }) {
   if (!tour) return null;
   const price = tourPricing(tour);
   return (
-    <div className="my-8 overflow-hidden rounded-xl border border-border bg-white shadow-[0_10px_30px_rgba(30,58,95,0.07)] sm:flex">
+    <div className="my-8 overflow-hidden rounded-xl border border-border bg-white shadow-[0_10px_30px_rgba(17,17,17,0.07)] sm:flex">
       <div className="sm:w-56 shrink-0">
         <MediaImage
           src={tour.image}

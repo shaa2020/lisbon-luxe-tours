@@ -15,9 +15,9 @@ export const Route = createFileRoute("/guide/$token")({
   head: () => ({
     meta: [
       { title: "My tours · TukTuk24 Guide" },
-      { name: "description", content: "Private guide app for Tuk Tuk 24 guides." },
+      { name: "description", content: "Private guide app for TukTuk24 guides." },
       { property: "og:title", content: "My tours · TukTuk24 Guide" },
-      { property: "og:description", content: "Private guide app for Tuk Tuk 24 guides." },
+      { property: "og:description", content: "Private guide app for TukTuk24 guides." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -65,49 +65,49 @@ function msg(lang: LangKey, key: MsgKey, name: string, place?: string | null) {
   }[lang];
   const T: Record<LangKey, Record<MsgKey, string>> = {
     en: {
-      onway: `Hi ${name}! I'm your Tuk Tuk 24 guide and I'm on my way to ${p}. See you soon!`,
-      late: `Hi ${name}, it's your Tuk Tuk 24 guide. I'm running about 10 minutes late — so sorry, see you very soon!`,
-      arrived: `Hi ${name}, I've arrived at ${p}. Look for the Tuk Tuk 24 tuk-tuk!`,
+      onway: `Hi ${name}! I'm your TukTuk24 guide and I'm on my way to ${p}. See you soon!`,
+      late: `Hi ${name}, it's your TukTuk24 guide. I'm running about 10 minutes late — so sorry, see you very soon!`,
+      arrived: `Hi ${name}, I've arrived at ${p}. Look for the TukTuk24 tuk-tuk!`,
       where: `Hi ${name}, I'm at ${p} — where are you? Send me your location and I'll come to you.`,
       weather: `Hi ${name}, just a heads-up: the tuk-tuk has rain covers, so the tour goes ahead in any weather. See you soon!`,
-      review: `Hi ${name}, thank you so much for touring Lisbon with Tuk Tuk 24! If you enjoyed it, a quick review would mean the world to us:`,
-      tip: `Hi ${name}, thank you for touring Lisbon with Tuk Tuk 24! If you'd like to leave your guide a tip, you can do it safely here:`,
+      review: `Hi ${name}, thank you so much for touring Lisbon with TukTuk24! If you enjoyed it, a quick review would mean the world to us:`,
+      tip: `Hi ${name}, thank you for touring Lisbon with TukTuk24! If you'd like to leave your guide a tip, you can do it safely here:`,
     },
     pt: {
-      onway: `Olá ${name}! Sou o seu guia da Tuk Tuk 24 e estou a caminho de ${p}. Até já!`,
-      late: `Olá ${name}, é o seu guia da Tuk Tuk 24. Vou atrasar-me cerca de 10 minutos — peço desculpa, até já!`,
-      arrived: `Olá ${name}, já cheguei a ${p}. Procure o tuk-tuk da Tuk Tuk 24!`,
+      onway: `Olá ${name}! Sou o seu guia da TukTuk24 e estou a caminho de ${p}. Até já!`,
+      late: `Olá ${name}, é o seu guia da TukTuk24. Vou atrasar-me cerca de 10 minutos — peço desculpa, até já!`,
+      arrived: `Olá ${name}, já cheguei a ${p}. Procure o tuk-tuk da TukTuk24!`,
       where: `Olá ${name}, estou em ${p} — onde está? Envie-me a sua localização e eu vou ter consigo.`,
       weather: `Olá ${name}, só para avisar: o tuk-tuk tem capotas de chuva, por isso o passeio realiza-se com qualquer tempo. Até já!`,
-      review: `Olá ${name}, muito obrigado por ter passeado por Lisboa com a Tuk Tuk 24! Se gostou, uma avaliação rápida ajudaria imenso:`,
-      tip: `Olá ${name}, obrigado por ter passeado por Lisboa com a Tuk Tuk 24! Se quiser deixar uma gorjeta ao seu guia, pode fazê-lo em segurança aqui:`,
+      review: `Olá ${name}, muito obrigado por ter passeado por Lisboa com a TukTuk24! Se gostou, uma avaliação rápida ajudaria imenso:`,
+      tip: `Olá ${name}, obrigado por ter passeado por Lisboa com a TukTuk24! Se quiser deixar uma gorjeta ao seu guia, pode fazê-lo em segurança aqui:`,
     },
     es: {
-      onway: `¡Hola ${name}! Soy tu guía de Tuk Tuk 24 y voy de camino a ${p}. ¡Hasta ahora!`,
-      late: `Hola ${name}, soy tu guía de Tuk Tuk 24. Llego unos 10 minutos tarde — lo siento mucho, ¡nos vemos enseguida!`,
-      arrived: `Hola ${name}, ya he llegado a ${p}. ¡Busca el tuk-tuk de Tuk Tuk 24!`,
+      onway: `¡Hola ${name}! Soy tu guía de TukTuk24 y voy de camino a ${p}. ¡Hasta ahora!`,
+      late: `Hola ${name}, soy tu guía de TukTuk24. Llego unos 10 minutos tarde — lo siento mucho, ¡nos vemos enseguida!`,
+      arrived: `Hola ${name}, ya he llegado a ${p}. ¡Busca el tuk-tuk de TukTuk24!`,
       where: `Hola ${name}, estoy en ${p} — ¿dónde estás? Mándame tu ubicación y voy a buscarte.`,
       weather: `Hola ${name}, un aviso: el tuk-tuk tiene toldos para la lluvia, así que el tour se hace con cualquier tiempo. ¡Hasta ahora!`,
-      review: `Hola ${name}, ¡muchas gracias por recorrer Lisboa con Tuk Tuk 24! Si te ha gustado, una reseña rápida nos ayudaría muchísimo:`,
-      tip: `Hola ${name}, ¡gracias por recorrer Lisboa con Tuk Tuk 24! Si quieres dejar una propina a tu guía, puedes hacerlo de forma segura aquí:`,
+      review: `Hola ${name}, ¡muchas gracias por recorrer Lisboa con TukTuk24! Si te ha gustado, una reseña rápida nos ayudaría muchísimo:`,
+      tip: `Hola ${name}, ¡gracias por recorrer Lisboa con TukTuk24! Si quieres dejar una propina a tu guía, puedes hacerlo de forma segura aquí:`,
     },
     fr: {
-      onway: `Bonjour ${name} ! Je suis votre guide Tuk Tuk 24 et je suis en route vers ${p}. À tout de suite !`,
-      late: `Bonjour ${name}, c'est votre guide Tuk Tuk 24. J'ai environ 10 minutes de retard — désolé, à très vite !`,
-      arrived: `Bonjour ${name}, je suis arrivé à ${p}. Cherchez le tuk-tuk Tuk Tuk 24 !`,
+      onway: `Bonjour ${name} ! Je suis votre guide TukTuk24 et je suis en route vers ${p}. À tout de suite !`,
+      late: `Bonjour ${name}, c'est votre guide TukTuk24. J'ai environ 10 minutes de retard — désolé, à très vite !`,
+      arrived: `Bonjour ${name}, je suis arrivé à ${p}. Cherchez le tuk-tuk TukTuk24 !`,
       where: `Bonjour ${name}, je suis à ${p} — où êtes-vous ? Envoyez-moi votre position et je viens vous chercher.`,
       weather: `Bonjour ${name}, petite info : le tuk-tuk a des bâches de pluie, le tour a donc lieu par tous les temps. À tout de suite !`,
-      review: `Bonjour ${name}, merci beaucoup d'avoir visité Lisbonne avec Tuk Tuk 24 ! Si vous avez aimé, un petit avis nous aiderait énormément :`,
-      tip: `Bonjour ${name}, merci d'avoir visité Lisbonne avec Tuk Tuk 24 ! Si vous souhaitez laisser un pourboire à votre guide, c'est possible en toute sécurité ici :`,
+      review: `Bonjour ${name}, merci beaucoup d'avoir visité Lisbonne avec TukTuk24 ! Si vous avez aimé, un petit avis nous aiderait énormément :`,
+      tip: `Bonjour ${name}, merci d'avoir visité Lisbonne avec TukTuk24 ! Si vous souhaitez laisser un pourboire à votre guide, c'est possible en toute sécurité ici :`,
     },
     de: {
-      onway: `Hallo ${name}! Ich bin Ihr Tuk Tuk 24 Guide und auf dem Weg zu ${p}. Bis gleich!`,
-      late: `Hallo ${name}, hier ist Ihr Tuk Tuk 24 Guide. Ich komme ca. 10 Minuten später — tut mir leid, bis gleich!`,
-      arrived: `Hallo ${name}, ich bin an ${p} angekommen. Achten Sie auf das Tuk Tuk 24 Tuk-Tuk!`,
+      onway: `Hallo ${name}! Ich bin Ihr TukTuk24 Guide und auf dem Weg zu ${p}. Bis gleich!`,
+      late: `Hallo ${name}, hier ist Ihr TukTuk24 Guide. Ich komme ca. 10 Minuten später — tut mir leid, bis gleich!`,
+      arrived: `Hallo ${name}, ich bin an ${p} angekommen. Achten Sie auf das TukTuk24 Tuk-Tuk!`,
       where: `Hallo ${name}, ich bin an ${p} — wo sind Sie? Schicken Sie mir Ihren Standort, ich komme zu Ihnen.`,
       weather: `Hallo ${name}, kurzer Hinweis: Das Tuk-Tuk hat Regenverdecke, die Tour findet bei jedem Wetter statt. Bis gleich!`,
-      review: `Hallo ${name}, vielen Dank, dass Sie Lissabon mit Tuk Tuk 24 erkundet haben! Wenn es Ihnen gefallen hat, würde uns eine kurze Bewertung sehr helfen:`,
-      tip: `Hallo ${name}, danke, dass Sie Lissabon mit Tuk Tuk 24 erkundet haben! Wenn Sie Ihrem Guide ein Trinkgeld geben möchten, geht das sicher hier:`,
+      review: `Hallo ${name}, vielen Dank, dass Sie Lissabon mit TukTuk24 erkundet haben! Wenn es Ihnen gefallen hat, würde uns eine kurze Bewertung sehr helfen:`,
+      tip: `Hallo ${name}, danke, dass Sie Lissabon mit TukTuk24 erkundet haben! Wenn Sie Ihrem Guide ein Trinkgeld geben möchten, geht das sicher hier:`,
     },
   };
   return T[lang][key];
@@ -519,7 +519,7 @@ function PaySheet({ t, token, pass, onClose, onDone, wa }: {
 
   async function save() {
     if (method === "link") {
-      const l = wa(`Hi ${first(t.guest)}, here is a secure link to pay the remaining ${euro(t.due_cents)} for your Tuk Tuk 24 tour: ${t.payUrl}`);
+      const l = wa(`Hi ${first(t.guest)}, here is a secure link to pay the remaining ${euro(t.due_cents)} for your TukTuk24 tour: ${t.payUrl}`);
       if (l) window.open(l, "_blank");
       onClose();
       return;

@@ -63,7 +63,7 @@ export const Route = createFileRoute("/cabo-da-roca-tours")({
       eyebrow="Cabo da Roca"
       h1="Cabo da Roca Tours from Lisbon"
       intro="A lighthouse, a stone marker and a 140-metre drop into the Atlantic: Cabo da Roca is where mainland Europe runs out of land. It sits inside the Sintra-Cascais natural park, about 40 km from Lisbon."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like a private tour to Cabo da Roca from Lisbon — what's available?"
+      whatsappMessage="Hi TukTuk24! I'd like a private tour to Cabo da Roca from Lisbon — what's available?"
       bullets={[
         "Westernmost point of Europe",
         "Pairs with Sintra & Cascais",

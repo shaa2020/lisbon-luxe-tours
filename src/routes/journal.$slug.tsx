@@ -17,11 +17,11 @@ export const Route = createFileRoute("/journal/$slug")({
     const post = loaderData?.post;
     const url = `https://tuktuk24lisbon.com/journal/${params.slug}`;
     const canonical = post?.canonicalUrl || url;
-    const title = post?.seoTitle || (post ? `${post.title} — Journal | Tuk Tuk 24` : `Journal — Tuk Tuk 24`);
+    const title = post?.seoTitle || (post ? `${post.title} — Journal | TukTuk24` : `Journal — TukTuk24`);
     const description =
       post?.metaDescription ||
       post?.excerpt?.slice(0, 158) ||
-      "Stories and travel guides from Tuk Tuk 24 in Lisbon, Portugal.";
+      "Stories and travel guides from TukTuk24 in Lisbon, Portugal.";
     const shareImage = post?.ogImageUrl || post?.image;
     return {
       meta: [
@@ -48,12 +48,12 @@ export const Route = createFileRoute("/journal/$slug")({
                 description: post.excerpt,
                 image: post.image,
                 datePublished: post.date,
-                author: { "@type": "Organization", name: "Tuk Tuk 24" },
+                author: { "@type": "Organization", name: "TukTuk24" },
                 dateModified: post.lastVerifiedAt ?? undefined,
                 mainEntityOfPage: canonical,
                 publisher: {
                   "@type": "Organization",
-                  name: "Tuk Tuk 24",
+                  name: "TukTuk24",
                   "@id": "https://tuktuk24lisbon.com/#org",
                 },
               }),
@@ -163,7 +163,7 @@ function JournalPostPage() {
           </div>
 
           <div className="container-x">
-            <div className="overflow-hidden rounded-xl border border-border shadow-[0_10px_30px_rgba(30,58,95,0.08)]">
+            <div className="overflow-hidden rounded-xl border border-border shadow-[0_10px_30px_rgba(17,17,17,0.08)]">
               <MediaImage src={post.image} alt={post.title} loading="eager" wrapperClassName="w-full" className="w-full h-[260px] sm:h-[340px] md:h-[480px] object-cover" />
             </div>
           </div>
@@ -197,7 +197,7 @@ function JournalPostPage() {
                 {related.map((entry) => (
                   <article
                     key={entry.slug}
-                    className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(30,58,95,0.06)]"
+                    className="bg-white rounded-xl overflow-hidden border border-border shadow-[0_4px_20px_rgba(17,17,17,0.06)]"
                   >
                     <Link to="/journal/$slug" params={{ slug: entry.slug }} className="block aspect-[16/10] overflow-hidden">
                       <MediaImage src={entry.image} alt={entry.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover" />

@@ -157,7 +157,7 @@ export function BookingModal({
     e.preventDefault();
     const waNumber = (business.whatsappPhone || "").replace(/[^\d]/g, "");
     const lines = [
-      `Hello Tuk Tuk 24! I'd like to book a tour.`,
+      `Hello TukTuk24! I'd like to book a tour.`,
       ``,
       `Tour: ${tour.title}`,
       `Duration: ${durationLabel}`,
@@ -311,7 +311,7 @@ export function BookingModal({
                 <div className="mt-auto space-y-2.5 text-sm text-white/85">
                   <div className="flex items-center gap-2.5"><Clock className="w-4 h-4 text-gold" />{durationLabel}</div>
                   <div className="flex items-center gap-2.5"><MapPin className="w-4 h-4 text-gold" />{tour.tagline}</div>
-                  <div className="flex items-center gap-2.5"><span className="text-gold text-base">★</span>4.9 · private tour</div>
+                  <div className="flex items-center gap-2.5"><span className="text-amber-400 text-base">★</span>4.9 · private tour</div>
                 </div>
               </div>
             </div>

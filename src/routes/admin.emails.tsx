@@ -20,7 +20,7 @@ import { getEmailDashboard } from "@/lib/email-admin.functions";
 
 export const Route = createFileRoute("/admin/emails")({
   component: EmailsAdmin,
-  head: () => ({ meta: [{ title: "Email Delivery | Tuk Tuk 24 Admin" }] }),
+  head: () => ({ meta: [{ title: "Email Delivery | TukTuk24 Admin" }] }),
 });
 
 type Template = {

@@ -47,7 +47,7 @@ function recoveryText(row: Row) {
   return [
     `Hi ${row.name || "there"}! 👋`,
     "",
-    `We saw you started booking ${tour}${when ? ` for ${when}` : ""} with Tuk Tuk 24.`,
+    `We saw you started booking ${tour}${when ? ` for ${when}` : ""} with TukTuk24.`,
     "We're holding a private electric tuk-tuk for you — you can finish here in under a minute:",
     resumeLink(row),
     "",

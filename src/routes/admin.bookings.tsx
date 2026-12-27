@@ -363,7 +363,7 @@ function BookingsInbox() {
       b.travel_date ? ` on ${new Date(b.travel_date).toLocaleDateString("en-GB")}` : ""
     } for ${b.guests} guest${b.guests === 1 ? "" : "s"}. Your reference is #${b.id
       .slice(0, 8)
-      .toUpperCase()}. See you soon — Tuk Tuk 24`;
+      .toUpperCase()}. See you soon — TukTuk24`;
 
   const sendDirect = async (b: Booking, templateKey: string, label: string) => {
     setSendingKey(`${b.id}:${templateKey}`);
@@ -403,7 +403,7 @@ function BookingsInbox() {
     if (!b.phone) return null;
     const num = b.phone.replace(/[^\d]/g, "");
     if (!num) return null;
-    const msg = `Hi ${b.customer_name}, thanks for riding with Tuk Tuk 24${
+    const msg = `Hi ${b.customer_name}, thanks for riding with TukTuk24${
       b.tour_title ? ` (${b.tour_title})` : ""
     }! If you enjoyed it, would you mind leaving us a quick review? https://tuktuk24lisbon.com/reviews`;
     return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
@@ -490,8 +490,8 @@ function BookingsInbox() {
   };
 
   const paymentLinkMailto = (b: Booking, url: string) => {
-    const subject = `Payment link for your booking change — Tuk Tuk 24`;
-    const body = `Hi ${b.customer_name},\n\nWe've updated your booking. Please use the link below to pay the difference:\n\n${url}\n\nLet us know if you have any questions.\n\nBest,\nTuk Tuk 24`;
+    const subject = `Payment link for your booking change — TukTuk24`;
+    const body = `Hi ${b.customer_name},\n\nWe've updated your booking. Please use the link below to pay the difference:\n\n${url}\n\nLet us know if you have any questions.\n\nBest,\nTukTuk24`;
     return `mailto:${b.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 

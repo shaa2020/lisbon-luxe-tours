@@ -45,13 +45,13 @@ export const Route = createFileRoute("/faq")({
   loader: ({ context }) => context.queryClient.ensureQueryData(faqsQuery(context.locale.current)),
   head: () => ({
     meta: [
-      { title: "FAQ — Tuk Tuk 24 Lisbon Tours" },
+      { title: "FAQ — TukTuk24 Lisbon Tours" },
       {
         name: "description",
         content:
           "Answers to the most common questions about our private tuk-tuk and luxury tours in Lisbon, Sintra, Cascais and Belém.",
       },
-      { property: "og:title", content: "FAQ — Tuk Tuk 24 Lisbon Tours" },
+      { property: "og:title", content: "FAQ — TukTuk24 Lisbon Tours" },
       {
         property: "og:description",
         content: "Everything you need to know before booking your Lisbon tour.",

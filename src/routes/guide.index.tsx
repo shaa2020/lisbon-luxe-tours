@@ -5,9 +5,9 @@ export const Route = createFileRoute("/guide/")({
   head: () => ({
     meta: [
       { title: "TukTuk24 Guide" },
-      { name: "description", content: "Tuk Tuk 24 guide app." },
+      { name: "description", content: "TukTuk24 guide app." },
       { property: "og:title", content: "TukTuk24 Guide" },
-      { property: "og:description", content: "Tuk Tuk 24 guide app." },
+      { property: "og:description", content: "TukTuk24 guide app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },

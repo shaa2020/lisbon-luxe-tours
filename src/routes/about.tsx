@@ -9,13 +9,13 @@ import { WhatsappFab } from "@/components/site/Whatsapp";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Tuk Tuk 24 Lisbon" },
+      { title: "About — TukTuk24 Lisbon" },
       {
         name: "description",
         content:
           "A small, family-run tuk-tuk company based in Lisbon. Local drivers, electric tuk-tuks, private tours only.",
       },
-      { property: "og:title", content: "About Tuk Tuk 24" },
+      { property: "og:title", content: "About TukTuk24" },
       {
         property: "og:description",
         content: "The people and tuk-tuks behind our Lisbon tours.",
@@ -40,7 +40,7 @@ function AboutPage() {
       {/* Page header */}
       <header className="relative pt-[120px] pb-12">
         <div className="relative h-[320px] md:h-[380px] overflow-hidden">
-          <MediaImage src={aboutImageUrl} alt="Tuk Tuk 24 white electric tuk-tuks parked on Lisbon cobblestones" loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
+          <MediaImage src={aboutImageUrl} alt="TukTuk24 white electric tuk-tuks parked on Lisbon cobblestones" loading="eager" fetchPriority="high" wrapperClassName="absolute inset-0" className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-ink/55" />
           <div className="container-x relative h-full flex flex-col justify-center text-white">
             <p className="eyebrow text-white/80 mb-3">◆  Who we are</p>
@@ -48,7 +48,7 @@ function AboutPage() {
               Local drivers.<br />Real Lisbon.
             </h1>
             <p className="text-white/85 max-w-xl">
-              Tuk Tuk 24 is a small, family-run tuk-tuk company based in Lisbon. We drive the
+              TukTuk24 is a small, family-run tuk-tuk company based in Lisbon. We drive the
               routes we grew up on, at a pace that lets you actually see the place.
             </p>
           </div>
@@ -62,7 +62,7 @@ function AboutPage() {
           <MediaImage
             src={pick(0)}
             alt="A quiet morning in Alfama"
-            wrapperClassName="relative rounded-2xl shadow-[0_20px_50px_rgba(30,58,95,0.15)] w-full h-[460px]"
+            wrapperClassName="relative rounded-2xl shadow-[0_20px_50px_rgba(17,17,17,0.15)] w-full h-[460px]"
             className="w-full h-[460px] object-cover"
           />
         </div>
@@ -168,7 +168,7 @@ function AboutPage() {
             <MediaImage src={pick(1)} alt="Sintra romantic palace surrounded by pine forests" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
             <MediaImage src={pick(2)} alt="Cabo da Roca sunset over the Atlantic Ocean" wrapperClassName="rounded-2xl h-64 w-full mt-10 rounded-2xl" className="h-64 w-full object-cover" />
             <MediaImage src={pick(3)} alt="Alfama neighborhood with terracotta rooftops" wrapperClassName="rounded-2xl h-64 w-full -mt-6 rounded-2xl" className="h-64 w-full object-cover" />
-            <MediaImage src={pick(4)} alt="Tuk Tuk 24 luxury van ready for a private Portugal tour" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
+            <MediaImage src={pick(4)} alt="TukTuk24 luxury van ready for a private Portugal tour" wrapperClassName="rounded-2xl h-64 w-full rounded-2xl" className="h-64 w-full object-cover" />
           </div>
         </div>
       </section>

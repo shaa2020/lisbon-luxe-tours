@@ -13,13 +13,13 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact & WhatsApp — Tuk Tuk 24 Lisbon" },
+      { title: "Contact & WhatsApp — TukTuk24 Lisbon" },
       {
         name: "description",
         content:
           "Talk to our Lisbon tuk-tuk team by WhatsApp, phone, email or the form below. We reply to most enquiries within a few hours.",
       },
-      { property: "og:title", content: "Contact & WhatsApp — Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Contact & WhatsApp — TukTuk24 Lisbon" },
       {
         property: "og:description",
         content:
@@ -160,7 +160,7 @@ function ContactPage() {
 
           <div className="rounded-2xl overflow-hidden border border-border h-[280px]">
             <iframe
-              title="Tuk Tuk 24 office on map"
+              title="TukTuk24 office on map"
               src="https://www.openstreetmap.org/export/embed.html?bbox=-9.142%2C38.712%2C-9.122%2C38.722&layer=mapnik"
               className="w-full h-full"
               loading="lazy"
@@ -171,9 +171,9 @@ function ContactPage() {
         {/* Form / success */}
         <div>
           {sent ? (
-            <div className="bg-gradient-to-br from-ink to-[#0f2945] text-white p-10 md:p-14 rounded-2xl text-center">
+            <div className="bg-gradient-to-br from-ink to-[#2a2a2a] text-white p-10 md:p-14 rounded-2xl text-center">
               <div className="w-16 h-16 rounded-full bg-gold/20 border border-gold grid place-items-center mx-auto mb-6">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2bb6f7" strokeWidth="2">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E1251B" strokeWidth="2">
                   <path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
@@ -188,7 +188,7 @@ function ContactPage() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="bg-white border border-border rounded-2xl p-6 md:p-8 space-y-5 shadow-[0_10px_40px_rgba(30,58,95,0.08)]"
+              className="bg-white border border-border rounded-2xl p-6 md:p-8 space-y-5 shadow-[0_10px_40px_rgba(17,17,17,0.08)]"
             >
               <p className="eyebrow text-gold">Inquiry</p>
               <h3 className="font-display text-2xl font-bold text-ink !mt-1">Plan my Portugal trip</h3>
@@ -225,7 +225,7 @@ function ContactPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full bg-gold text-white py-4 rounded-full text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(43,182,247,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(30,58,95,0.35)] transition-all disabled:opacity-60"
+                className="w-full bg-gold text-white py-4 rounded-full text-[12px] font-semibold uppercase tracking-widest shadow-[0_8px_20px_rgba(225,37,27,0.35)] hover:bg-ink hover:shadow-[0_8px_20px_rgba(17,17,17,0.35)] transition-all disabled:opacity-60"
               >
                 {sending ? "Sending…" : "Send Inquiry →"}
               </button>
@@ -251,7 +251,7 @@ function ContactPage() {
           outline: none;
           transition: border-color 0.2s;
         }
-        .form-input::placeholder { color: rgba(30, 58, 95, 0.4); }
+        .form-input::placeholder { color: rgba(17,17,17, 0.4); }
         .form-input:focus { border-color: var(--gold); background: #ffffff; }
       `}</style>
     </div>

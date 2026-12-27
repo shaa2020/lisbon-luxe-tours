@@ -10,7 +10,7 @@ import type { MeetupPoint } from "@/lib/meetup-points";
 export const Route = createFileRoute("/admin/meetup-points")({
   component: MeetupPointsAdmin,
   head: () => ({
-    meta: [{ title: "Meeting points · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Meeting points · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });
 

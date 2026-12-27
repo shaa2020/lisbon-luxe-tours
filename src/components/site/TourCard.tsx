@@ -18,7 +18,7 @@ export function TourCard({ tour }: { tour: Tour; offset?: boolean }) {
     <Link
       to="/tours/$slug"
       params={{ slug: tour.slug }}
-      className="group block bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(30,58,95,0.06)] hover:shadow-[0_20px_40px_rgba(30,58,95,0.12)] hover:-translate-y-1 transition-all duration-500"
+      className="group block bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(17,17,17,0.06)] hover:shadow-[0_20px_40px_rgba(17,17,17,0.12)] hover:-translate-y-1 transition-all duration-500"
     >
       <div className="relative aspect-[16/10] overflow-hidden">
         <PromoSlot placement="tour_card" tourSlug={tour.slug} />
@@ -30,7 +30,7 @@ export function TourCard({ tour }: { tour: Tour; offset?: boolean }) {
         />
 
         {tour.featured && (
-          <span className="absolute top-3 left-3 bg-gold text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-sm">
+          <span className="absolute top-3 left-3 bg-ink text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-sm">
             Signature
           </span>
         )}

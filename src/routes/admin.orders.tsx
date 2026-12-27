@@ -26,7 +26,7 @@ import {
 import {
   useSiteBrand,
   DEFAULT_BUSINESS,
-  DEFAULT_BRAND_NAME,
+  brandNameFrom,
   DEFAULT_BRAND_LOGO,
   type BusinessInfo,
 } from "@/lib/brand";
@@ -141,8 +141,8 @@ function OrdersPage() {
       footerLegal: d.footer_legal || DEFAULT_BUSINESS.footerLegal,
     };
     return {
-      brandName: d.brand_name || brandName || DEFAULT_BRAND_NAME,
-      logoUrl: d.logo_url ?? logoUrl ?? DEFAULT_BRAND_LOGO,
+      brandName: brandNameFrom(d.brand_name || brandName),
+      logoUrl: logoUrl ?? DEFAULT_BRAND_LOGO,
       business,
     };
   };
@@ -468,7 +468,7 @@ function OrdersPage() {
             return (
               <article
                 key={o.id}
-                className="rounded-xl border border-border bg-card p-5 hover:shadow-[0_10px_30px_rgba(30,58,95,0.06)] transition-shadow"
+                className="rounded-xl border border-border bg-card p-5 hover:shadow-[0_10px_30px_rgba(17,17,17,0.06)] transition-shadow"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                   <div>

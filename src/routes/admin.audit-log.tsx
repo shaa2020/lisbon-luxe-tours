@@ -8,7 +8,7 @@ import { History, Search, RefreshCw } from "lucide-react";
 export const Route = createFileRoute("/admin/audit-log")({
   component: AuditLogAdmin,
   head: () => ({
-    meta: [{ title: "Activity log · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Activity log · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });
 

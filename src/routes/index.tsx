@@ -159,13 +159,13 @@ function Hero() {
             <Link
               to="/tours"
               onClick={() => trackBookingCtaClick("home_hero")}
-              className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest shadow-[0_10px_26px_rgba(43,182,247,0.4)] hover:bg-white hover:text-ink transition-colors"
+              className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-gold text-white text-[12px] font-semibold uppercase tracking-widest shadow-[0_10px_26px_rgba(225,37,27,0.4)] hover:bg-white hover:text-ink transition-colors"
             >
               Book a tour →
             </Link>
             <WhatsappInline
               location="home_hero"
-              message="Hi Tuk Tuk 24! I'd like to book a private tuk-tuk tour in Lisbon."
+              message="Hi TukTuk24! I'd like to book a private tuk-tuk tour in Lisbon."
               className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-[#25D366] text-white text-[12px] font-semibold uppercase tracking-widest hover:bg-[#25D366]/20 transition-colors"
             >
               WhatsApp us
@@ -472,11 +472,11 @@ function PopularTours({ onBook }: { onBook: (t: Tour) => void }) {
 function PopularCard({ tour, onBook }: { tour: Tour; onBook: () => void }) {
   const pricing = tourPricing(tour);
   return (
-    <article className="bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(30,58,95,0.06)] hover:shadow-[0_20px_40px_rgba(30,58,95,0.12)] transition-all duration-500 group">
+    <article className="bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(17,17,17,0.06)] hover:shadow-[0_20px_40px_rgba(17,17,17,0.12)] transition-all duration-500 group">
       <Link to="/tours/$slug" params={{ slug: tour.slug }} className="relative block aspect-[16/10] overflow-hidden">
         <MediaImage src={tour.image} alt={tour.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
         {tour.featured && (
-          <span className="absolute top-3 left-3 bg-gold text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-sm">
+          <span className="absolute top-3 left-3 bg-ink text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-sm">
             Top Rated
           </span>
         )}
@@ -509,7 +509,7 @@ function PopularCard({ tour, onBook }: { tour: Tour; onBook: () => void }) {
           <button
             type="button"
             onClick={onBook}
-            className="px-5 py-2.5 rounded-full bg-gold text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(43,182,247,0.3)]"
+            className="px-5 py-2.5 rounded-full bg-gold text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-ink transition shadow-[0_6px_15px_rgba(225,37,27,0.3)]"
           >
             Book now
           </button>
@@ -560,7 +560,7 @@ function Destinations() {
               onClick={() => setActive(i)}
               className={`relative shrink-0 snap-center rounded-2xl overflow-hidden transition-all duration-500 ${
                 active === i
-                  ? "w-[280px] h-[380px] shadow-[0_20px_50px_rgba(30,58,95,0.25)]"
+                  ? "w-[280px] h-[380px] shadow-[0_20px_50px_rgba(17,17,17,0.25)]"
                   : "w-[200px] h-[320px] mt-8 opacity-90 hover:opacity-100"
               }`}
             >
@@ -659,7 +659,7 @@ function TravelTipsAndSignup() {
 
       <div className="grid md:grid-cols-3 gap-6">
         {tips.map((t) => (
-          <article key={t.slug} className="bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(30,58,95,0.06)] hover:shadow-[0_20px_40px_rgba(30,58,95,0.12)] transition-shadow group">
+          <article key={t.slug} className="bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(17,17,17,0.06)] hover:shadow-[0_20px_40px_rgba(17,17,17,0.12)] transition-shadow group">
             <Link to="/journal/$slug" params={{ slug: t.slug }} className="block aspect-[16/10] overflow-hidden">
               <MediaImage src={t.image} alt={t.title} wrapperClassName="w-full h-full" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             </Link>
@@ -711,7 +711,7 @@ function SignupCard() {
   };
 
   return (
-    <div className="relative rounded-xl bg-gradient-to-br from-ink to-[#0f2945] text-white p-8 overflow-hidden">
+    <div className="relative rounded-xl bg-gradient-to-br from-ink to-[#2a2a2a] text-white p-8 overflow-hidden">
       <div className="absolute -bottom-10 -right-10 w-48 h-48 rounded-full bg-gold/20 blur-2xl" />
       <p className="eyebrow text-gold mb-3">Stay in touch</p>
       <h3 className="font-display text-2xl font-bold leading-tight mb-2">

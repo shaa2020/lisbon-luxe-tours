@@ -68,13 +68,13 @@
 }
 
 :root {
-  /* Portkey palette */
+  /* TukTuk24 palette: black, red and white */
   --paper: #ffffff;
-  --cloud: #f5f7fa;
-  --ink: #1e3a5f;          /* deep navy — primary text & dark bg */
-  --gold: #2bb6f7;         /* sky blue — primary accent (kept name for compat) */
-  --gold-muted: #56c9ff;
-  --body: #5d6d7e;
+  --cloud: #f6f6f6;
+  --ink: #111111;          /* black — headings and dark sections */
+  --gold: #E1251B;         /* brand red — main accent (name kept for compatibility) */
+  --gold-muted: #f0564d;
+  --body: #595959;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -92,8 +92,8 @@
   --accent-foreground: #ffffff;
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: #ffffff;
-  --border: rgba(30, 58, 95, 0.10);
-  --input: rgba(30, 58, 95, 0.15);
+  --border: rgba(17,17,17, 0.10);
+  --input: rgba(17,17,17, 0.15);
   --ring: var(--gold);
   --radius: 0.5rem;
 }
@@ -124,6 +124,9 @@
     font-weight: 400;
     letter-spacing: -0.015em;
   }
+  /* On dark sections headings turn white; white cards inside them stay black */
+  :where(.text-white) :where(h1, h2, h3, h4, h5) { color: inherit; }
+  :where(.text-white) :where(.bg-white, .bg-card, .bg-cloud) :where(h1, h2, h3, h4, h5) { color: var(--ink); }
 }
 
 @utility eyebrow {
@@ -167,6 +170,9 @@ body {
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* The brand red is hard to read as small text on black or photos: use a lighter one there */
+html:not(.admin) .text-white .text-gold:not(:is(.bg-white, .bg-card, .bg-cloud) *) { color: #ff7a6e; }
+
 /* =========================================================================
  * Admin panel theme. Applied to <html> by useAdminTheme() while an admin
  * page is open, so dialogs and menus (rendered in <body>) match too.
@@ -175,25 +181,25 @@ body {
 html.admin {
   --paper: #ffffff;
   --background: #ffffff;
-  --foreground: #14263d;
-  --ink: #14263d;
-  --body: #526277;
-  --gold: #1769c2;
-  --primary: #1769c2;
-  --ring: #1769c2;
-  --muted: #f3f6f9;
-  --cloud: #f3f6f9;
-  --muted-foreground: #56657a;
-  --accent: #edf2f8;
-  --accent-foreground: #14263d;
-  --card-foreground: #14263d;
-  --popover-foreground: #14263d;
-  --secondary-foreground: #14263d;
+  --foreground: #161616;
+  --ink: #161616;
+  --body: #595959;
+  --gold: #161616;
+  --primary: #161616;
+  --ring: #161616;
+  --muted: #f4f4f4;
+  --cloud: #f4f4f4;
+  --muted-foreground: #5f5f5f;
+  --accent: #efefef;
+  --accent-foreground: #161616;
+  --card-foreground: #161616;
+  --popover-foreground: #161616;
+  --secondary-foreground: #161616;
   --destructive: #c0322b;
-  --border: #e1e7ee;
-  --input: #cfd8e3;
-  --admin-nav: #11243c;
-  --admin-canvas: #f5f7fa;
+  --border: #e4e4e4;
+  --input: #cfcfcf;
+  --admin-nav: #111111;
+  --admin-canvas: #f6f6f6;
   scroll-behavior: auto;
 }
 /* A scroll container on <body> would stop the menu and top bar from sticking */
@@ -208,16 +214,16 @@ html.admin main { font-variant-numeric: tabular-nums; }
 
 /* Previews of the public site inside the admin keep the site's own look. */
 html.admin .site-preview {
-  --gold: #2bb6f7;
-  --ink: #1e3a5f;
-  --body: #5d6d7e;
-  --foreground: #1e3a5f;
-  --primary: #2bb6f7;
-  --accent: #2bb6f7;
+  --gold: #E1251B;
+  --ink: #111111;
+  --body: #595959;
+  --foreground: #111111;
+  --primary: #E1251B;
+  --accent: #E1251B;
   --accent-foreground: #ffffff;
-  --muted: #f5f7fa;
-  --cloud: #f5f7fa;
-  --muted-foreground: #5d6d7e;
+  --muted: #f6f6f6;
+  --cloud: #f6f6f6;
+  --muted-foreground: #595959;
   color: var(--ink);
 }
 html.admin .site-preview :is(h1, h2, h3, h4, .font-display, .font-serif) {
@@ -242,7 +248,7 @@ html.admin .site-preview :is(h1, h2, h3, h4, .font-display, .font-serif) {
     background-color: #fff;
     color: var(--foreground);
   }
-  html.admin :is(input, textarea)::placeholder { color: #7b899b; }
+  html.admin :is(input, textarea)::placeholder { color: #7d7d7d; }
   html.admin :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--primary); }
   html.admin th { font-weight: 600; }
 }

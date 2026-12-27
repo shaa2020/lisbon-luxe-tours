@@ -19,7 +19,7 @@ export function GuideCard({
     <Link
       to="/lisbon-guide/$slug"
       params={{ slug: guide.slug }}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(30,58,95,0.12)]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-[0_18px_44px_rgba(17,17,17,0.12)]"
     >
       <div className={`relative overflow-hidden bg-cloud ${large ? "aspect-[16/9]" : "aspect-[4/3]"}`}>
         {guide.hero_image_url ? (

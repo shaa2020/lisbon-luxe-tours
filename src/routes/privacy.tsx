@@ -7,16 +7,16 @@ import { useSiteBrand } from "@/lib/brand";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Tuk Tuk 24" },
+      { title: "Privacy Policy — TukTuk24" },
       {
         name: "description",
         content:
-          "Tuk Tuk 24 privacy policy: how we collect, use, and protect your personal data when you book a tour or subscribe to our newsletter.",
+          "TukTuk24 privacy policy: how we collect, use, and protect your personal data when you book a tour or subscribe to our newsletter.",
       },
-      { property: "og:title", content: "Privacy Policy — Tuk Tuk 24" },
+      { property: "og:title", content: "Privacy Policy — TukTuk24" },
       {
         property: "og:description",
-        content: "How Tuk Tuk 24 handles your personal data and booking information.",
+        content: "How TukTuk24 handles your personal data and booking information.",
       },
       { property: "og:url", content: "/privacy" },
       { property: "og:type", content: "website" },
@@ -48,7 +48,7 @@ function PrivacyPage() {
 
             <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">1. Who we are</h2>
             <p className="text-body leading-relaxed">
-              Tuk Tuk 24 is a private tour operator based in Lisbon, Portugal. Our registered address is {address}. For data-protection questions, email us at{" "}
+              TukTuk24 is a private tour operator based in Lisbon, Portugal. Our registered address is {address}. For data-protection questions, email us at{" "}
               <a href={`mailto:${email}`} className="text-gold hover:underline">{email}</a>.
             </p>
 

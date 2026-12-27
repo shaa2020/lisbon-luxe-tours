@@ -48,7 +48,7 @@ export const Route = createFileRoute("/book-a-tour")({
       eyebrow="Booking"
       h1="Book a Private Tuk-Tuk Tour in Lisbon"
       intro="Choose a tour, pick your date and confirm in a couple of minutes. Prices are per person with a two-guest minimum, your driver is local, and every tour is private to your group."
-      whatsappMessage="Hi Tuk Tuk 24! I'd like to book a tour — can you check availability?"
+      whatsappMessage="Hi TukTuk24! I'd like to book a tour — can you check availability?"
       bullets={[
         "Instant online confirmation",
         "Pay in full or 20% deposit",

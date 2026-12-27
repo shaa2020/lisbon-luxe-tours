@@ -235,7 +235,7 @@ function BlogEditPage() {
             value={seo}
             onChange={(patch) => setSeo((s) => ({ ...s, ...patch }))}
             previewUrl={`https://tuktuk24lisbon.com/journal/${form.slug || "your-post"}`}
-            fallbackTitle={form.title ? `${form.title} | Tuk Tuk 24 Lisbon` : undefined}
+            fallbackTitle={form.title ? `${form.title} | TukTuk24 Lisbon` : undefined}
             fallbackDescription={form.excerpt || undefined}
           />
         </div>

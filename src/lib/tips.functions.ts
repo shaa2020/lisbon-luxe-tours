@@ -69,7 +69,7 @@ export const createTipPayment = createServerFn({ method: "POST" })
 
     const payment = await createPayment(supabaseAdmin, {
       amountCents: data.amount_cents,
-      description: "Tip for your Tuk Tuk 24 guide",
+      description: "Tip for your TukTuk24 guide",
       origin,
       redirectPath: "/tip/thanks",
       lineItems: [

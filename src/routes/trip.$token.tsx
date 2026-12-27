@@ -21,9 +21,9 @@ import { TipCard } from "@/components/site/TipCard";
 export const Route = createFileRoute("/trip/$token")({
   head: () => ({
     meta: [
-      { title: "Your tour · Tuk Tuk 24 Lisbon" },
-      { name: "description", content: "Your private Tuk Tuk 24 tour details, guide and meeting point." },
-      { property: "og:title", content: "Your tour · Tuk Tuk 24 Lisbon" },
+      { title: "Your tour · TukTuk24 Lisbon" },
+      { name: "description", content: "Your private TukTuk24 tour details, guide and meeting point." },
+      { property: "og:title", content: "Your tour · TukTuk24 Lisbon" },
       { property: "og:description", content: "Your private tour details, guide and meeting point." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -54,7 +54,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-cloud/40 px-4 py-8">
       <div className="max-w-lg mx-auto space-y-4">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-gold">Tuk Tuk 24 · Lisbon</p>
+        <p className="text-center text-[11px] font-semibold uppercase tracking-widest text-gold">TukTuk24 · Lisbon</p>
         {children}
       </div>
     </div>

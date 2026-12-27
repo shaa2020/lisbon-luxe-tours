@@ -4,6 +4,6 @@ import { InsightResearchPage } from "@/components/admin/webintel/InsightResearch
 export const Route = createFileRoute("/admin/web-intel/seo")({
   component: () => <InsightResearchPage kind="seo" />,
   head: () => ({
-    meta: [{ title: "SEO research · Tuk Tuk 24 admin" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "SEO research · TukTuk24 admin" }, { name: "robots", content: "noindex" }],
   }),
 });

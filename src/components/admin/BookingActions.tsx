@@ -66,7 +66,7 @@ export function BookingActions(p: Props) {
       ? `https://wa.me/${String(p.booking.phone).replace(/[^\d]/g, "")}?text=${encodeURIComponent(tripMsg)}`
       : null;
   const tripMail = tripUrl
-    ? `mailto:${p.booking.email}?subject=${encodeURIComponent("Your Tuk Tuk 24 tour page")}&body=${encodeURIComponent(tripMsg)}`
+    ? `mailto:${p.booking.email}?subject=${encodeURIComponent("Your TukTuk24 tour page")}&body=${encodeURIComponent(tripMsg)}`
     : null;
   const skip = new Set(["booking_confirmation", "tour_reminder", "review_request"]);
 

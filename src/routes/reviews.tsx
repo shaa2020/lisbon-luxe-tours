@@ -9,13 +9,13 @@ import { aggregateReviews, useAllPublicReviews, useSubmitReview } from "@/lib/re
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
-      { title: "Guest Reviews | Tuk Tuk 24 Lisbon Tours" },
+      { title: "Guest Reviews | TukTuk24 Lisbon Tours" },
       {
         name: "description",
         content:
-          "Read verified reviews from guests who explored Lisbon with Tuk Tuk 24 — Alfama, Belém, sunset and custom tuk-tuk tours. Share your own experience.",
+          "Read verified reviews from guests who explored Lisbon with TukTuk24 — Alfama, Belém, sunset and custom tuk-tuk tours. Share your own experience.",
       },
-      { property: "og:title", content: "Guest Reviews | Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Guest Reviews | TukTuk24 Lisbon" },
       {
         property: "og:description",
         content: "What our guests say about their Lisbon tuk-tuk tours with local drivers.",

@@ -2,13 +2,26 @@ import { createContext, createElement, useContext, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getPublicSiteSettings } from "./cms.functions";
-import defaultLogoAsset from "@/assets/tuktuk24-logo-original.png.asset.json";
 import { DEFAULT_GROUP_TIERS, parseGroupTiers, type GroupTier } from "./pricing";
 import { versionedUrl } from "./media";
 
-export const DEFAULT_BRAND_NAME = "Tuk Tuk 24";
+export const DEFAULT_BRAND_NAME = "TukTuk24";
 export const DEFAULT_BRAND_TAGLINE = "Lisbon Tours";
-export const DEFAULT_BRAND_LOGO = defaultLogoAsset.url;
+export const DEFAULT_BRAND_LOGO = "/brand/tuktuk24-logo.svg";
+/** The same logo for dark backgrounds. */
+export const DEFAULT_BRAND_LOGO_WHITE = "/brand/tuktuk24-logo-white.svg";
+
+/** The company name was once stored as "Tuk Tuk 24"; it is written as one word now. */
+export function brandNameFrom(stored: unknown): string {
+  const name = String(stored ?? "").trim();
+  return /^tuk[\s-]?tuk[\s-]?24$/i.test(name) ? DEFAULT_BRAND_NAME : name || DEFAULT_BRAND_NAME;
+}
+
+/** A logo uploaded in the admin wins, except the retired pre-2027 file. */
+export function brandLogoFrom(stored: unknown): string | null {
+  const url = String(stored ?? "").trim();
+  return url && !url.includes("/brand/logo-1787623912016") ? url : null;
+}
 
 export const DEFAULT_BUSINESS = {
   contactEmail: "tuktuklisbon24@gmail.com",
@@ -196,8 +209,8 @@ export const SITE_BRAND_KEY = ["site-brand"] as const;
 export function mapSiteBrand(data: any): SiteBrand {
   const stamp = (data as any)?.updated_at ?? null;
   return {
-    brandName: (data as any)?.brand_name || DEFAULT_BRAND_NAME,
-    logoUrl: versionedUrl((data as any)?.logo_url, stamp) ?? DEFAULT_BRAND_LOGO,
+    brandName: brandNameFrom((data as any)?.brand_name),
+    logoUrl: versionedUrl(brandLogoFrom((data as any)?.logo_url), stamp) ?? DEFAULT_BRAND_LOGO,
     heroImageUrl: versionedUrl((data as any)?.hero_image_url, stamp),
     aboutImageUrl: versionedUrl((data as any)?.about_image_url, stamp),
     heroSlides: mapHeroSlides(data, stamp),

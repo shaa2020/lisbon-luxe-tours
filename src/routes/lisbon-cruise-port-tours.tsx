@@ -71,7 +71,7 @@ export const Route = createFileRoute("/lisbon-cruise-port-tours")({
       eyebrow="Cruise port"
       h1="Lisbon Cruise Port Tours by Tuk Tuk"
       intro="You have a few hours in port and a hill city waiting outside the gate. We meet you at the Lisbon cruise terminal, show you the parts of Lisbon worth the time you have, and get you back on board with room to spare."
-      whatsappMessage="Hi Tuk Tuk 24! My ship docks in Lisbon and I'd like a private tuk-tuk shore excursion — what's available?"
+      whatsappMessage="Hi TukTuk24! My ship docks in Lisbon and I'd like a private tuk-tuk shore excursion — what's available?"
       bullets={[
         "Pick-up at the terminal gate",
         "Back before all-aboard, guaranteed",

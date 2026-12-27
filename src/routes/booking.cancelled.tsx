@@ -4,7 +4,7 @@ export const Route = createFileRoute("/booking/cancelled")({
   component: CancelledPage,
   head: () => ({
     meta: [
-      { title: "Booking cancelled · Tuk Tuk 24" },
+      { title: "Booking cancelled · TukTuk24" },
       { name: "robots", content: "noindex" },
     ],
   }),

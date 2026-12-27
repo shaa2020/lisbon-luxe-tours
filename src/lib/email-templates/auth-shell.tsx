@@ -5,12 +5,13 @@ import {
   Head,
   Heading,
   Html,
+  Img,
   Preview,
   Section,
   Text,
 } from '@react-email/components'
 
-/** Shared brand styling for all authentication emails (Tuk Tuk 24). */
+/** Shared brand styling for all authentication emails (TukTuk24). */
 export const authStyles = {
   main: {
     backgroundColor: '#ffffff',
@@ -19,7 +20,7 @@ export const authStyles = {
   },
   container: { maxWidth: '600px', margin: '0 auto', padding: '32px 20px 44px' },
   brandBar: {
-    backgroundColor: '#1e3a5f',
+    backgroundColor: '#111111',
     borderRadius: '8px 8px 0 0',
     padding: '22px 24px',
   },
@@ -30,7 +31,7 @@ export const authStyles = {
     margin: 0,
   },
   brandSub: {
-    color: '#b9e7fb',
+    color: '#d6d6d6',
     fontSize: '11px',
     margin: '5px 0 0',
     letterSpacing: '1px',
@@ -42,14 +43,14 @@ export const authStyles = {
     padding: '30px 24px',
   },
   h1: {
-    color: '#1e3a5f',
+    color: '#111111',
     fontSize: '25px',
     lineHeight: '32px',
     margin: '0 0 16px',
   },
-  text: { color: '#3c465a', fontSize: '15px', lineHeight: '24px', margin: '0 0 18px' },
+  text: { color: '#404040', fontSize: '15px', lineHeight: '24px', margin: '0 0 18px' },
   button: {
-    backgroundColor: '#2bb6f7',
+    backgroundColor: '#E1251B',
     color: '#ffffff',
     borderRadius: '999px',
     display: 'inline-block',
@@ -60,12 +61,12 @@ export const authStyles = {
     textDecoration: 'none',
     textTransform: 'uppercase' as const,
   },
-  link: { color: '#1e3a5f', textDecoration: 'underline', wordBreak: 'break-all' as const },
+  link: { color: '#111111', textDecoration: 'underline', wordBreak: 'break-all' as const },
   code: {
-    backgroundColor: '#f5f7fa',
-    borderLeft: '4px solid #2bb6f7',
+    backgroundColor: '#f6f6f6',
+    borderLeft: '4px solid #E1251B',
     borderRadius: '6px',
-    color: '#1e3a5f',
+    color: '#111111',
     fontSize: '28px',
     fontWeight: 700,
     letterSpacing: '6px',
@@ -91,7 +92,7 @@ export function AuthLayout({
   heading: string
   children: React.ReactNode
 }) {
-  const brand = siteName || 'Tuk Tuk 24'
+  const brand = siteName || 'TukTuk24'
   return (
     <Html lang="en" dir="ltr">
       <Head />
@@ -99,7 +100,12 @@ export function AuthLayout({
       <Body style={authStyles.main}>
         <Container style={authStyles.container}>
           <Section style={authStyles.brandBar}>
-            <Text style={authStyles.brandText}>{brand}</Text>
+            <Img
+              src="https://tuktuk24lisbon.com/brand/tuktuk24-logo-email.png"
+              alt={brand}
+              width="180"
+              style={authStyles.brandText}
+            />
             <Text style={authStyles.brandSub}>PRIVATE TUK TUK TOURS · LISBON</Text>
           </Section>
           <Section style={authStyles.content}>

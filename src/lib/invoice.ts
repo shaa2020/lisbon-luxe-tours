@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import type { BusinessInfo } from "./brand";
+import { INVOICE_LOGO } from "./invoice-logo";
 
 export type InvoiceOrder = {
   id: string;
@@ -29,11 +30,12 @@ export type InvoiceBrand = {
   logoUrl?: string | null;
 };
 
-const INK: [number, number, number] = [30, 58, 95];
-const GOLD: [number, number, number] = [191, 149, 63];
-const MUTED: [number, number, number] = [110, 120, 135];
-const BODY: [number, number, number] = [62, 72, 88];
-const LINE: [number, number, number] = [222, 226, 233];
+const INK: [number, number, number] = [17, 17, 17];
+const GOLD: [number, number, number] = [225, 37, 27];
+const PAID: [number, number, number] = [22, 128, 72];
+const MUTED: [number, number, number] = [112, 112, 112];
+const BODY: [number, number, number] = [64, 64, 64];
+const LINE: [number, number, number] = [225, 225, 225];
 const SOFT: [number, number, number] = [246, 248, 251];
 
 function invoiceNumber(o: InvoiceOrder) {
@@ -89,9 +91,8 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
   doc.setFillColor(...INK);
   doc.rect(0, 0, W, 122, "F");
 
-  set("bold", 21, [255, 255, 255]);
-  doc.text(brand.brandName, M, 52);
-  set("normal", 8.5, [186, 200, 220]);
+  doc.addImage(INVOICE_LOGO, "JPEG", M, 30, 132, 132 * (170 / 900));
+  set("normal", 8.5, [190, 190, 190]);
   doc.text("PRIVATE TUK-TUK TOURS  ·  LISBON", M, 68);
   doc.text(brand.business.addressLine1, M, 86);
   doc.text(brand.business.addressLine2, M, 98);
@@ -103,7 +104,7 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
 
   set("bold", 24, GOLD);
   doc.text("INVOICE", right, 54, { align: "right" });
-  set("normal", 9, [214, 222, 235]);
+  set("normal", 9, [215, 215, 215]);
   doc.text(number, right, 72, { align: "right" });
   doc.text(`Issued ${longDate(order.created_at)}`, right, 86, { align: "right" });
 
@@ -215,10 +216,10 @@ export function buildInvoicePdf(order: InvoiceOrder, brand: InvoiceBrand) {
 
   // PAID stamp, aligned with the totals block
   if (balance === 0 && total > 0) {
-    doc.setDrawColor(...GOLD);
+    doc.setDrawColor(...PAID);
     doc.setLineWidth(1.4);
     doc.roundedRect(M, y - 52, 104, 36, 6, 6);
-    set("bold", 17, GOLD);
+    set("bold", 17, PAID);
     doc.text("PAID", M + 52, y - 28, { align: "center" });
   }
 

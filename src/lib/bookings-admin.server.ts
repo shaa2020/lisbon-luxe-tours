@@ -1,3 +1,4 @@
+import { brandNameFrom } from "@/lib/brand";
 import { assertRole } from "./roles";
 import {
   bookingRows,
@@ -21,7 +22,7 @@ export async function loadBrand(admin: any) {
     .eq("id", true)
     .maybeSingle();
   return {
-    brandName: data?.brand_name || "Tuk Tuk 24",
+    brandName: brandNameFrom(data?.brand_name),
     contactEmail: data?.contact_email || null,
     contactPhone: data?.contact_phone || null,
     addressLine: [data?.address_line1, data?.address_line2].filter(Boolean).join(", ") || null,

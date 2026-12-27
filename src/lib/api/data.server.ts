@@ -1,3 +1,4 @@
+import { brandNameFrom } from "@/lib/brand";
 import { notFound } from "./core.server";
 import { CANCELLATION_POLICY_FULL, CANCELLATION_POLICY_SHORT } from "@/lib/cancellation";
 import { TIME_SLOTS } from "@/lib/availability.functions";
@@ -233,7 +234,7 @@ export async function businessInfo() {
     .eq("is_active", true);
 
   return {
-    company_name: settings?.brand_name ?? "Tuk Tuk 24 Lisbon",
+    company_name: brandNameFrom(settings?.brand_name),
     website: SITE_URL,
     whatsapp: settings?.whatsapp_phone ?? settings?.contact_phone ?? null,
     phone: settings?.contact_phone ?? null,

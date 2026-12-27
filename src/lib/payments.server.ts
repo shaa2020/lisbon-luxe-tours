@@ -407,7 +407,7 @@ const paypalAdapter: GatewayAdapter = {
           },
         ],
         application_context: {
-          brand_name: "Tuk Tuk 24 Lisbon",
+          brand_name: "TukTuk24 Lisbon",
           landing_page: "NO_PREFERENCE",
           shipping_preference: "NO_SHIPPING",
           user_action: "PAY_NOW",

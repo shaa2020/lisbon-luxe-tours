@@ -4,19 +4,19 @@ import { useServerFn } from "@tanstack/react-start";
 import { Download, Loader2 } from "lucide-react";
 import { getPublicInvoice } from "@/lib/invoice.functions";
 import { downloadInvoice, invoiceRef, type InvoiceOrder } from "@/lib/invoice";
-import { DEFAULT_BRAND_NAME, DEFAULT_BUSINESS, type BusinessInfo } from "@/lib/brand";
+import { brandNameFrom, DEFAULT_BRAND_LOGO, DEFAULT_BUSINESS, type BusinessInfo } from "@/lib/brand";
 
 export const Route = createFileRoute("/invoice/$id")({
   component: InvoicePage,
   head: () => ({
     meta: [
-      { title: "Your invoice · Tuk Tuk 24 Lisbon" },
+      { title: "Your invoice · TukTuk24 Lisbon" },
       {
         name: "description",
         content: "Download the PDF invoice for your private tuk-tuk tour in Lisbon.",
       },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Your invoice · Tuk Tuk 24 Lisbon" },
+      { property: "og:title", content: "Your invoice · TukTuk24 Lisbon" },
       {
         property: "og:description",
         content: "Download the PDF invoice for your private tuk-tuk tour in Lisbon.",
@@ -71,7 +71,7 @@ function InvoicePage() {
     addressLine2: s?.address_line2 || DEFAULT_BUSINESS.addressLine2,
     footerLegal: s?.footer_legal || DEFAULT_BUSINESS.footerLegal,
   };
-  const brandName = s?.brand_name || DEFAULT_BRAND_NAME;
+  const brandName = brandNameFrom(s?.brand_name);
   const order = data.order as InvoiceOrder;
   const number = invoiceRef(order);
 
@@ -98,8 +98,8 @@ function InvoicePage() {
 
   return (
     <main className="mx-auto max-w-2xl px-5 py-14">
-      <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">{brandName}</p>
-      <h1 className="mt-2 font-display text-3xl text-foreground">Your invoice</h1>
+      <img src={DEFAULT_BRAND_LOGO} alt={brandName} className="h-9 w-auto" />
+      <h1 className="mt-8 font-display text-3xl text-foreground">Your invoice</h1>
       <p className="mt-2 text-muted-foreground">
         {order.customer_name ? `${order.customer_name.split(" ")[0]}, here` : "Here"} is the invoice
         for your Lisbon tour. Download the PDF for your records.
