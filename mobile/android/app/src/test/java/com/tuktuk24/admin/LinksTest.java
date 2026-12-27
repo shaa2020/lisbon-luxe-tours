@@ -27,6 +27,15 @@ public class LinksTest {
     }
 
     @Test
+    public void backLeavesTheAppFromTheStartPagesOnly() {
+        assertTrue(Links.isStart(Links.HOME));
+        assertTrue(Links.isStart("https://tuktuk24lisbon.com/admin/login?redirect=%2Fadmin"));
+        assertFalse(Links.isStart("https://tuktuk24lisbon.com/admin/bookings"));
+        assertFalse(Links.isStart("https://tuktuk24lisbon.com/"));
+        assertFalse(Links.isStart(null));
+    }
+
+    @Test
     public void onlyOrdinaryLinksOpenOtherApps() {
         assertTrue(Links.mayOpenOutside("https://wa.me/351922024690"));
         assertTrue(Links.mayOpenOutside("tel:+351922024690"));

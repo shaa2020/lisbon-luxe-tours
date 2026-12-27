@@ -286,7 +286,7 @@ public class MainActivity extends Activity {
     }
 
     private void goBack() {
-        if (web.canGoBack()) web.goBack();
+        if (web.canGoBack() && !Links.isStart(web.getUrl())) web.goBack();
         else moveTaskToBack(true);
     }
 

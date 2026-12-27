@@ -23,6 +23,13 @@ final class Links {
         }
     }
 
+    /** The dashboard and login page. Going back from them would only redirect here again, so Back leaves the app. */
+    static boolean isStart(String url) {
+        if (!isOurs(url)) return false;
+        String path = URI.create(url).getPath().replaceAll("/+$", "");
+        return path.equals("/admin") || path.equals("/admin/login");
+    }
+
     /** Schemes a page may hand to another app. Never file:, content: or intent:. */
     static boolean mayOpenOutside(String url) {
         int colon = url == null ? -1 : url.indexOf(':');
