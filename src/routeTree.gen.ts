@@ -44,6 +44,7 @@ import { Route as AdminDiscountsRouteImport } from './routes/admin.discounts'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminFaqsRouteImport } from './routes/admin.faqs'
 import { Route as AdminGuestMessagesRouteImport } from './routes/admin.guest-messages'
+import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminMeetupPointsRouteImport } from './routes/admin.meetup-points'
@@ -305,6 +306,11 @@ const AdminFaqsRoute = AdminFaqsRouteImport.update({
 const AdminGuestMessagesRoute = AdminGuestMessagesRouteImport.update({
   id: '/admin/guest-messages',
   path: '/admin/guest-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInboxRoute = AdminInboxRouteImport.update({
+  id: '/admin/inbox',
+  path: '/admin/inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLeadsRoute = AdminLeadsRouteImport.update({
@@ -779,6 +785,7 @@ export interface FileRoutesByFullPath {
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/faqs': typeof AdminFaqsRoute
   '/admin/guest-messages': typeof AdminGuestMessagesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/meetup-points': typeof AdminMeetupPointsRoute
@@ -902,6 +909,7 @@ export interface FileRoutesByTo {
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/faqs': typeof AdminFaqsRoute
   '/admin/guest-messages': typeof AdminGuestMessagesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/meetup-points': typeof AdminMeetupPointsRoute
@@ -1026,6 +1034,7 @@ export interface FileRoutesById {
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/faqs': typeof AdminFaqsRoute
   '/admin/guest-messages': typeof AdminGuestMessagesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/meetup-points': typeof AdminMeetupPointsRoute
@@ -1151,6 +1160,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/faqs'
     | '/admin/guest-messages'
+    | '/admin/inbox'
     | '/admin/leads'
     | '/admin/login'
     | '/admin/meetup-points'
@@ -1274,6 +1284,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/faqs'
     | '/admin/guest-messages'
+    | '/admin/inbox'
     | '/admin/leads'
     | '/admin/login'
     | '/admin/meetup-points'
@@ -1397,6 +1408,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/faqs'
     | '/admin/guest-messages'
+    | '/admin/inbox'
     | '/admin/leads'
     | '/admin/login'
     | '/admin/meetup-points'
@@ -1521,6 +1533,7 @@ export interface RootRouteChildren {
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminFaqsRoute: typeof AdminFaqsRoute
   AdminGuestMessagesRoute: typeof AdminGuestMessagesRoute
+  AdminInboxRoute: typeof AdminInboxRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMeetupPointsRoute: typeof AdminMeetupPointsRoute
@@ -1854,6 +1867,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/guest-messages'
       fullPath: '/admin/guest-messages'
       preLoaderRoute: typeof AdminGuestMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/inbox': {
+      id: '/admin/inbox'
+      path: '/admin/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AdminInboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/leads': {
@@ -2508,6 +2528,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminEmailsRoute: AdminEmailsRoute,
   AdminFaqsRoute: AdminFaqsRoute,
   AdminGuestMessagesRoute: AdminGuestMessagesRoute,
+  AdminInboxRoute: AdminInboxRoute,
   AdminLeadsRoute: AdminLeadsRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminMeetupPointsRoute: AdminMeetupPointsRoute,

@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  MessagesSquare,
   Settings,
   ShieldAlert,
   Star,
@@ -76,6 +77,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 
   const counts: Record<string, number> = {
     "/admin/bookings": badges?.bookings ?? 0,
+    "/admin/inbox": badges?.inbox ?? 0,
     "/admin/messages": badges?.messages ?? 0,
     "/admin/reviews": badges?.reviews ?? 0,
   };
@@ -133,10 +135,17 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
       icon: CalendarCheck,
     },
     {
+      to: "/admin/inbox",
+      n: counts["/admin/inbox"],
+      one: "unread chat in your inbox",
+      many: "unread chats in your inbox",
+      icon: MessagesSquare,
+    },
+    {
       to: "/admin/messages",
       n: counts["/admin/messages"],
-      one: "new message",
-      many: "new messages",
+      one: "new contact form message",
+      many: "new contact form messages",
       icon: MessageSquare,
     },
     {

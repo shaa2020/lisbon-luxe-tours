@@ -90,7 +90,7 @@ export function useAdminBadges() {
   return useQuery({
     queryKey: ["admin-badges"],
     queryFn: async () => {
-      const [newBookings, newMessages, pendingReviews] = await Promise.all([
+      const [newBookings, newMessages, pendingReviews, newChats] = await Promise.all([
         supabase
           .from("bookings")
           .select("*", { count: "exact", head: true })
@@ -103,11 +103,16 @@ export function useAdminBadges() {
           .from("reviews")
           .select("id", { count: "exact", head: true })
           .eq("status", "pending"),
+        supabase
+          .from("conversations")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "new"),
       ]);
       return {
         bookings: newBookings.count ?? 0,
         messages: newMessages.count ?? 0,
         reviews: pendingReviews.count ?? 0,
+        inbox: newChats.count ?? 0,
       };
     },
     refetchInterval: 60_000,

@@ -79,9 +79,9 @@ function MessagesInbox() {
   return (
     <AdminShell requires="messages.view">
       <div className="mb-8">
-        <h1 className="admin-title">Messages</h1>
+        <h1 className="admin-title">Contact form</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Contact form submissions from your website.
+          Messages guests sent from your website.
         </p>
       </div>
 

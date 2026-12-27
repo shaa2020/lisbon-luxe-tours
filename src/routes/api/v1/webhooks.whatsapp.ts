@@ -2,12 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { apiError, apiOk, preflight, withApi } from "@/lib/api/core.server";
 import { normalizePhone, upsertCustomer } from "@/lib/api/data.server";
+import { inboxKeys, saveMessage } from "@/lib/inbox/store.server";
+import { whatsAppText } from "@/lib/inbox/whatsapp.server";
 
 /**
  * Meta WhatsApp Cloud API webhook.
- * GET  = hub verification handshake (WHATSAPP_VERIFY_TOKEN)
- * POST = incoming messages, verified with X-Hub-Signature-256 (WHATSAPP_APP_SECRET)
- * Secrets live only in server env vars — never in the browser bundle.
+ * GET  = hub verification handshake
+ * POST = incoming messages, verified with X-Hub-Signature-256
+ * The keys come from Admin > Inbox > Connect (stored encrypted) or, if set, from
+ * WHATSAPP_VERIFY_TOKEN / WHATSAPP_APP_SECRET. They never reach the browser.
  */
 
 function verifySignature(rawBody: string, header: string | null, secret: string): boolean {
@@ -22,14 +25,6 @@ function verifySignature(rawBody: string, header: string | null, secret: string)
   }
 }
 
-type WaMessage = {
-  id?: string;
-  from?: string;
-  timestamp?: string;
-  type?: string;
-  text?: { body?: string };
-};
-
 export const Route = createFileRoute("/api/v1/webhooks/whatsapp")({
   server: {
     handlers: {
@@ -41,21 +36,24 @@ export const Route = createFileRoute("/api/v1/webhooks/whatsapp")({
         const mode = url.searchParams.get("hub.mode");
         const token = url.searchParams.get("hub.verify_token");
         const challenge = url.searchParams.get("hub.challenge") ?? "";
-        const expected = process.env["WHATSAPP_VERIFY_TOKEN"];
+        const expected = process.env["WHATSAPP_VERIFY_TOKEN"] || (await inboxKeys()).verifyToken;
 
         if (!expected) return new Response("Webhook not configured", { status: 503 });
         if (mode === "subscribe" && token === expected) {
-          return new Response(challenge, { status: 200, headers: { "content-type": "text/plain" } });
+          return new Response(challenge, {
+            status: 200,
+            headers: { "content-type": "text/plain" },
+          });
         }
         return new Response("Forbidden", { status: 403 });
       },
 
       POST: withApi({ scope: null, limit: 600 }, async ({ request }) => {
-        const secret = process.env["WHATSAPP_APP_SECRET"];
+        const secret = process.env["WHATSAPP_APP_SECRET"] || (await inboxKeys()).appSecret;
         const raw = await request.text();
 
         if (!secret) {
-          console.error("[whatsapp] WHATSAPP_APP_SECRET is not configured");
+          console.error("[whatsapp] app secret is not configured");
           return apiError(request, "server_error", "Webhook not configured", 503);
         }
         if (!verifySignature(raw, request.headers.get("x-hub-signature-256"), secret)) {
@@ -71,68 +69,66 @@ export const Route = createFileRoute("/api/v1/webhooks/whatsapp")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         let stored = 0;
+        let latest: { name: string; text: string } | null = null;
 
         for (const entry of payload?.entry ?? []) {
           for (const change of entry?.changes ?? []) {
             const value = change?.value ?? {};
-            const contactName: string | undefined = value?.contacts?.[0]?.profile?.name;
-            for (const msg of (value?.messages ?? []) as WaMessage[]) {
-              if (!msg.from) continue;
-              const phone = normalizePhone(msg.from);
 
-              const { customer } = await upsertCustomer({ name: contactName ?? null, phone });
-
-              const { data: existing } = await supabaseAdmin
-                .from("conversations")
-                .select("id")
-                .eq("phone", phone)
-                .eq("channel", "whatsapp")
-                .maybeSingle();
-
-              let conversationId = existing?.id;
-              if (!conversationId) {
-                const { data: created, error } = await supabaseAdmin
-                  .from("conversations")
-                  .insert({
-                    phone,
-                    display_name: contactName ?? null,
-                    channel: "whatsapp",
-                    handled_by: "ai",
-                    source: "whatsapp_cloud_api",
-                    customer_id: (customer?.id as string) ?? null,
-                    external_id: value?.metadata?.phone_number_id ?? null,
-                  })
-                  .select("id")
-                  .single();
-                if (error) throw new Error(error.message);
-                conversationId = created.id;
-              }
-
-              const sentAt = msg.timestamp
-                ? new Date(Number(msg.timestamp) * 1000).toISOString()
-                : new Date().toISOString();
-
-              // external_id is unique — replays from Meta are ignored.
-              const { error: msgErr } = await supabaseAdmin.from("conversation_messages").insert({
-                conversation_id: conversationId,
-                sender: "customer",
-                body: msg.text?.body ?? null,
-                message_type: msg.type ?? "text",
-                external_id: msg.id ?? null,
-                sent_at: sentAt,
+            for (const msg of value.messages ?? []) {
+              if (!msg?.from) continue;
+              const phone = normalizePhone(String(msg.from));
+              const contact = (value.contacts ?? []).find((c: any) => c?.wa_id === msg.from);
+              const name: string | null = contact?.profile?.name ?? null;
+              const text = whatsAppText(msg);
+              const isNew = await saveMessage({
+                channel: "whatsapp",
+                address: phone,
+                name,
+                direction: "in",
+                externalId: msg.id ?? null,
+                text,
+                type: msg.type ?? "text",
+                at: new Date(Number(msg.timestamp) * 1000 || Date.now()).toISOString(),
                 metadata: { wa: msg },
+                customerId: async () =>
+                  ((await upsertCustomer({ name, phone })).customer?.id as string) ?? null,
               });
-              if (!msgErr) stored += 1;
+              if (isNew) {
+                stored += 1;
+                latest = { name: name ?? phone, text };
+              }
+            }
 
+            // Meta reports later when a reply could not be delivered.
+            for (const st of value.statuses ?? []) {
+              if (st?.status !== "failed" || !st.id) continue;
+              const { data: row } = await supabaseAdmin
+                .from("conversation_messages")
+                .select("id, metadata")
+                .eq("external_id", st.id)
+                .maybeSingle();
+              if (!row) continue;
+              const reason = String(st.errors?.[0]?.title ?? "WhatsApp could not deliver it");
               await supabaseAdmin
-                .from("conversations")
-                .update({ last_message_at: sentAt, status: "open" })
-                .eq("id", conversationId);
+                .from("conversation_messages")
+                .update({ metadata: { ...(row.metadata as object), failed: reason.slice(0, 200) } })
+                .eq("id", row.id);
             }
           }
         }
 
-        // Always 200 so Meta does not retry endlessly.
+        if (latest) {
+          const { sendAdminPush } = await import("@/lib/push.server");
+          await sendAdminPush(supabaseAdmin, {
+            title: `WhatsApp: ${latest.name}`,
+            body: latest.text.slice(0, 140),
+            url: "/admin/inbox",
+            tag: "inbox-whatsapp",
+          });
+        }
+
+        // Meta sends again after an error; repeats are ignored by message id.
         return apiOk(request, { received: true, stored });
       }),
     },

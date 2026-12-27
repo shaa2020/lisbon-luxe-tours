@@ -9,6 +9,7 @@ import {
   Globe,
   HelpCircle,
   History,
+  Inbox,
   KeyRound,
   LayoutDashboard,
   Mail,
@@ -95,11 +96,19 @@ export const NAV_GROUPS: NavGroup[] = [
     openByDefault: true,
     items: [
       {
+        to: "/admin/inbox",
+        label: "Inbox",
+        icon: Inbox,
+        desc: "WhatsApp and Gmail in one place",
+        words: "whatsapp gmail email chat messages reply",
+        perm: "messages.view",
+      },
+      {
         to: "/admin/messages",
-        label: "Messages",
+        label: "Contact form",
         icon: MessageSquare,
-        desc: "Contact form inbox",
-        words: "inbox",
+        desc: "Messages sent from your website",
+        words: "messages website",
         perm: "messages.view",
       },
       {
@@ -326,7 +335,7 @@ export const MOBILE_TABS: { to: string; label: string }[] = [
   { to: "/admin", label: "Home" },
   { to: "/admin/bookings", label: "Bookings" },
   { to: "/admin/ops/today", label: "Day sheet" },
-  { to: "/admin/messages", label: "Messages" },
+  { to: "/admin/inbox", label: "Inbox" },
 ];
 
 /** The most specific menu entry for the current address. */
