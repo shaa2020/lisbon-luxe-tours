@@ -45,3 +45,7 @@ With `BREVO_API_KEY` (and `BREVO_SENDER`) or `RESEND_API_KEY` set, password-rese
 ## Email jobs
 
 `docs/aws-email-jobs.sql` restores the queue triggers (they live on the `pgmq` tables, so a dump of the `public` schema misses them) and keeps all sending off until the vault secret `email_site_url` is set. Run it again after the final data load, then follow the steps at the end of the file to switch emails on.
+
+## Final data load
+
+Keep the new database's `payment_gateway_secrets` rows: the PayPal keys there are encrypted with this site's `GATEWAY_SECRET_ENC_KEY`, and the rows in a Lovable export can't be read here. Re-run `docs/aws-email-jobs.sql` afterwards.
