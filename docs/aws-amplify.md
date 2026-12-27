@@ -25,6 +25,15 @@ Amplify's own Postgres backend is not a drop-in replacement. It has no file stor
 
 The source is a Lovable Cloud database. Its owner exports it in Lovable: More > Database > Manage > Settings > Export data. Files are downloaded separately under More > Storage.
 
-## Still tied to Lovable
+The export refers to a role only Lovable has (`sandbox_exec`). Remove those statements when restoring, or every `GRANT` next to them is skipped and visitors cannot read any tours. `email_queue_dispatch()`, `email_queue_wake()` and the `cron.job` row call the Lovable site by address: change them before enabling jobs.
 
-These stop working away from Lovable until replaced: email sending, Stripe payments, the AI writers and Firecrawl. The logo and social images under `/__l5e/assets-v1/` are now copied into `public/`.
+## Services
+
+The code uses these when set, and otherwise falls back to Lovable where `LOVABLE_API_KEY` exists:
+
+- Email: `BREVO_API_KEY` with `BREVO_SENDER`, or `RESEND_API_KEY`. Scheduled jobs authenticate with `CRON_SECRET`.
+- AI writers and research: `AI_API_KEY` (a free Google Gemini key by default).
+- PayPal (the only active payment method): enter the client ID and secret again in the admin panel.
+- Stripe (not in use): `STRIPE_LIVE_API_KEY` and `PAYMENTS_LIVE_WEBHOOK_SECRET`.
+
+Firecrawl research still needs Lovable. Password-reset and invite emails are sent by Supabase itself.

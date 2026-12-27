@@ -167,7 +167,9 @@ const mollieAdapter: GatewayAdapter = {
 
 /* ------------------------------------------------------------------ Stripe */
 
+// On Lovable, Stripe goes through its connector; elsewhere, directly to Stripe.
 const STRIPE_GATEWAY = "https://connector-gateway.lovable.dev/stripe";
+const STRIPE_API = "https://api.stripe.com";
 
 function stripeKey(mode: GatewayMode): string {
   return mode === "live"
@@ -194,12 +196,13 @@ async function stripeFetch(
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, 400 * attempt));
     try {
-      const res = await fetch(`${STRIPE_GATEWAY}${path}`, {
+      const res = await fetch(`${lovableKey ? STRIPE_GATEWAY : STRIPE_API}${path}`, {
         method,
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          "X-Connection-Api-Key": key,
-          "Lovable-API-Key": lovableKey,
+          ...(lovableKey
+            ? { "X-Connection-Api-Key": key, "Lovable-API-Key": lovableKey }
+            : { Authorization: `Bearer ${key}` }),
           ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
         },
         body,
@@ -233,7 +236,7 @@ function normalizeStripe(session: any): PaymentResult {
 
 const stripeAdapter: GatewayAdapter = {
   id: "stripe",
-  hasCredentials: (mode) => !!stripeKey(mode) && !!env("LOVABLE_API_KEY"),
+  hasCredentials: (mode) => !!stripeKey(mode),
   ownsReference: (id) => id.startsWith("cs_"),
   async createPayment(input, mode) {
     const redirectPath = input.redirectPath || "/booking/success";

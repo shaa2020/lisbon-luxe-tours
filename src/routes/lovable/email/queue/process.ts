@@ -1,4 +1,5 @@
 import { sendLovableEmail } from "@lovable.dev/email-js";
+import { emailProviderConfigured, sendEmail } from "@/lib/email/provider.server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -74,21 +75,22 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
         const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"];
         const supabaseServiceKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
 
-        if (!apiKey || !supabaseUrl || !supabaseServiceKey) {
+        if ((!apiKey && !emailProviderConfigured()) || !supabaseUrl || !supabaseServiceKey) {
           console.error("Missing required environment variables");
           return Response.json({ error: "Server configuration error" }, { status: 500 });
         }
 
-        // Verify the caller is authorized with the service role key.
-        // In the TanStack stack, the pg_cron job sends the service role key as a Bearer token.
-        const authHeader = request.headers.get("Authorization");
-        if (!authHeader?.startsWith("Bearer ")) {
+        // Callers: the scheduled job (x-cron-secret = CRON_SECRET) or anything
+        // holding the service role key as a Bearer token.
+        const cronSecret = process.env["CRON_SECRET"];
+        const bearer = (request.headers.get("Authorization") || "")
+          .replace(/^Bearer\s+/i, "")
+          .trim();
+        const authorized =
+          (!!cronSecret && request.headers.get("x-cron-secret") === cronSecret) ||
+          bearer === supabaseServiceKey;
+        if (!authorized) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
-        const token = authHeader.slice("Bearer ".length).trim();
-        if (token !== supabaseServiceKey) {
-          return Response.json({ error: "Forbidden" }, { status: 403 });
         }
 
         const supabase: SupabaseClient<any, any> = createClient(supabaseUrl, supabaseServiceKey);
@@ -247,24 +249,40 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
             }
 
             try {
-              await sendLovableEmail(
-                {
-                  run_id: payload.run_id,
+              if (emailProviderConfigured()) {
+                const siteUrl = process.env["SITE_URL"] || "https://tuktuk24lisbon.com";
+                await sendEmail({
                   to: payload.to,
                   from: payload.from,
                   reply_to: payload.reply_to,
-                  sender_domain: payload.sender_domain,
                   subject: payload.subject,
                   html: payload.html,
                   text: payload.text,
-                  purpose: payload.purpose,
-                  label: payload.label,
-                  idempotency_key: payload.idempotency_key,
-                  unsubscribe_token: payload.unsubscribe_token,
-                  message_id: payload.message_id,
-                },
-                { apiKey, sendUrl: process.env["LOVABLE_SEND_URL"] },
-              );
+                  idempotency_key: payload.idempotency_key ?? payload.message_id,
+                  unsubscribe_url: payload.unsubscribe_token
+                    ? `${siteUrl}/unsubscribe?token=${encodeURIComponent(payload.unsubscribe_token)}`
+                    : null,
+                });
+              } else {
+                await sendLovableEmail(
+                  {
+                    run_id: payload.run_id,
+                    to: payload.to,
+                    from: payload.from,
+                    reply_to: payload.reply_to,
+                    sender_domain: payload.sender_domain,
+                    subject: payload.subject,
+                    html: payload.html,
+                    text: payload.text,
+                    purpose: payload.purpose,
+                    label: payload.label,
+                    idempotency_key: payload.idempotency_key,
+                    unsubscribe_token: payload.unsubscribe_token,
+                    message_id: payload.message_id,
+                  },
+                  { apiKey: apiKey!, sendUrl: process.env["LOVABLE_SEND_URL"] },
+                );
+              }
 
               // Log success
               await supabase.from("email_send_log").insert({
