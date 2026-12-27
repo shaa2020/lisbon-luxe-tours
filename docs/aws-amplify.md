@@ -41,3 +41,7 @@ Firecrawl research still needs Lovable. Password-reset and invite emails are sen
 ## Staff reset and invite emails
 
 With `BREVO_API_KEY` (and `BREVO_SENDER`) or `RESEND_API_KEY` set, password-reset and team-invite emails are sent by the site itself (`src/lib/auth-email.server.ts`), so Supabase needs no SMTP settings. Links point at the live domain or the address in `SITE_URL`. Without an email key the login page says reset emails aren't connected. On Lovable the old route is unchanged.
+
+## Email jobs
+
+`docs/aws-email-jobs.sql` restores the queue triggers (they live on the `pgmq` tables, so a dump of the `public` schema misses them) and keeps all sending off until the vault secret `email_site_url` is set. Run it again after the final data load, then follow the steps at the end of the file to switch emails on.
