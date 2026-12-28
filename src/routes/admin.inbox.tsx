@@ -248,7 +248,7 @@ function InboxPage() {
                     key={f.id}
                     aria-pressed={filter === f.id}
                     onClick={() => setFilter(f.id)}
-                    className={`min-h-9 shrink-0 rounded-lg px-[7px] text-sm ${
+                    className={`min-h-9 shrink-0 rounded-lg px-1.5 text-sm ${
                       filter === f.id
                         ? "bg-[var(--admin-nav)] font-semibold text-white"
                         : "text-muted-foreground hover:bg-accent"
