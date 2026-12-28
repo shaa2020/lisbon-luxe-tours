@@ -99,8 +99,9 @@ abstract class Screens {
         runCatching { wait("Reference:", 15) }.onFailure { shot("$p-fail", 1); throw it }
         shot("$p-8-trip", 1)
         // The guest pays on the payment page, then comes back to the app.
-        val paid = Data(ui.activity).trips.first().payUrl!!.replace("10.0.2.2", "localhost")
-        java.net.URL(paid).readText()
+        val trip = Data(ui.activity).trips.first()
+        check(trip.payUrl!!.endsWith("/booking/pay/" + trip.id))
+        java.net.URL("http://localhost:8090/pay/" + trip.sessionId).readText()
         ui.activityRule.scenario.moveToState(Lifecycle.State.STARTED).moveToState(Lifecycle.State.RESUMED)
         wait("Deposit paid")
         shot("$p-8b-paid", 1)

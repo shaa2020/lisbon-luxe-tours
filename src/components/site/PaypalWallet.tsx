@@ -115,20 +115,23 @@ export function PaypalWallet({ amount, label, disabled, createOrder, onPaid }: P
           const applepay = paypal.Applepay();
           const apCfg = await applepay.config();
           if (!apCfg?.isEligible) log("Apple Pay: not enabled for this PayPal account / domain not registered");
+          // Apple's own script draws <apple-pay-button>; without it the button is blank.
+          if (apCfg?.isEligible) {
+            await loadScript("https://applepay.cdn-apple.com/jsapi/v1/apple-pay-sdk.js", "apple-pay-sdk");
+          }
           if (!cancelled && apCfg?.isEligible && applePayRef.current) {
-
             const btn = document.createElement("apple-pay-button");
             btn.setAttribute("buttonstyle", "black");
             btn.setAttribute("type", "pay");
             btn.setAttribute("locale", "en");
             btn.setAttribute("aria-label", "Apple Pay");
             btn.style.cssText =
-              "display: inline-block; width: 100%; height: 46px; border-radius: 2px; -apple-pay-button-type: pay; -apple-pay-button-style: black;";
-            btn.onclick = async () => {
+              "display: block; width: 100%; --apple-pay-button-width: 100%; --apple-pay-button-height: 46px; --apple-pay-button-border-radius: 2px;";
+            // Safari only opens the sheet straight from the tap, so nothing may be
+            // awaited before begin(). The booking is made once the guest approves.
+            btn.onclick = () => {
               if (state.current.disabled) return;
               try {
-                setBusy(true);
-                const orderId = await beginOrder();
                 const session = new AP(4, {
                   countryCode: apCfg.countryCode,
                   currencyCode: apCfg.currencyCode || "EUR",
@@ -155,6 +158,7 @@ export function PaypalWallet({ amount, label, disabled, createOrder, onPaid }: P
                 };
                 session.onpaymentauthorized = async (event: any) => {
                   try {
+                    const orderId = await beginOrder();
                     await applepay.confirmOrder({
                       orderId,
                       token: event.payment.token,
@@ -170,6 +174,7 @@ export function PaypalWallet({ amount, label, disabled, createOrder, onPaid }: P
                 };
                 session.oncancel = () => setBusy(false);
                 session.begin();
+                setBusy(true);
               } catch (e) {
                 setBusy(false);
                 toast.error((e as Error).message || "Apple Pay is unavailable right now.");
@@ -209,7 +214,7 @@ export function PaypalWallet({ amount, label, disabled, createOrder, onPaid }: P
                   if (state.current.disabled) return;
                   try {
                     setBusy(true);
-                    const orderId = await beginOrder();
+                    // Opened straight from the tap, or the browser may block the sheet.
                     const paymentData = await client.loadPaymentData({
                       apiVersion: gpCfg.apiVersion,
                       apiVersionMinor: gpCfg.apiVersionMinor,
@@ -222,16 +227,18 @@ export function PaypalWallet({ amount, label, disabled, createOrder, onPaid }: P
                         totalPrice: state.current.amount.toFixed(2),
                       },
                     });
+                    const orderId = await beginOrder();
                     const res = await googlepay.confirmOrder({
                       orderId,
                       paymentMethodData: paymentData.paymentMethodData,
                     });
-                    if (res?.status === "APPROVED" || res?.status === "PAYER_ACTION_REQUIRED") {
-                      state.current.onPaid(orderId);
-                    } else {
-                      setBusy(false);
-                      toast.error("Google Pay could not be completed.");
+                    // European banks often ask the guest to confirm the payment first.
+                    if (res?.status === "PAYER_ACTION_REQUIRED") {
+                      await googlepay.initiatePayerAction({ orderId });
+                    } else if (res?.status !== "APPROVED") {
+                      throw new Error("Google Pay could not be completed.");
                     }
+                    state.current.onPaid(orderId);
                   } catch (e) {
                     setBusy(false);
                     const msg = (e as any)?.statusCode === "CANCELED" ? "" : (e as Error).message;

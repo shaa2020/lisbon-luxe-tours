@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getRequestHost } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 /**
@@ -36,6 +37,25 @@ function friendly(error: unknown) {
     : "Something went wrong. Please try again or message us on WhatsApp.";
 }
 
+/**
+ * Our own payment page, because only that one offers Google Pay next to PayPal
+ * and cards. It opens on the amount the guest chose in the app.
+ */
+async function payPage(bookingId: string, depositPct: unknown) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { computeBookingBalance } = await import("@/lib/balance-pay.server");
+  const balance = await computeBookingBalance(supabaseAdmin, bookingId);
+  const pct = Number(depositPct);
+  if (balance && balance.paidCents === 0 && pct > 0 && pct < 100) {
+    await supabaseAdmin
+      .from("bookings")
+      .update({ payment_request_cents: Math.round((balance.totalCents * pct) / 100) })
+      .eq("id", bookingId);
+  }
+  const host = getRequestHost();
+  return `${/^(localhost|127\.|10\.)/.test(host) ? "http" : "https"}://${host}/booking/pay/${bookingId}`;
+}
+
 async function run(input: z.infer<typeof bodySchema>) {
   switch (input.action) {
     case "availability": {
@@ -55,7 +75,7 @@ async function run(input: z.infer<typeof bodySchema>) {
       return {
         mode: res.mode,
         message: res.message,
-        url: res.url,
+        url: res.url && res.booking_id ? await payPage(res.booking_id, input.booking["deposit_pct"]) : res.url,
         booking_id: res.booking_id,
         session_id: "sessionId" in res ? res.sessionId : null,
       };

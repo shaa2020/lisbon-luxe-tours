@@ -153,7 +153,9 @@ function PayBalancePage() {
                 Complete your payment, {data.customerFirstName}
               </h1>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Your spot is held — pay the remaining balance to lock everything in.
+                {data.paidCents > 0
+                  ? "Pay the remaining balance to lock everything in."
+                  : "Choose how you'd like to pay to confirm your tour."}
               </p>
 
               <div className="mt-6 rounded-xl border border-border bg-muted/50 divide-y divide-border">
