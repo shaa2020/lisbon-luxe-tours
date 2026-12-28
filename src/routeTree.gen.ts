@@ -102,6 +102,7 @@ import { Route as AdminWebIntelHistoryRouteImport } from './routes/admin.web-int
 import { Route as AdminWebIntelLeadsRouteImport } from './routes/admin.web-intel.leads'
 import { Route as AdminWebIntelSeoRouteImport } from './routes/admin.web-intel.seo'
 import { Route as AdminWebIntelSettingsRouteImport } from './routes/admin.web-intel.settings'
+import { Route as ApiPublicAppRouteImport } from './routes/api/public/app'
 import { Route as ApiPublicBookingsRouteImport } from './routes/api/public/bookings'
 import { Route as ApiV1AvailabilityRouteImport } from './routes/api/v1/availability'
 import { Route as ApiV1BookingRequestsRouteImport } from './routes/api/v1/booking-requests'
@@ -599,6 +600,11 @@ const AdminWebIntelSettingsRoute = AdminWebIntelSettingsRouteImport.update({
   path: '/admin/web-intel/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppRoute = ApiPublicAppRouteImport.update({
+  id: '/api/public/app',
+  path: '/api/public/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBookingsRoute = ApiPublicBookingsRouteImport.update({
   id: '/api/public/bookings',
   path: '/api/public/bookings',
@@ -845,6 +851,7 @@ export interface FileRoutesByFullPath {
   '/admin/web-intel/leads': typeof AdminWebIntelLeadsRoute
   '/admin/web-intel/seo': typeof AdminWebIntelSeoRoute
   '/admin/web-intel/settings': typeof AdminWebIntelSettingsRoute
+  '/api/public/app': typeof ApiPublicAppRoute
   '/api/public/bookings': typeof ApiPublicBookingsRoute
   '/api/v1/availability': typeof ApiV1AvailabilityRoute
   '/api/v1/booking-requests': typeof ApiV1BookingRequestsRoute
@@ -970,6 +977,7 @@ export interface FileRoutesByTo {
   '/admin/web-intel/leads': typeof AdminWebIntelLeadsRoute
   '/admin/web-intel/seo': typeof AdminWebIntelSeoRoute
   '/admin/web-intel/settings': typeof AdminWebIntelSettingsRoute
+  '/api/public/app': typeof ApiPublicAppRoute
   '/api/public/bookings': typeof ApiPublicBookingsRoute
   '/api/v1/availability': typeof ApiV1AvailabilityRoute
   '/api/v1/booking-requests': typeof ApiV1BookingRequestsRoute
@@ -1096,6 +1104,7 @@ export interface FileRoutesById {
   '/admin/web-intel/leads': typeof AdminWebIntelLeadsRoute
   '/admin/web-intel/seo': typeof AdminWebIntelSeoRoute
   '/admin/web-intel/settings': typeof AdminWebIntelSettingsRoute
+  '/api/public/app': typeof ApiPublicAppRoute
   '/api/public/bookings': typeof ApiPublicBookingsRoute
   '/api/v1/availability': typeof ApiV1AvailabilityRoute
   '/api/v1/booking-requests': typeof ApiV1BookingRequestsRoute
@@ -1223,6 +1232,7 @@ export interface FileRouteTypes {
     | '/admin/web-intel/leads'
     | '/admin/web-intel/seo'
     | '/admin/web-intel/settings'
+    | '/api/public/app'
     | '/api/public/bookings'
     | '/api/v1/availability'
     | '/api/v1/booking-requests'
@@ -1348,6 +1358,7 @@ export interface FileRouteTypes {
     | '/admin/web-intel/leads'
     | '/admin/web-intel/seo'
     | '/admin/web-intel/settings'
+    | '/api/public/app'
     | '/api/public/bookings'
     | '/api/v1/availability'
     | '/api/v1/booking-requests'
@@ -1473,6 +1484,7 @@ export interface FileRouteTypes {
     | '/admin/web-intel/leads'
     | '/admin/web-intel/seo'
     | '/admin/web-intel/settings'
+    | '/api/public/app'
     | '/api/public/bookings'
     | '/api/v1/availability'
     | '/api/v1/booking-requests'
@@ -1599,6 +1611,7 @@ export interface RootRouteChildren {
   AdminWebIntelLeadsRoute: typeof AdminWebIntelLeadsRoute
   AdminWebIntelSeoRoute: typeof AdminWebIntelSeoRoute
   AdminWebIntelSettingsRoute: typeof AdminWebIntelSettingsRoute
+  ApiPublicAppRoute: typeof ApiPublicAppRoute
   ApiPublicBookingsRoute: typeof ApiPublicBookingsRoute
   ApiV1AvailabilityRoute: typeof ApiV1AvailabilityRoute
   ApiV1BookingRequestsRoute: typeof ApiV1BookingRequestsRoute
@@ -2288,6 +2301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminWebIntelSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app': {
+      id: '/api/public/app'
+      path: '/api/public/app'
+      fullPath: '/api/public/app'
+      preLoaderRoute: typeof ApiPublicAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/bookings': {
       id: '/api/public/bookings'
       path: '/api/public/bookings'
@@ -2602,6 +2622,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminWebIntelLeadsRoute: AdminWebIntelLeadsRoute,
   AdminWebIntelSeoRoute: AdminWebIntelSeoRoute,
   AdminWebIntelSettingsRoute: AdminWebIntelSettingsRoute,
+  ApiPublicAppRoute: ApiPublicAppRoute,
   ApiPublicBookingsRoute: ApiPublicBookingsRoute,
   ApiV1AvailabilityRoute: ApiV1AvailabilityRoute,
   ApiV1BookingRequestsRoute: ApiV1BookingRequestsRoute,
