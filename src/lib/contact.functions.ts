@@ -45,5 +45,13 @@ export const submitContactMessage = createServerFn({ method: "POST" })
       ctaUrl: "https://tuktuk24lisbon.com/admin/messages",
     });
 
+    const { sendAdminPush } = await import("./push.server");
+    await sendAdminPush(supabaseAdmin as never, {
+      title: `New message from ${data.name}`,
+      body: data.message.slice(0, 140),
+      url: "/admin/messages",
+      tag: `contact-${row?.id ?? "new"}`,
+    });
+
     return { ok: true as const };
   });

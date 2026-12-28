@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tuktuk24.admin",
+      "sha256_cert_fingerprints": [
+        "95:11:25:EC:7E:18:86:55:E4:E1:6A:F8:44:3D:60:86:49:DF:DA:A6:05:ED:33:ED:18:6E:87:CD:40:0C:52:34"
+      ]
+    }
+  }
+]

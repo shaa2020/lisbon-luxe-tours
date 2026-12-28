@@ -25,13 +25,26 @@ function bufToBase64Url(buf: ArrayBuffer | null) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+/** False when this device was paired with an older key: such alerts never arrive. */
+function usesKey(sub: PushSubscription, key: string) {
+  const used = sub.options.applicationServerKey;
+  return !used || bufToBase64Url(used) === key.replace(/=+$/, "");
+}
+
 type State = "loading" | "unsupported" | "blocked" | "off" | "on";
 
 /**
  * Pairs this phone / computer for real lock-screen alerts (new bookings,
- * payments). Uses a dedicated messaging service worker — no page caching.
+ * payments, messages). Uses a dedicated messaging service worker — no page caching.
+ * `prompt` shows a card only while alerts are off, for the dashboard.
  */
-export function PushNotifications({ compact = false }: { compact?: boolean }) {
+export function PushNotifications({
+  compact = false,
+  prompt = false,
+}: {
+  compact?: boolean;
+  prompt?: boolean;
+}) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -61,7 +74,8 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
       try {
         const reg = await navigator.serviceWorker.getRegistration("/sw-admin.js");
         const sub = reg ? await reg.pushManager.getSubscription() : null;
-        if (!cancelled) setState(sub ? "on" : "off");
+        const key = sub ? (await fetchKey({})).key : null;
+        if (!cancelled) setState(sub && (!key || usesKey(sub, key)) ? "on" : "off");
       } catch {
         if (!cancelled) setState("off");
       }
@@ -69,7 +83,7 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [supported]);
+  }, [supported, fetchKey]);
 
   const enable = useCallback(async () => {
     setBusy(true);
@@ -90,7 +104,12 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
       const reg = await navigator.serviceWorker.register("/sw-admin.js", { scope: "/" });
       await navigator.serviceWorker.ready;
 
-      const existing = await reg.pushManager.getSubscription();
+      let existing = await reg.pushManager.getSubscription();
+      if (existing && !usesKey(existing, key)) {
+        await remove({ data: { endpoint: existing.endpoint } }).catch(() => undefined);
+        await existing.unsubscribe();
+        existing = null;
+      }
       const sub =
         existing ??
         (await reg.pushManager.subscribe({
@@ -115,7 +134,7 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
     } finally {
       setBusy(false);
     }
-  }, [fetchKey, save]);
+  }, [fetchKey, save, remove]);
 
   const disable = useCallback(async () => {
     setBusy(true);
@@ -150,6 +169,28 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
 
   if (state === "loading") return null;
 
+  if (prompt) {
+    if (state !== "off") return null;
+    return (
+      <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card p-4">
+        <Bell className="h-5 w-5 shrink-0 text-primary" />
+        <div className="min-w-0 flex-1 basis-52">
+          <p className="text-sm font-semibold">Get alerts on this device</p>
+          <p className="text-sm text-muted-foreground">
+            New bookings, payments and messages, even when the app is closed.
+          </p>
+        </div>
+        <button
+          onClick={enable}
+          disabled={busy}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+        >
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />} Turn on alerts
+        </button>
+      </div>
+    );
+  }
+
   if (state === "unsupported") {
     return (
       <p className="text-xs text-muted-foreground">
@@ -174,7 +215,7 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
         <div>
           <h3 className="text-sm font-semibold">Alerts on this device</h3>
           <p className="text-xs text-muted-foreground">
-            Get a buzz on your lock screen for new bookings and payments, even when the app is closed.
+            Get a buzz on your lock screen for new bookings, payments and messages, even when the app is closed.
           </p>
         </div>
       )}
@@ -213,7 +254,7 @@ export function PushNotifications({ compact = false }: { compact?: boolean }) {
 
       {compact && (
         <p className="text-xs text-muted-foreground">
-          {on ? "This device buzzes for new bookings and payments." : "Get alerts even when the app is closed."}
+          {on ? "This device buzzes for new bookings, payments and messages." : "Get alerts even when the app is closed."}
         </p>
       )}
     </div>

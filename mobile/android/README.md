@@ -1,21 +1,19 @@
 # TukTuk24 Android app
 
-A small Android app that opens the admin panel (`https://tuktuk24lisbon.com/admin`) in its own window.
-Website updates appear in it by themselves; build a new APK only when something in this folder changes.
+Opens the admin panel (`https://tuktuk24lisbon.com/admin`) full screen, using the phone's own Chrome
+(a "Trusted Web Activity"). Website updates appear in it by themselves; build a new APK only when
+something in this folder changes.
 
-What it adds to the website (`app/src/main/res/raw/bridge.js` and `MainActivity.java`):
+Chrome shows the site without an address bar, and passes its alerts to the app, because the site names
+this app and its signing key in `public/.well-known/assetlinks.json`. If the key ever changes, change
+the fingerprint there too.
 
-- CSV exports are saved to Downloads, copy buttons use the phone's clipboard, print opens Android's print screen
-- photo uploads open the phone's picker
-- WhatsApp, phone, map and other outside links open in their own app or the browser
-- a "No connection" screen with a retry button
-
-Only `https://tuktuk24lisbon.com` loads inside the app. It has no push notifications: a WebView does not
-support web push, so those still need the admin panel opened in Chrome.
+Alerts are the admin panel's normal web push (`src/lib/push.server.ts`), so there is no Firebase setup.
+The phone needs Chrome. Each person turns alerts on once, on the dashboard.
 
 ## Build
 
-    ./gradlew testReleaseUnitTest assembleRelease
+    ./gradlew assembleRelease
 
 Needs JDK 17+ and Android SDK 35. Raise `versionCode` and `versionName` in `app/build.gradle.kts` first.
 

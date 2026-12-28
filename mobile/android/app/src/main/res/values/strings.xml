@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TukTuk24</string>
-    <string name="offline_title">No connection</string>
-    <string name="offline_text">Check your internet, then try again.</string>
-    <string name="retry">Try again</string>
-    <string name="no_app">No app on this phone can open that link</string>
-    <string name="saved">Saved %1$s</string>
-    <string name="save_failed">The file could not be saved</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://tuktuk24lisbon.com\"}}]</string>
 </resources>

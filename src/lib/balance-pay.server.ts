@@ -120,4 +120,22 @@ export async function syncBookingPaymentStatus(
   }
   if (Object.keys(patch).length === 0) return;
   await supabase.from("bookings").update(patch).eq("id", bookingId);
+
+  // Alert the paired admin devices once, when the status really changes: both the
+  // thank-you page and the payment provider call this for the same payment.
+  if (paymentStatus && paymentStatus !== balance.paymentStatus) {
+    const { sendAdminPush } = await import("./push.server");
+    await sendAdminPush(supabase as never, {
+      title: `${paymentStatus === "paid" ? "Paid in full" : "Deposit paid"} · €${(balance.paidCents / 100).toFixed(2)}`,
+      body: [
+        balance.customerFirstName,
+        balance.tourTitle,
+        balance.dueCents > 0 ? `€${(balance.dueCents / 100).toFixed(2)} still to pay` : null,
+      ]
+        .filter(Boolean)
+        .join(" — "),
+      url: "/admin/bookings",
+      tag: `paid-${bookingId}`,
+    });
+  }
 }

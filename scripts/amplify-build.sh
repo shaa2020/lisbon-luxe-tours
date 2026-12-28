@@ -30,7 +30,8 @@ case "${1:-}" in
     bun install --frozen-lockfile
     ;;
   build)
-    NITRO_PRESET=node-server bun run build
+    # The build needs about 2.7 GB. Node allows itself about 2 GB on this machine.
+    NODE_OPTIONS="--max-old-space-size=3072" NITRO_PRESET=node-server bun run build
     # .output is self-contained, so it is packaged whole (--no-trace).
     rm -rf .amplify
     bunx @aws-amplifygen3/adapter-nodejs@1.0.1 build .output \
