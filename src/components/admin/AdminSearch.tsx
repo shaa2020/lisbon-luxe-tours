@@ -15,7 +15,7 @@ type Hit = {
 };
 
 /** One box that finds pages, bookings (name, email, phone, reference) and tours. */
-export function AdminSearch({ items }: { items: NavItem[] }) {
+export function AdminSearch({ items, autoFocus }: { items: NavItem[]; autoFocus?: boolean }) {
   const navigate = useNavigate();
   const { can } = useAuth();
   const [query, setQuery] = useState("");
@@ -138,6 +138,7 @@ export function AdminSearch({ items }: { items: NavItem[] }) {
       <input
         ref={input}
         type="search"
+        autoFocus={autoFocus}
         role="combobox"
         aria-expanded={open && q.length > 0}
         aria-controls="admin-search-results"

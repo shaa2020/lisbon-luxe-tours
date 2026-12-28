@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AdminPageHeader, AdminShell } from "@/components/admin/AdminShell";
 import { useSiteBrand } from "@/lib/brand";
 import { toast } from "sonner";
-import { Mail, Check, Copy, Download, Loader2, Clock, SlidersHorizontal } from "lucide-react";
+import { Mail, MessageCircle, Phone, Check, Copy, Download, Loader2, Clock, SlidersHorizontal } from "lucide-react";
 import { adminRequestPayment, adminSendBookingEmail } from "@/lib/bookings-admin.functions";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -718,6 +718,26 @@ function BookingsInbox() {
 
                 {isOpen && (
                   <div className="border-t border-border px-4 py-5 sm:px-5">
+                    <div className="mb-5 flex gap-2 sm:hidden">
+                      {(b.phone
+                        ? [
+                            [`tel:${b.phone}`, Phone, "Call"],
+                            [`https://wa.me/${b.phone.replace(/\D/g, "")}`, MessageCircle, "WhatsApp"],
+                            [`mailto:${b.email}`, Mail, "Email"],
+                          ] as const
+                        : [[`mailto:${b.email}`, Mail, "Email"]] as const
+                      ).map(([href, Icon, label]) => (
+                        <a
+                          key={label}
+                          href={href}
+                          target={href.startsWith("https") ? "_blank" : undefined}
+                          rel="noreferrer"
+                          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-card text-sm font-medium active:bg-accent"
+                        >
+                          <Icon className="h-4 w-4" /> {label}
+                        </a>
+                      ))}
+                    </div>
                     <dl className="mb-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                       <div className="min-w-0">
                         <dt className="text-xs text-muted-foreground">Email</dt>

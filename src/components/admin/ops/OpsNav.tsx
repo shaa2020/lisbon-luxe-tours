@@ -37,6 +37,12 @@ const tab = (on: boolean) =>
       : "border-transparent text-muted-foreground hover:text-foreground"
   }`;
 
+/** Slides the row of tabs so the open one is fully visible. */
+function showTab(el: HTMLAnchorElement | null) {
+  const row = el?.parentElement;
+  if (el && row) row.scrollLeft = el.offsetLeft - row.offsetLeft - 60;
+}
+
 export function OpsNav() {
   const { location } = useRouterState();
   const { can } = useAuth();
@@ -45,12 +51,16 @@ export function OpsNav() {
   const lists = LISTS.filter((l) => can(l.perm));
   const current = lists.find((l) => is(l.to));
   return (
-    <nav aria-label="Operations" className="mb-6 flex border-b border-border">
-      <div className="flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none]">
+    <nav
+      aria-label="Operations"
+      className="mb-5 flex border-b border-border max-md:-mx-4 max-md:px-4"
+    >
+      <div className="flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none] max-md:pr-6 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
         {DAILY.map((i) => (
           <Link
             key={i.to}
             to={i.to}
+            ref={is(i.to) ? showTab : undefined}
             aria-current={is(i.to) ? "page" : undefined}
             className={tab(is(i.to))}
           >
@@ -60,8 +70,9 @@ export function OpsNav() {
       </div>
       {lists.length > 0 && (
         <DropdownMenu>
-          <DropdownMenuTrigger className={`${tab(!!current)} ml-5`}>
-            {current?.label ?? "Lists"} <ChevronDown className="h-4 w-4" />
+          <DropdownMenuTrigger className={`${tab(!!current)} ml-auto pl-3 md:ml-5`}>
+            <span className="max-md:hidden">{current?.label ?? "Lists"}</span>
+            <span className="md:hidden">More</span> <ChevronDown className="h-4 w-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             {lists.map((l) => (

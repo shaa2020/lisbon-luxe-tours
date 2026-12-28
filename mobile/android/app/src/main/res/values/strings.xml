@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">TukTuk24</string>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://tuktuk24lisbon.com\"}}]</string>
+    <string name="shortcut_today">Day sheet</string>
+    <string name="shortcut_bookings">Bookings</string>
+    <string name="shortcut_inbox">Inbox</string>
 </resources>

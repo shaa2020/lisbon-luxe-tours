@@ -8,6 +8,7 @@ import {
   connectGmail,
   connectWhatsAppNumber,
   disconnectInbox,
+  setInboxSignature,
   whatsAppSetup,
 } from "@/lib/inbox.functions";
 
@@ -111,10 +112,12 @@ const values = (e: FormEvent<HTMLFormElement>) => {
 export function InboxConnections({
   gmail,
   whatsapp,
+  signature,
   onClose,
 }: {
   gmail: string | null;
   whatsapp: string | null;
+  signature: string;
   onClose: () => void;
 }) {
   const saveGmail = useServerFn(connectGmail);
@@ -147,6 +150,12 @@ export function InboxConnections({
       toast.success("WhatsApp connected");
       onClose();
     },
+    onError,
+  });
+  const saveSignature = useServerFn(setInboxSignature);
+  const signatureM = useMutation({
+    mutationFn: (text: string) => saveSignature({ data: { text } }),
+    onSuccess: () => toast.success("Signature saved"),
     onError,
   });
   const removeM = useMutation({
@@ -186,11 +195,35 @@ export function InboxConnections({
           Free. Emails from guests appear here, and your replies are sent from your own address.
         </p>
         {gmail ? (
-          <Connected
-            text={gmail}
-            busy={removeM.isPending}
-            onRemove={() => askRemove("gmail", "Gmail")}
-          />
+          <>
+            <Connected
+              text={gmail}
+              busy={removeM.isPending}
+              onRemove={() => askRemove("gmail", "Gmail")}
+            />
+            <form
+              className="mt-5 border-t border-border pt-5"
+              onSubmit={(e) => signatureM.mutate(values(e)["signature"] ?? "")}
+            >
+              <label className="block text-sm font-medium">
+                Signature
+                <textarea
+                  name="signature"
+                  rows={4}
+                  maxLength={600}
+                  defaultValue={signature}
+                  placeholder={"TukTuk24 Lisbon\n+351 922 024 690\ntuktuk24lisbon.com"}
+                  className="mt-1 block w-full rounded-lg border border-border p-3 text-base sm:text-sm"
+                />
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                  Added under every email your team sends from this inbox.
+                </span>
+              </label>
+              <button className={`${plain} mt-3`} disabled={signatureM.isPending}>
+                {signatureM.isPending ? "Saving…" : "Save signature"}
+              </button>
+            </form>
+          </>
         ) : (
           <>
             <ol className="mb-5 list-decimal space-y-2 pl-5 text-sm">

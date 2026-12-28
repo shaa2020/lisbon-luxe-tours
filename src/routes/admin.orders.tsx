@@ -496,7 +496,7 @@ function OrdersPage() {
                       })}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <p className="font-display text-2xl text-primary tabular-nums">{eur(o.amount_total)}</p>
                     {b && b.totalCents > 0 && (
                       <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
@@ -644,7 +644,7 @@ function OrdersPage() {
                   {canRefund && (
                     <button
                       onClick={() => handleDelete(o)}
-                      className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+                      className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-accent hover:text-destructive"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete

@@ -14,7 +14,9 @@ export async function inboxKeys() {
   const wa = all["inbox_whatsapp:live"];
   return {
     gmail:
-      gmail?.address && gmail.password ? (gmail as { address: string; password: string }) : null,
+      gmail?.address && gmail.password
+        ? (gmail as { address: string; password: string; signature?: string })
+        : null,
     whatsapp: wa?.token && wa.phone_number_id ? (wa as WhatsAppKeys & { label?: string }) : null,
     /** Exists before WhatsApp is connected: Meta checks it first. */
     verifyToken: wa?.verify_token ?? null,
@@ -46,7 +48,7 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
   const find = () =>
     sb
       .from("conversations")
-      .select("id, last_message_at, display_name")
+      .select("id, last_message_at, display_name, source")
       .eq("phone", m.address)
       .eq("channel", m.channel)
       .maybeSingle();
@@ -67,7 +69,7 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
         status: "open",
         customer_id: (await m.customerId?.()) ?? null,
       })
-      .select("id, last_message_at, display_name")
+      .select("id, last_message_at, display_name, source")
       .single();
     // Someone else opened the inbox at the same moment.
     if (created.error?.code === DUPLICATE) ({ data: chat, error } = await find());
@@ -92,7 +94,12 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
       .from("conversations")
       .update({
         last_message_at: m.at,
-        status: m.direction === "in" && !m.seen ? "new" : "open",
+        status:
+          chat.source === "gmail:hidden"
+            ? "done"
+            : m.direction === "in" && !m.seen
+              ? "new"
+              : "open",
         ...(m.direction === "in" && m.name && !chat.display_name ? { display_name: m.name } : {}),
       })
       .eq("id", chat.id);
@@ -102,10 +109,17 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
 
 /** Alerts the team once per check, whoever triggered it. Old or already read emails stay quiet. */
 async function alertNewMail(
-  items: { address: string; name: string | null; subject: string | null; text: string }[],
+  mails: { address: string; name: string | null; subject: string | null; text: string }[],
 ) {
-  if (!items.length) return;
+  if (!mails.length) return;
   const sb = await db();
+  const { data: hidden } = await sb
+    .from("conversations")
+    .select("phone")
+    .eq("source", "gmail:hidden")
+    .in("phone", [...new Set(mails.map((m) => m.address))]);
+  const items = mails.filter((m) => !hidden?.some((h) => h.phone === m.address));
+  if (!items.length) return;
   const { sendAdminPush } = await import("@/lib/push.server");
   const last = items[items.length - 1]!;
   const who = (m: { name: string | null; address: string }) => m.name || m.address;
@@ -194,6 +208,7 @@ export async function syncGmail(force = false): Promise<number> {
           message_id: m.messageId,
           references: m.references,
           attachments: m.attachments,
+          cc: m.cc,
           partial: m.partial,
         },
       });

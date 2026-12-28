@@ -1,8 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useAdminTheme } from "@/lib/admin-theme";
-import { useSiteBrand } from "@/lib/brand";
+import { DEFAULT_BRAND_LOGO, useSiteBrand } from "@/lib/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { requestPasswordReset } from "@/lib/password-reset.functions";
@@ -81,12 +81,10 @@ function AdminLoginPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 sm:p-8">
-        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
-          Back to website
-        </Link>
-        <h1 className="admin-title mb-1 mt-4">{brandName} admin</h1>
+        <img src={DEFAULT_BRAND_LOGO} alt={brandName} className="h-7 w-auto" />
+        <h1 className="admin-title mb-1 mt-6">Sign in</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Sign in to manage bookings, tours and guests.
+          Manage your bookings, tours and guests.
         </p>
 
         {user && !isAdmin && (

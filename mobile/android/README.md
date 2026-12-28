@@ -17,8 +17,8 @@ The phone needs Chrome. Each person turns alerts on once, on the dashboard.
 
 Needs JDK 17+ and Android SDK 35. Raise `versionCode` and `versionName` in `app/build.gradle.kts` first.
 
-To offer the new version inside the installed app, copy the APK to `public/app/TukTuk24-<version>.apk`
-(remove the older one), set `code`, `name` and `file` in `public/app/version.json`, and publish the website.
+To offer the new version inside the installed app, copy the APK to `public/app/TukTuk24.apk`,
+set `code`, `name` and the number after `?v=` in `public/app/version.json`, and publish the website.
 Everyone then sees "New app version" on the dashboard, and in the menu behind their initial.
 
 Signing uses `keystore.properties` in this folder (`storeFile`, `storePassword`, `keyAlias`,

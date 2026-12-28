@@ -206,8 +206,14 @@ function HreflangLinks() {
 
 function RootShell({ children }: { children: React.ReactNode }) {
   const locale = useActiveLocale();
+  // Admin colours from the first paint. useAdminTheme() keeps them right after that.
+  const admin = useRouter().state.location.pathname.startsWith("/admin");
   return (
-    <html lang={LOCALE_HTML_LANG[locale]}>
+    <html
+      lang={LOCALE_HTML_LANG[locale]}
+      className={admin ? "admin" : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
         <HreflangLinks />

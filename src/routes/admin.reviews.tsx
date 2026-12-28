@@ -306,7 +306,7 @@ function AdminReviewsPage() {
                 </button>
                 <button
                   onClick={() => remove(r.id)}
-                  className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+                  className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground hover:bg-accent hover:text-destructive"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>

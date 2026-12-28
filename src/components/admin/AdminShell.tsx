@@ -6,7 +6,9 @@ import {
   ChevronDown,
   ExternalLink,
   LogOut,
+  ArrowLeft,
   Menu,
+  Search,
   MessageSquare,
   MessagesSquare,
   Settings,
@@ -15,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { DEFAULT_BRAND_LOGO_WHITE, useSiteBrand } from "@/lib/brand";
+import { DEFAULT_BRAND_LOGO, DEFAULT_BRAND_LOGO_WHITE, useSiteBrand } from "@/lib/brand";
 import { useAdminBadges } from "@/lib/admin-stats";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { ROLE_LABELS, type Permission } from "@/lib/permissions";
@@ -63,6 +65,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
   const { location } = useRouterState();
   const { data: badges } = useAdminBadges();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [menu, setMenu] = useState<"user" | "alerts" | null>(null);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
@@ -93,6 +96,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 
   useEffect(() => {
     setDrawerOpen(false);
+    setSearching(false);
     setMenu(null);
   }, [location.pathname]);
 
@@ -236,32 +240,83 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 md:hidden"
+          className="fixed inset-x-0 top-0 z-40 overflow-y-auto overscroll-contain bg-background px-4 pb-8 md:hidden"
+          style={{
+            bottom: "calc(4rem + env(safe-area-inset-bottom))",
+            paddingTop: "env(safe-area-inset-top)",
+          }}
           role="dialog"
-          aria-modal="true"
           aria-label="Menu"
         >
-          <button
-            className="absolute inset-0 bg-black/50"
-            aria-label="Close menu"
-            onClick={() => setDrawerOpen(false)}
-          />
-          <div
-            className="absolute inset-y-0 left-0 flex w-[84%] max-w-xs flex-col bg-[var(--admin-nav)]"
-            style={{
-              paddingTop: "env(safe-area-inset-top)",
-              paddingBottom: "env(safe-area-inset-bottom)",
-            }}
-          >
-            {sidebar}
+          <div className="flex h-16 items-center justify-between">
+            <h2 className="text-xl font-semibold">Menu</h2>
             <button
               onClick={() => setDrawerOpen(false)}
-              className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-lg text-white hover:bg-white/10"
+              className="-mr-2 grid h-11 w-11 place-items-center rounded-lg hover:bg-accent"
               aria-label="Close menu"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
+          <nav aria-label="All pages" className="space-y-6">
+            {groups.map((group) => (
+              <section key={group.title}>
+                <h3 className="mb-2 text-sm font-medium text-muted-foreground">{group.title}</h3>
+                <ul className="grid grid-cols-2 gap-2">
+                  {group.items.map((n) => (
+                    <li key={n.to}>
+                      <Link
+                        to={n.to}
+                        onClick={() => setDrawerOpen(false)}
+                        aria-current={n.to === active ? "page" : undefined}
+                        className={`flex h-full min-h-14 items-center gap-3 rounded-xl border bg-card px-3 py-2 text-sm font-medium leading-tight active:bg-accent ${
+                          n.to === active ? "border-foreground" : "border-border"
+                        }`}
+                      >
+                        <n.icon className="h-5 w-5 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 flex-1">{n.label}</span>
+                        <Count n={counts[n.to] ?? 0} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <section>
+              <h3 className="mb-2 text-sm font-medium text-muted-foreground">This phone</h3>
+              <div className="rounded-xl border border-border bg-card p-1.5">
+                <div className="px-3 pb-3 pt-2">
+                  <PushNotifications compact />
+                </div>
+                <AppUpdateMenuItem
+                  onUpdate={() => {
+                    setDrawerOpen(false);
+                    navigate({ to: "/admin" });
+                  }}
+                />
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-accent"
+                >
+                  <ExternalLink className="h-4 w-4" /> View website
+                </a>
+                <button
+                  onClick={() => signOut()}
+                  className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-destructive hover:bg-accent"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0">
+                    Sign out
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {user.email} ({roleLabel})
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </section>
+          </nav>
         </div>
       )}
 
@@ -271,17 +326,40 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6">
-            <button
-              onClick={() => setDrawerOpen(true)}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg hover:bg-accent md:hidden"
-              aria-label="Open menu"
+            {searching && (
+              <div className="flex min-w-0 flex-1 items-center gap-1 md:hidden">
+                <button
+                  onClick={() => setSearching(false)}
+                  className="-ml-1 grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-accent"
+                  aria-label="Close search"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+                <AdminSearch items={items} autoFocus />
+              </div>
+            )}
+            {!searching && (
+              <Link to="/admin" className="px-1 md:hidden" aria-label="Dashboard">
+                <img src={DEFAULT_BRAND_LOGO} alt={brandName} className="h-[22px] w-auto" />
+              </Link>
+            )}
+            <div className="hidden min-w-0 flex-1 md:flex">
+              <AdminSearch items={items} />
+            </div>
+
+            <div
+              className={`ml-auto shrink-0 items-center gap-1 ${searching ? "hidden md:flex" : "flex"}`}
             >
-              <Menu className="h-5 w-5" />
-            </button>
-
-            <AdminSearch items={items} />
-
-            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <button
+                onClick={() => {
+                  setMenu(null);
+                  setSearching(true);
+                }}
+                className="grid h-10 w-10 place-items-center rounded-lg text-muted-foreground hover:bg-accent md:hidden"
+                aria-label="Search"
+              >
+                <Search className="h-5 w-5" />
+              </button>
               <InstallAppButton />
               <div className="relative">
                 <button
@@ -410,10 +488,11 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
           {MOBILE_TABS.map((tab) => {
             const n = items.find((i) => i.to === tab.to);
             if (!n) return null;
-            const on = n.to === active;
+            const on = n.to === active && !drawerOpen;
             return (
               <Link
                 key={n.to}
+                onClick={() => setDrawerOpen(false)}
                 to={n.to}
                 aria-current={on ? "page" : undefined}
                 className={`relative flex flex-1 flex-col items-center justify-center gap-1 text-xs ${
@@ -429,8 +508,11 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
             );
           })}
           <button
-            onClick={() => setDrawerOpen(true)}
-            className="flex flex-1 flex-col items-center justify-center gap-1 text-xs text-muted-foreground"
+            onClick={() => setDrawerOpen(!drawerOpen)}
+            aria-expanded={drawerOpen}
+            className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs ${
+              drawerOpen ? "font-semibold text-primary" : "text-muted-foreground"
+            }`}
           >
             <Menu className="h-5 w-5" />
             Menu
@@ -453,8 +535,8 @@ export function AdminPageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+      <div className="min-w-0 sm:grow sm:basis-64">
         <h1 className="admin-title">{title}</h1>
         {description && (
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>

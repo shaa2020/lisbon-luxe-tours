@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 import {
   inboxConnections,
   listInbox,
+  searchInbox,
   setInboxStatus,
   syncInbox,
   type InboxChat,
@@ -45,9 +46,11 @@ const FILTERS = [
   { id: "open", label: "All open" },
   { id: "new", label: "Unread" },
   { id: "mine", label: "Handled by me" },
+  { id: "nobody", label: "Handled by nobody" },
   { id: "whatsapp", label: "WhatsApp only" },
   { id: "email", label: "Email only" },
   { id: "done", label: "Done" },
+  { id: "hidden", label: "Hidden senders" },
 ] as const;
 type Group = (typeof GROUPS)[number]["id"];
 type Filter = (typeof FILTERS)[number]["id"];
@@ -61,6 +64,7 @@ function InboxPage() {
   const getList = useServerFn(listInbox);
   const sync = useServerFn(syncInbox);
   const setStatus = useServerFn(setInboxStatus);
+  const searchText = useServerFn(searchInbox);
 
   const [filter, setFilter] = useState<Filter>("open");
   const [group, setGroup] = useState<Group>("all");
@@ -71,7 +75,12 @@ function InboxPage() {
   useEffect(() => {
     if (link.chat) setOpenId(link.chat);
   }, [link.chat]);
-  const [composing, setComposing] = useState(false);
+  const [composing, setComposing] = useState<{ to?: string; subject?: string; text?: string }>();
+  const [found, setFound] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setFound(search.trim()), 350);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const connections = useQuery({
     queryKey: ["inbox-connections"],
@@ -81,6 +90,14 @@ function InboxPage() {
     queryKey: ["inbox"],
     queryFn: () => getList({}),
     refetchInterval: 30_000,
+  });
+
+  // The list holds only the newest words of each chat; older ones are searched on the server.
+  const inside = useQuery({
+    queryKey: ["inbox-search", found],
+    queryFn: () => searchText({ data: { q: found } }),
+    enabled: found.length >= 2,
+    staleTime: 30_000,
   });
 
   const refresh = () => {
@@ -124,27 +141,32 @@ function InboxPage() {
   });
 
   useEffect(() => {
-    if (link.to && gmail) setComposing(true);
-  }, [link.to, gmail]);
+    if (link.to && gmail) setComposing({ to: link.to, subject: link.subject });
+  }, [link.to, link.subject, gmail]);
   const stopComposing = () => {
-    setComposing(false);
+    setComposing(undefined);
     if (link.to) navigate({ search: {}, replace: true });
   };
 
   const all = chats.data ?? [];
   const q = search.trim().toLowerCase();
   const shown = all.filter((c) => {
-    if (group !== "all" && c.group !== group) return false;
-    if (q && !`${c.name} ${c.address} ${c.subject ?? ""} ${c.preview}`.toLowerCase().includes(q))
+    if ((c.group === "hidden") !== (filter === "hidden")) return false;
+    if (group !== "all" && c.group !== group && filter !== "hidden") return false;
+    const near = `${c.name} ${c.address} ${c.subject ?? ""} ${c.preview}`.toLowerCase();
+    if (q && !near.includes(q) && !(found === search.trim() && inside.data?.includes(c.id)))
       return false;
+    if (filter === "hidden") return true;
     if (filter === "done") return c.status === "done";
     if (c.status === "done" && !q) return false;
     if (filter === "mine") return Boolean(user?.email && c.assignee === user.email);
+    if (filter === "nobody") return !c.assignee;
     return filter === "open" || c.status === filter || c.channel === filter;
   });
   const chat = all.find((c) => c.id === openId) ?? null;
   const unread = (g: Group) =>
-    all.filter((c) => c.status === "new" && (g === "all" || c.group === g)).length;
+    all.filter((c) => c.status === "new" && c.group !== "hidden" && (g === "all" || c.group === g))
+      .length;
 
   const open = (c: InboxChat) => {
     setOpenId(c.id);
@@ -156,6 +178,7 @@ function InboxPage() {
       <InboxConnections
         gmail={gmail ?? null}
         whatsapp={connections.data?.whatsapp ?? null}
+        signature={connections.data?.signature ?? ""}
         onClose={() => {
           setSetup(false);
           qc.invalidateQueries({ queryKey: ["inbox-connections"] });
@@ -172,12 +195,14 @@ function InboxPage() {
       <div className={chat ? "max-lg:hidden" : ""}>
         <AdminPageHeader
           title="Inbox"
-          description="Your WhatsApp and Gmail messages in one place."
           actions={
             <>
               {gmail && (
-                <button className={ghost} onClick={() => setComposing(true)}>
-                  <PenLine className="h-4 w-4" /> New email
+                <button className={ghost} onClick={() => setComposing({})}>
+                  <PenLine className="h-4 w-4" />
+                  <span>
+                    New<span className="max-[359px]:sr-only"> email</span>
+                  </span>
                 </button>
               )}
               {gmail && (
@@ -212,8 +237,7 @@ function InboxPage() {
       {composing && gmail && (
         <InboxCompose
           from={gmail}
-          to={link.to}
-          subject={link.subject}
+          {...composing}
           onClose={stopComposing}
           onSent={(id) => {
             stopComposing();
@@ -243,7 +267,7 @@ function InboxPage() {
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card lg:grid lg:h-[calc(100dvh-200px)] lg:min-h-[520px] lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="overflow-hidden rounded-xl border border-border bg-card lg:grid lg:h-[calc(100dvh-176px)] lg:min-h-[400px] lg:grid-cols-[360px_minmax(0,1fr)]">
           <section
             aria-label="Conversations"
             className={`flex min-h-0 flex-col lg:border-r lg:border-border ${chat ? "max-lg:hidden" : ""}`}
@@ -265,7 +289,7 @@ function InboxPage() {
                   aria-label="Show"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value as Filter)}
-                  className="h-10 shrink-0 rounded-lg border border-border bg-card px-2 text-sm"
+                  className="h-10 w-28 shrink-0 rounded-lg border border-border bg-card px-2 text-sm sm:w-40"
                 >
                   {FILTERS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -286,7 +310,13 @@ function InboxPage() {
                         : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {g.label}
+                    {g.id === "travel" ? (
+                      <span>
+                        Travel<span className="max-sm:sr-only"> sites</span>
+                      </span>
+                    ) : (
+                      g.label
+                    )}
                     {unread(g.id) > 0 && (
                       <span className="grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
                         {unread(g.id)}
@@ -304,7 +334,15 @@ function InboxPage() {
               )}
               {chats.isSuccess && shown.length === 0 && (
                 <li className="p-8 text-center text-sm text-muted-foreground">
-                  {mail.isFetching ? "Checking your email…" : "No conversations here."}
+                  {mail.isFetching
+                    ? "Checking your email…"
+                    : inside.isFetching
+                      ? "Searching all messages…"
+                      : q
+                        ? "Nothing found."
+                        : filter === "open" && all.some((c) => c.status === "done")
+                          ? "All done. Finished conversations are under Done."
+                          : "No conversations here."}
                 </li>
               )}
               {shown.map((c, i) => {
@@ -380,9 +418,18 @@ function InboxPage() {
               connected={Boolean(chat.channel === "email" ? gmail : connections.data?.whatsapp)}
               onBack={() => setOpenId(null)}
               onStatus={(s) => {
+                const before = chat.status;
                 status.mutate({ id: chat.id, status: s });
                 if (s !== "open") setOpenId(null);
+                if (s === "done")
+                  toast.success("Moved to Done", {
+                    action: {
+                      label: "Undo",
+                      onClick: () => status.mutate({ id: chat.id, status: before }),
+                    },
+                  });
               }}
+              onForward={setComposing}
               onChanged={refresh}
             />
           ) : (

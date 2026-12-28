@@ -167,6 +167,8 @@ export type MailItem = {
   at: string;
   seen: boolean;
   attachments: string[];
+  /** Other people in this email, besides us and the sender. */
+  cc: string[];
   /** Too large to read completely: more text or files may be in Gmail. */
   partial: boolean;
 };
@@ -271,6 +273,13 @@ export async function fetchGmail(
           at: new Date(Math.min(at.getTime(), Date.now())).toISOString(),
           seen: w.seen,
           attachments: files(mail.attachments).map((a) => a.filename!.slice(0, 150)),
+          cc: [
+            ...new Set(
+              [...(mail.to ?? []), ...(mail.cc ?? [])]
+                .flatMap((a) => (a.address ? [a.address.toLowerCase()] : []))
+                .filter((a) => a !== me && a !== address && isAddress(a)),
+            ),
+          ].slice(0, 10),
           partial: r.literals[0]!.length >= MAX_BYTES,
         });
       }
@@ -377,6 +386,7 @@ export async function sendGmail(
   mail: {
     fromName: string;
     to: string;
+    cc?: string[];
     subject: string;
     text: string;
     replyToId?: string | null;
@@ -385,11 +395,14 @@ export async function sendGmail(
   },
 ): Promise<string> {
   if (!isAddress(mail.to) || !isAddress(user)) throw new Error("This email address is not valid.");
+  const cc = (mail.cc ?? []).filter((a) => a !== mail.to);
+  if (!cc.every(isAddress)) throw new Error("A copy address is not valid.");
   const messageId = `<${crypto.randomUUID()}@${user.split("@")[1]}>`;
   const thread = threadHeaders(mail.replyToId, mail.references);
   const message = [
     `From: "${header(mail.fromName).replace(/["\\]/g, "")}" <${user}>`,
     `To: <${mail.to}>`,
+    ...(cc.length ? [`Cc: ${cc.map((a) => `<${a}>`).join(",\r\n ")}`] : []),
     `Subject: ${header(mail.subject)}`,
     `Message-ID: ${messageId}`,
     ...thread,
@@ -412,7 +425,7 @@ export async function sendGmail(
     await step("EHLO tuktuk24lisbon.com", "250");
     await step(`AUTH PLAIN ${b64(`\0${user}\0${pass}`)}`, "235");
     await step(`MAIL FROM:<${user}>`, "250");
-    await step(`RCPT TO:<${mail.to}>`, "250");
+    for (const a of [mail.to, ...cc]) await step(`RCPT TO:<${a}>`, "250");
     await step("DATA", "354");
     await step(`${message}\r\n.`, "250");
     return messageId;

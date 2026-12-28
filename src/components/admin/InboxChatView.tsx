@@ -12,7 +12,9 @@ import {
   MailOpen,
   MoreVertical,
   NotebookPen,
+  EyeOff,
   FolderInput,
+  Forward,
   MessageSquareText,
   Paperclip,
   Reply,
@@ -46,6 +48,7 @@ import {
   addInboxNote,
   assignInboxChat,
   inboxGuestBookings,
+  inboxTeam,
   moveInboxChat,
   openInboxFile,
   readInboxChat,
@@ -58,7 +61,12 @@ import { quickReplies } from "@/lib/inbox/quick-replies";
 
 const draftKey = (id: string) => `tt24-inbox-draft:${id}`;
 const plainSubject = (s: string | null) => (s ?? "").replace(/^((re|fwd?|fw)\s*:\s*)+/i, "").trim();
-const GROUP_NAMES = { guests: "Guests", companies: "Companies", travel: "Travel sites" } as const;
+const GROUP_NAMES = {
+  guests: "Guests",
+  companies: "Companies",
+  travel: "Travel sites",
+  hidden: "Hidden senders",
+} as const;
 const words = (s: string | null) => (s ?? "").replaceAll("_", " ");
 
 export function InboxChatView({
@@ -67,12 +75,14 @@ export function InboxChatView({
   onBack,
   onStatus,
   onChanged,
+  onForward,
 }: {
   chat: InboxChat;
   connected: boolean;
   onBack: () => void;
   onStatus: (s: InboxChat["status"]) => void;
   onChanged: () => void;
+  onForward: (mail: { subject: string; text: string }) => void;
 }) {
   const qc = useQueryClient();
   const { user, can } = useAuth();
@@ -82,6 +92,13 @@ export function InboxChatView({
   const assign = useServerFn(assignInboxChat);
   const moveTo = useServerFn(moveInboxChat);
   const getBookings = useServerFn(inboxGuestBookings);
+  const getTeam = useServerFn(inboxTeam);
+  const team = useQuery({
+    queryKey: ["inbox-team"],
+    queryFn: () => getTeam({}),
+    staleTime: 10 * 60_000,
+  });
+  const [toAll, setToAll] = useState(false);
   const { data: templates = [] } = useGuestTemplates();
 
   const list = useRef<HTMLDivElement>(null);
@@ -92,7 +109,7 @@ export function InboxChatView({
   // Separate texts: a private note must never end up in a reply.
   const [draft, setDraft] = useState(() => sessionStorage.getItem(draftKey(chat.id)) ?? "");
   const [note, setNote] = useState("");
-  // On a phone the writing area opens only when needed, so the message has the screen.
+  // The writing area opens only when needed, so the message has the screen.
   const [writing, setWriting] = useState(() => Boolean(draft));
   const screen = useKeyboardSpace();
   const text = mode === "note" ? note : draft;
@@ -136,7 +153,7 @@ export function InboxChatView({
         return "Note saved";
       }
       const lastSeenId = messages.filter((m) => !m.note).at(-1)?.id ?? null;
-      const r = await send({ data: { id: chat.id, text, file: file as never, lastSeenId } });
+      const r = await send({ data: { id: chat.id, text, file: file as never, lastSeenId, toAll } });
       return r.saved ? "Sent" : null;
     },
     onSuccess: (done) => {
@@ -144,6 +161,7 @@ export function InboxChatView({
       else {
         setDraft("");
         setFile(null);
+        setToAll(false);
       }
       if (done) toast.success(done, nearTop);
       else toast.warning("Sent, but it could not be saved here. Do not send it again.", nearTop);
@@ -157,8 +175,12 @@ export function InboxChatView({
   });
   const mine = Boolean(user?.email && chat.assignee === user.email);
   const take = useMutation({
-    mutationFn: () => assign({ data: { id: chat.id, mine: !mine } }),
-    onSuccess: onChanged,
+    mutationFn: (email: string | null) => assign({ data: { id: chat.id, email } }),
+    onSuccess: (_, email) => {
+      const who = team.data?.find((t) => t.email === email);
+      if (who && email !== user?.email) toast.success(`${who.name} is handling this now`, nearTop);
+      onChanged();
+    },
     onError: (e: Error) => toast.error(e.message, nearTop),
   });
 
@@ -177,6 +199,21 @@ export function InboxChatView({
   };
 
   const wa = chat.channel === "whatsapp";
+  const mails = messages.filter((m) => !m.note);
+  const lastMail = mails.filter((m) => m.fromGuest).at(-1) ?? mails.at(-1);
+  const others = (!wa && messages.filter((m) => m.fromGuest).at(-1)?.cc) || [];
+  const forward = () => {
+    if (!lastMail) return;
+    const files = lastMail.attachments.length
+      ? `\nFiles not included: ${lastMail.attachments.join(", ")}`
+      : "";
+    onForward({
+      subject: `Fwd: ${plainSubject(lastMail.subject)}`.trim().slice(0, 200),
+      text: `\n\n---------- Forwarded message ----------\nFrom: ${
+        lastMail.fromGuest ? `${chat.name} (${chat.address})` : "TukTuk24"
+      }\nDate: ${dayName(lastMail.at)}, ${clock(lastMail.at)}${files}\n\n${lastMail.text.slice(0, 15_000)}`,
+    });
+  };
   const until = thread.data?.replyUntil;
   const closed = wa && thread.isSuccess && (!until || Date.parse(until) < Date.now());
   const blocked = !connected
@@ -209,7 +246,12 @@ export function InboxChatView({
       style={screen}
       className="flex min-h-0 min-w-0 flex-col bg-card max-lg:fixed max-lg:inset-0 max-lg:z-40"
     >
-      <header className="border-b border-border pt-[env(safe-area-inset-top)]">
+      <header
+        className={`border-b border-border pt-[env(safe-area-inset-top)] ${
+          // A phone held sideways has no room for this and the reply.
+          writing ? "max-lg:[@media(max-height:480px)]:hidden" : ""
+        }`}
+      >
         <div className="flex items-center gap-1 px-2 py-2 sm:gap-2 sm:px-3">
           <button
             onClick={onBack}
@@ -245,11 +287,32 @@ export function InboxChatView({
             <DropdownMenuTrigger className={iconButton} aria-label="More">
               <MoreVertical className="h-5 w-5" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60">
-              <DropdownMenuItem className="min-h-11" onSelect={() => take.mutate()}>
+            <DropdownMenuContent align="end" className="max-h-[70dvh] w-64 overflow-y-auto">
+              <DropdownMenuItem
+                className="min-h-11"
+                onSelect={() => take.mutate(mine ? null : (user?.email ?? null))}
+              >
                 {mine ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
                 {mine ? "Stop handling this" : "I'm handling this"}
               </DropdownMenuItem>
+              {team.data
+                ?.filter((t) => t.email !== user?.email && t.email !== chat.assignee)
+                .map((t) => (
+                  <DropdownMenuItem
+                    key={t.email}
+                    className="min-h-11"
+                    onSelect={() => take.mutate(t.email)}
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    <span className="truncate">Give to {t.name}</span>
+                  </DropdownMenuItem>
+                ))}
+              <DropdownMenuSeparator />
+              {!wa && lastMail && connected && (
+                <DropdownMenuItem className="min-h-11" onSelect={forward}>
+                  <Forward className="h-4 w-4" /> Forward
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem className="min-h-11" onSelect={() => onStatus("new")}>
                 <MailOpen className="h-4 w-4" /> Mark as unread
               </DropdownMenuItem>
@@ -262,52 +325,53 @@ export function InboxChatView({
                       <FolderInput className="h-4 w-4" /> Move to {GROUP_NAMES[g]}
                     </DropdownMenuItem>
                   ))}
+              {!wa && chat.group !== "hidden" && (
+                <DropdownMenuItem
+                  className="min-h-11 text-destructive"
+                  onSelect={() => {
+                    if (confirm(`Hide emails from ${chat.address}? You can undo this later.`))
+                      move.mutate("hidden", { onSuccess: onBack });
+                  }}
+                >
+                  <EyeOff className="h-4 w-4" /> Hide this sender
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
 
-        {can("bookings.view") && bookings.isSuccess && (
-          <div
-            className={`flex items-center gap-2 border-t border-border px-3 py-1.5 ${
-              // Without a booking this row says little, and a phone needs the space.
-              booking ? "" : "max-lg:hidden"
-            }`}
-          >
+        {booking && (
+          <div className="flex items-center gap-2 border-t border-border px-3 py-1.5">
             <CalendarCheck className="ml-1 h-4 w-4 shrink-0 text-muted-foreground" />
-            {booking ? (
-              <Link
-                to="/admin/bookings"
-                search={{ open: booking.id }}
-                className="flex min-h-10 min-w-0 flex-1 items-center gap-1 rounded-lg px-2 text-sm hover:bg-accent"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">
-                    {booking.tour_title ?? "Booking"}
-                  </span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {[
-                      booking.travel_date &&
-                        new Date(`${booking.travel_date}T12:00`).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        }),
-                      booking.travel_time?.slice(0, 5),
-                      `${booking.guests} ${booking.guests === 1 ? "guest" : "guests"}`,
-                      words(booking.status),
-                      words(booking.payment_status),
-                      bookings.data.length > 1 && `+${bookings.data.length - 1} more`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
+            <Link
+              to="/admin/bookings"
+              search={{ open: booking.id }}
+              className="flex min-h-10 min-w-0 flex-1 items-center gap-1 rounded-lg px-2 text-sm hover:bg-accent"
+            >
+              <span className="min-w-0">
+                <span className="block truncate font-medium">
+                  {booking.tour_title ?? "Booking"}
                 </span>
-                <ChevronRight className="ml-auto h-4 w-4 shrink-0" />
-              </Link>
-            ) : (
-              <span className="flex-1 pl-2 text-sm text-muted-foreground">No booking yet</span>
-            )}
-            <span className="max-lg:hidden">{newBooking}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {[
+                    booking.travel_date &&
+                      new Date(`${booking.travel_date}T12:00`).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      }),
+                    booking.travel_time?.slice(0, 5),
+                    `${booking.guests} ${booking.guests === 1 ? "guest" : "guests"}`,
+                    words(booking.status),
+                    words(booking.payment_status),
+                    (bookings.data?.length ?? 0) > 1 && `+${bookings.data!.length - 1} more`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              <ChevronRight className="ml-auto h-4 w-4 shrink-0" />
+            </Link>
           </div>
         )}
       </header>
@@ -349,7 +413,7 @@ export function InboxChatView({
       </div>
 
       {!writing && (
-        <div className="flex items-center gap-2 border-t border-border px-3 py-2 pb-[calc(env(safe-area-inset-bottom)+8px)] lg:hidden">
+        <div className="flex items-center gap-2 border-t border-border px-3 py-2 pb-[calc(env(safe-area-inset-bottom)+8px)]">
           {blocked ? (
             <p className="min-w-0 flex-1 text-sm text-muted-foreground">
               {blocked}
@@ -371,7 +435,7 @@ export function InboxChatView({
             <button
               type="button"
               onClick={() => write("reply")}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              className="inline-flex min-h-11 flex-1 items-center justify-center lg:mr-auto lg:max-w-44 gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
             >
               <Reply className="h-4 w-4" /> Reply
             </button>
@@ -392,7 +456,7 @@ export function InboxChatView({
       <form
         className={`border-t border-border p-3 pb-[calc(env(safe-area-inset-bottom)+12px)] lg:pb-3 ${
           mode === "note" ? "bg-[#fff8e1]" : ""
-        } ${writing ? "" : "max-lg:hidden"}`}
+        } ${writing ? "" : "hidden"}`}
         onSubmit={(e) => {
           e.preventDefault();
           if (ready && !reply.isPending) reply.mutate();
@@ -417,7 +481,7 @@ export function InboxChatView({
             type="button"
             onClick={() => setWriting(false)}
             aria-label="Close the writing area"
-            className={`${iconButton} ml-auto h-9 w-9 lg:hidden`}
+            className={`${iconButton} ml-auto h-9 w-9`}
           >
             <X className="h-4 w-4" />
           </button>
@@ -463,13 +527,26 @@ export function InboxChatView({
                       ? "Reply on WhatsApp"
                       : "Reply by email"
                 }
-                className="block max-h-60 min-h-16 w-full resize-y rounded-lg border border-border p-3 text-base lg:text-sm"
+                className="block max-h-60 min-h-16 w-full [@media(max-height:480px)]:h-16 resize-y rounded-lg border border-border p-3 text-base lg:text-sm"
               />
             </label>
             {mode === "reply" && file && (
               <div className="mt-2">
                 <PickedFile file={file} onRemove={() => setFile(null)} />
               </div>
+            )}
+            {mode === "reply" && others.length > 0 && (
+              <label className="mt-2 flex min-h-9 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={toAll}
+                  onChange={(e) => setToAll(e.target.checked)}
+                  className="h-4 w-4 shrink-0"
+                />
+                <span className="min-w-0 truncate" title={others.join(", ")}>
+                  Also send to {others.join(", ")}
+                </span>
+              </label>
             )}
             <div className="mt-2 flex items-center gap-1">
               {mode === "reply" && (
@@ -615,6 +692,11 @@ function Email({
       {shown && (
         <div className="px-4 pb-6 text-base leading-relaxed sm:px-6">
           <div className="max-w-[70ch]">
+            {m.cc.length > 0 && (
+              <p className="mb-3 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                Also sent to {m.cc.join(", ")}
+              </p>
+            )}
             <Content m={m} />
           </div>
         </div>

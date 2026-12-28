@@ -202,7 +202,8 @@ export function PushNotifications({
   if (state === "blocked") {
     return (
       <p className="text-xs text-muted-foreground">
-        Alerts are blocked for this site. Allow notifications in your browser settings, then reload.
+        Alerts are blocked on this device. In your phone settings, open Apps, TukTuk24 (or Chrome), and allow
+        notifications. Then open the app again.
       </p>
     );
   }
@@ -224,7 +225,7 @@ export function PushNotifications({
         <button
           onClick={on ? disable : enable}
           disabled={busy}
-          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50 ${
+          className={`inline-flex items-center gap-2 rounded-lg min-h-10 px-3 text-sm font-semibold disabled:opacity-50 ${
             on
               ? "border border-border hover:bg-accent"
               : "bg-primary text-primary-foreground hover:opacity-90"
@@ -244,7 +245,7 @@ export function PushNotifications({
           <button
             onClick={runTest}
             disabled={testing}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-accent disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-border min-h-10 px-3 text-sm font-semibold hover:bg-accent disabled:opacity-50"
           >
             {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             Send test

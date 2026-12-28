@@ -15,7 +15,9 @@ export const readWatch = (): Promise<Watch> => rpc("mail_watch_read");
 
 /** Gives the background check the Gmail login, or takes it away with null. */
 export async function setWatchLogin(login: Login | null) {
-  await rpc("mail_watch_set", { login });
+  await rpc("mail_watch_set", {
+    login: login && { address: login.address, password: login.password },
+  });
 }
 
 /** Turns the check on for a Gmail account that was connected before it existed. */

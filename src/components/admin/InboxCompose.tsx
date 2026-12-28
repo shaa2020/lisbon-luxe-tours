@@ -20,17 +20,19 @@ export function InboxCompose({
   from,
   to = "",
   subject = "",
+  text = "",
   onClose,
   onSent,
 }: {
   from: string;
   to?: string;
   subject?: string;
+  text?: string;
   onClose: () => void;
   onSent: (chatId: string | null) => void;
 }) {
   const send = useServerFn(sendNewEmail);
-  const [f, setF] = useState({ to, subject, text: "" });
+  const [f, setF] = useState({ to, subject, text });
   const [file, setFile] = useState<InboxFile | null>(null);
   const [preparing, setPreparing] = useState(false);
   const mail = useMutation({
@@ -44,7 +46,7 @@ export function InboxCompose({
   });
   const close = () => {
     if (mail.isPending) return;
-    if ((f.text.trim() || file) && !confirm("Discard this email?")) return;
+    if ((f.text.trim() !== text.trim() || file) && !confirm("Discard this email?")) return;
     onClose();
   };
 
@@ -88,10 +90,10 @@ export function InboxCompose({
             <textarea
               required
               rows={8}
-              maxLength={4000}
+              maxLength={20000}
               value={f.text}
               onChange={(e) => setF({ ...f, text: e.target.value })}
-              className="mt-1 block w-full rounded-lg border border-border p-3 text-sm"
+              className="mt-1 block w-full rounded-lg border border-border p-3 text-base sm:text-sm"
             />
           </label>
           {file && <PickedFile file={file} onRemove={() => setFile(null)} />}

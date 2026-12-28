@@ -45,11 +45,34 @@ export const submitContactMessage = createServerFn({ method: "POST" })
       ctaUrl: "https://tuktuk24lisbon.com/admin/messages",
     });
 
+    // With Gmail connected, the team answers it in the shared inbox like any email.
+    let inInbox = false;
+    try {
+      const { inboxKeys, saveMessage } = await import("./inbox/store.server");
+      if ((await inboxKeys()).gmail) {
+        await saveMessage({
+          channel: "email",
+          address: data.email.toLowerCase(),
+          name: data.name,
+          direction: "in",
+          externalId: `form:${row.id}`,
+          text: data.message,
+          at: new Date().toISOString(),
+          metadata: { subject: `Website form: ${data.subject || "Website enquiry"}` },
+        });
+        inInbox = true;
+        // It now waits in the inbox, so it should not count twice.
+        await supabaseAdmin.from("contact_messages").update({ status: "read" }).eq("id", row.id);
+      }
+    } catch (e) {
+      console.error("[contact] not copied to the inbox", e);
+    }
+
     const { sendAdminPush } = await import("./push.server");
     await sendAdminPush(supabaseAdmin as never, {
       title: `New message from ${data.name}`,
       body: data.message.slice(0, 140),
-      url: "/admin/messages",
+      url: inInbox ? "/admin/inbox" : "/admin/messages",
       tag: `contact-${row?.id ?? "new"}`,
     });
 

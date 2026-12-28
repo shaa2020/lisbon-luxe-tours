@@ -146,7 +146,8 @@ export function isTravelNotice(from: string, subject: string | null | undefined)
 const PERSONAL_MAIL =
   /@(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|mac|aol|gmx|web|proton|protonmail|pm|zoho|mail|comcast|verizon|att|sbcglobal|bellsouth|cox|charter|sapo|orange|wanadoo|free|laposte|libero|btinternet|qq|163)\.[a-z.]{2,6}$/i;
 
-export type InboxGroup = "guests" | "companies" | "travel";
+/** "hidden" is chosen by hand: mail from that sender stays out of sight. */
+export type InboxGroup = "guests" | "companies" | "travel" | "hidden";
 
 /** Which tab an email belongs to. `known`: this address has a booking. */
 export function groupOf(address: string, known: boolean): InboxGroup {

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when you hold the app icon. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="today"
+        android:icon="@drawable/ic_shortcut_today"
+        android:shortcutShortLabel="@string/shortcut_today">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://tuktuk24lisbon.com/admin/ops/today"
+            android:targetPackage="com.tuktuk24.admin"
+            android:targetClass="com.tuktuk24.admin.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="bookings"
+        android:icon="@drawable/ic_shortcut_bookings"
+        android:shortcutShortLabel="@string/shortcut_bookings">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://tuktuk24lisbon.com/admin/bookings"
+            android:targetPackage="com.tuktuk24.admin"
+            android:targetClass="com.tuktuk24.admin.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="inbox"
+        android:icon="@drawable/ic_shortcut_inbox"
+        android:shortcutShortLabel="@string/shortcut_inbox">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://tuktuk24lisbon.com/admin/inbox"
+            android:targetPackage="com.tuktuk24.admin"
+            android:targetClass="com.tuktuk24.admin.MainActivity" />
+    </shortcut>
+</shortcuts>

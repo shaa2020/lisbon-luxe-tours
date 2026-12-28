@@ -16,7 +16,10 @@ function readInstalled(): number | null {
       q.get("source") === "android" ||
       document.referrer.startsWith("android-app://com.tuktuk24.admin")
     ) {
-      const code = String(Number(q.get("v")) || FIRST_IN_CHROME);
+      // Icon shortcuts and tapped alerts carry no version: keep the one known before.
+      const code = String(
+        Number(q.get("v")) || Number(localStorage.getItem(KEY)) || FIRST_IN_CHROME,
+      );
       sessionStorage.setItem(KEY, code);
       localStorage.setItem(KEY, code);
     }
@@ -64,7 +67,7 @@ export function AppUpdateCard() {
         </div>
         <a
           href={data.file}
-          download
+          download="TukTuk24.apk"
           onClick={() => setStarted(true)}
           className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
         >

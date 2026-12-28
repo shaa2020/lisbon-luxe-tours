@@ -2,12 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission, getCallerRole } from "./roles";
-import { roleCan } from "./permissions";
+import { normalizeRole, roleCan } from "./permissions";
 import { groupOf, isNoReply, tidyText, type InboxGroup } from "./inbox/email-text";
 import { MAX_FILE_BYTES, SENDABLE, type InboxFile } from "./inbox/files";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-const GROUPS = ["guests", "companies", "travel"] as const;
+const GROUPS = ["guests", "companies", "travel", "hidden"] as const;
 const idSchema = z.object({ id: z.string().uuid() });
 
 const fileSchema = z
@@ -54,6 +54,8 @@ export type InboxMessage = {
   at: string;
   by: string | null;
   attachments: string[];
+  /** Other people who received this email. */
+  cc: string[];
   /** The files above can be opened here. */
   canOpen: boolean;
   /** Part of this email is only in Gmail. */
@@ -69,7 +71,11 @@ export const inboxConnections = createServerFn({ method: "GET" })
     await assertPermission(context, "messages.view");
     const { inboxKeys } = await import("./inbox/store.server");
     const k = await inboxKeys();
-    return { gmail: k.gmail?.address ?? null, whatsapp: k.whatsapp?.label ?? null };
+    return {
+      gmail: k.gmail?.address ?? null,
+      whatsapp: k.whatsapp?.label ?? null,
+      signature: k.gmail?.signature ?? "",
+    };
   });
 
 export const listInbox = createServerFn({ method: "GET" })
@@ -151,6 +157,7 @@ export const readInboxChat = createServerFn({ method: "GET" })
         at: m.sent_at,
         by: meta["by"] ?? null,
         attachments: media ? [media.name] : (meta["attachments"] ?? []),
+        cc: meta["cc"] ?? [],
         canOpen: Boolean(media || meta["message_id"]),
         partial: Boolean(meta["partial"]),
         note: m.message_type === "note",
@@ -186,30 +193,119 @@ export const moveInboxChat = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => idSchema.extend({ group: z.enum(GROUPS) }).parse(d))
   .handler(async ({ context, data }) => {
     await assertPermission(context, "messages.view");
-    const { error } = await (
-      await admin()
-    )
+    const sb = await admin();
+    const { data: chat } = await sb
       .from("conversations")
-      .update({ source: `gmail:${data.group}` })
+      .select("source")
+      .eq("id", data.id)
+      .maybeSingle();
+    const { error } = await sb
+      .from("conversations")
+      .update({
+        source: `gmail:${data.group}`,
+        ...(data.group === "hidden"
+          ? { status: "done" }
+          : chat?.source === "gmail:hidden"
+            ? { status: "open" }
+            : {}),
+      })
       .eq("id", data.id)
       .eq("channel", "email");
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
 
-/** Shows the team who looks after a guest. `mine: false` frees the chat again. */
-export const assignInboxChat = createServerFn({ method: "POST" })
+async function staff() {
+  const sb = await admin();
+  const [roles, people] = await Promise.all([
+    sb.from("user_roles").select("user_id, role"),
+    sb.from("profiles").select("id, email, full_name"),
+  ]);
+  if (roles.error || people.error) throw new Error("The team could not be loaded.");
+  const allowed = new Set(
+    roles.data.filter((r) => roleCan(normalizeRole(r.role), "messages.view")).map((r) => r.user_id),
+  );
+  return people.data.flatMap((p) =>
+    p.email && allowed.has(p.id)
+      ? [{ id: p.id, email: p.email, name: p.full_name?.trim() || p.email.split("@")[0]! }]
+      : [],
+  );
+}
+
+/** Teammates who can look after a conversation. */
+export const inboxTeam = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idSchema.extend({ mine: z.boolean() }).parse(d))
+  .handler(async ({ context }) => {
+    await assertPermission(context, "messages.view");
+    return (await staff()).map(({ email, name }) => ({ email, name }));
+  });
+
+/** Conversations with these words anywhere in their messages. */
+export const searchInbox = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ q: z.string().trim().min(2).max(100) }).parse(d))
   .handler(async ({ context, data }) => {
     await assertPermission(context, "messages.view");
-    const { error } = await (
+    const { data: rows, error } = await (
       await admin()
     )
-      .from("conversations")
-      .update({ handled_by: (data.mine && emailOf(context.claims)) || "human" })
-      .eq("id", data.id);
+      .from("conversation_messages")
+      .select("conversation_id")
+      .ilike("body", `%${data.q.replace(/[\\%_]/g, "\\$&")}%`)
+      .order("sent_at", { ascending: false })
+      .limit(500);
     if (error) throw new Error(error.message);
+    return [...new Set((rows ?? []).map((r) => r.conversation_id))];
+  });
+
+/** Added under every email sent from here. */
+export const setInboxSignature = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ text: z.string().trim().max(600) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "settings.manage");
+    const { inboxKeys } = await import("./inbox/store.server");
+    if (!(await inboxKeys()).gmail) throw new Error("Connect Gmail first.");
+    const { saveGatewaySecrets } = await import("./gateway-secrets.server");
+    await saveGatewaySecrets("inbox_gmail", "live", { signature: data.text });
+    return { ok: true as const };
+  });
+
+const signed = (text: string, signature?: string) =>
+  signature ? `${text}\n\n-- \n${signature}` : text;
+
+/** Shows the team who looks after a conversation. Null frees it again. */
+export const assignInboxChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    idSchema.extend({ email: z.string().email().max(200).nullable() }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "messages.view");
+    const sb = await admin();
+    const person = data.email && (await staff()).find((p) => p.email === data.email);
+    if (data.email && !person) throw new Error("This person is not in your team any more.");
+    const { data: chat, error } = await sb
+      .from("conversations")
+      .update({ handled_by: data.email ?? "human" })
+      .eq("id", data.id)
+      .select("phone, display_name")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    const by = emailOf(context.claims);
+    if (chat && person && person.email !== by) {
+      const { sendAdminPush } = await import("./push.server");
+      await sendAdminPush(
+        sb,
+        {
+          title: `For you: ${chat.display_name || chat.phone}`,
+          body: `${by?.split("@")[0] ?? "A teammate"} asked you to handle this conversation.`,
+          url: `/admin/inbox?chat=${data.id}`,
+          tag: `assign-${data.id}`,
+        },
+        { userId: person.id },
+      );
+    }
     return { ok: true as const };
   });
 
@@ -310,7 +406,8 @@ export const sendNewEmail = createServerFn({ method: "POST" })
       .object({
         to: z.string().trim().toLowerCase().email().max(200),
         subject: z.string().trim().min(1).max(200),
-        text: z.string().trim().min(1).max(4000),
+        // Longer than a reply: a forwarded email is inside.
+        text: z.string().trim().min(1).max(20_000),
         file: fileSchema,
       })
       .parse(d),
@@ -324,6 +421,7 @@ export const sendNewEmail = createServerFn({ method: "POST" })
     const messageId = await sendGmail(gmail.address, gmail.password, {
       fromName: "TukTuk24",
       ...data,
+      text: signed(data.text, gmail.signature),
     });
     try {
       await saveMessage({
@@ -376,6 +474,8 @@ export const sendInboxReply = createServerFn({ method: "POST" })
       .extend({
         text: z.string().trim().max(4000),
         file: fileSchema,
+        /** Also answer the other people in the email. */
+        toAll: z.boolean().default(false),
         /** The newest message on the sender's screen, notes not counted. */
         lastSeenId: z.string().uuid().nullable(),
       })
@@ -423,17 +523,19 @@ export const sendInboxReply = createServerFn({ method: "POST" })
       const { replySubject } = await import("./inbox/email-text");
       const meta = ((guest ?? newest)?.metadata ?? {}) as Record<string, string | null>;
       const subject = replySubject(meta["subject"]);
+      const cc = data.toAll ? ((guest?.metadata as { cc?: string[] } | null)?.cc ?? []) : [];
       const messageId = await sendGmail(keys.gmail.address, keys.gmail.password, {
         fromName: "TukTuk24",
         to: chat.phone,
+        cc,
         subject,
-        text: data.text,
+        text: signed(data.text, keys.gmail.signature),
         file: data.file,
         replyToId: meta["message_id"],
         references: meta["references"],
       });
       externalId = emailExternalId(messageId, messageId);
-      metadata = { by, attachments, subject, message_id: messageId };
+      metadata = { by, attachments, subject, cc, message_id: messageId };
     } else {
       if (!keys.whatsapp) throw new Error("Connect WhatsApp first.");
       const { sendWhatsApp, sendWhatsAppFile, WINDOW_CLOSED } =
