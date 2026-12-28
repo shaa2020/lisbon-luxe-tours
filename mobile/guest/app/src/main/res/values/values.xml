@@ -2,8 +2,10 @@
 <resources>
     <string name="app_name">TukTuk24</string>
     <color name="brand_black">#111111</color>
+    <color name="logo_text">#111111</color>
+    <color name="page">#F5F5F7</color>
     <style name="Theme.TukTuk24" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/page</item>
     </style>
     <style name="Theme.TukTuk24.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/brand_black</item>

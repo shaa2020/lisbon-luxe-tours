@@ -31,7 +31,8 @@ const reply = (body: unknown, status = 200) =>
 /** Our own messages are written for guests; anything technical is replaced. */
 function friendly(error: unknown) {
   if (error instanceof z.ZodError) return "Please check your details and try again.";
-  const message = error instanceof Error ? error.message : "";
+  // A TypeError is always a fault in the code, never something a guest can act on.
+  const message = error instanceof Error && !(error instanceof TypeError) ? error.message : "";
   return message && message.length < 220 && !/[{}[\]]|supabase|violates|column|fetch failed|api key|paypal|mollie|undefined|null/i.test(message)
     ? message
     : "Something went wrong. Please try again or message us on WhatsApp.";
