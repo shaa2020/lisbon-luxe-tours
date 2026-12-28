@@ -2,6 +2,7 @@
  * Gmail for the team inbox: reads over IMAP and sends over SMTP with a Google
  * "app password". Server only. The password never reaches the browser.
  */
+import { brandHtml } from "./email-brand.server";
 import { createHash } from "node:crypto";
 import tls from "node:tls";
 import PostalMime, { type Attachment, type Email } from "postal-mime";
@@ -460,13 +461,24 @@ const header = (s: string) => {
   words.push(part);
   return words.map((w) => `=?UTF-8?B?${b64(w)}?=`).join("\r\n ");
 };
-function mimeBody(text: string, file?: InboxFile | null): string[] {
+/** Plain text for old email apps and the branded design for all others. */
+function mimeBody(text: string, html: string, file?: InboxFile | null): string[] {
   const wrap = (s: string) => s.match(/.{1,76}/g) ?? [];
-  const body = [
-    'Content-Type: text/plain; charset="UTF-8"',
+  const part = (type: string, content: string) => [
+    `Content-Type: ${type}; charset="UTF-8"`,
     "Content-Transfer-Encoding: base64",
     "",
-    ...wrap(b64(text.replace(/\r?\n/g, "\r\n"))),
+    ...wrap(b64(content.replace(/\r?\n/g, "\r\n"))),
+  ];
+  const either = `tt24-${crypto.randomUUID()}`;
+  const body = [
+    `Content-Type: multipart/alternative; boundary="${either}"`,
+    "",
+    `--${either}`,
+    ...part("text/plain", text),
+    `--${either}`,
+    ...part("text/html", html),
+    `--${either}--`,
   ];
   if (!file) return body;
   const mark = `tt24-${crypto.randomUUID()}`;
@@ -517,7 +529,7 @@ export async function sendGmail(
     ...(mail.automatic ? ["Auto-Submitted: auto-replied"] : []),
     `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
     "MIME-Version: 1.0",
-    ...mimeBody(mail.text, mail.file),
+    ...mimeBody(mail.text, await brandHtml(mail.text, mail.automatic), mail.file),
   ].join("\r\n");
 
   const c = await Conn.open(SMTP);

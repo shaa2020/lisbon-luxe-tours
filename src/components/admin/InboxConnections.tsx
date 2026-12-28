@@ -8,6 +8,7 @@ import {
   connectGmail,
   connectWhatsAppNumber,
   disconnectInbox,
+  previewInboxEmail,
   setInboxSignature,
   whatsAppSetup,
 } from "@/lib/inbox.functions";
@@ -158,6 +159,11 @@ export function InboxConnections({
     onSuccess: () => toast.success("Signature saved"),
     onError,
   });
+  const getPreview = useServerFn(previewInboxEmail);
+  const previewM = useMutation({
+    mutationFn: (text: string) => getPreview({ data: { signature: text } }),
+    onError,
+  });
   const removeM = useMutation({
     mutationFn: (channel: "gmail" | "whatsapp") => remove({ data: { channel } }),
     onSuccess: () => {
@@ -219,10 +225,32 @@ export function InboxConnections({
                   Added under every email your team sends from this inbox.
                 </span>
               </label>
-              <button className={`${plain} mt-3`} disabled={signatureM.isPending}>
-                {signatureM.isPending ? "Saving…" : "Save signature"}
-              </button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button className={plain} disabled={signatureM.isPending}>
+                  {signatureM.isPending ? "Saving…" : "Save signature"}
+                </button>
+                <button
+                  type="button"
+                  className={plain}
+                  disabled={previewM.isPending}
+                  onClick={(e) =>
+                    previewM.mutate(
+                      String(new FormData(e.currentTarget.form!).get("signature") ?? ""),
+                    )
+                  }
+                >
+                  {previewM.isPending ? "Loading…" : "See how emails look"}
+                </button>
+              </div>
             </form>
+            {previewM.data && (
+              <iframe
+                title="Example of an email to a guest"
+                sandbox=""
+                srcDoc={previewM.data.html}
+                className="mt-4 h-[560px] w-full rounded-lg border border-border bg-white"
+              />
+            )}
           </>
         ) : (
           <>

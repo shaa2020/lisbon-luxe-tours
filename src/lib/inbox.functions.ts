@@ -429,6 +429,18 @@ export const setInboxSignature = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+/** How a guest sees an email from this inbox. Nothing is sent. */
+export const previewInboxEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ signature: z.string().trim().max(600) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "settings.manage");
+    const { brandHtml } = await import("./inbox/email-brand.server");
+    const text =
+      "Hi Anna,\n\nThank you for your message. Our Belém Tour takes 2 hours and costs €70 per person, so €140 for the two of you.\n\nYou can see the free times and book here:\nhttps://tuktuk24lisbon.com/tours/belem-tour-2h\n\nSee you soon in Lisbon!";
+    return { html: await brandHtml(signed(text, data.signature)) };
+  });
+
 const signed = (text: string, signature?: string) =>
   signature ? `${text}\n\n-- \n${signature}` : text;
 
