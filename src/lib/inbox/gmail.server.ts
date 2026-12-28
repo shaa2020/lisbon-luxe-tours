@@ -3,14 +3,15 @@
  * "app password". Server only. The password never reaches the browser.
  */
 import tls from "node:tls";
-import PostalMime from "postal-mime";
-import { cleanBody, htmlToText, isAutomated, threadHeaders } from "./email-text";
+import PostalMime, { type Attachment } from "postal-mime";
+import { cleanBody, htmlToText, isAutomated, isTravelNotice, threadHeaders } from "./email-text";
+import { MAX_FILE_BYTES, type InboxFile } from "./files";
 
 const IMAP = { host: "imap.gmail.com", port: 993 };
 const SMTP = { host: "smtp.gmail.com", port: 465 };
 const STEP_TIMEOUT = 20_000;
-/** Attachments are not shown here, so a very large email is only read in part. */
-const MAX_BYTES = 300_000;
+/** Files are fetched when someone opens them, so a large email is first read in part. */
+const MAX_BYTES = 1_000_000;
 const DAYS_BACK = 14;
 const MAX_PER_SYNC = 25;
 
@@ -147,6 +148,12 @@ export async function testGmail(user: string, pass: string) {
   await withImap(user, pass, (cmd) => cmd("EXAMINE INBOX"));
 }
 
+/** The folder name at the end of an IMAP LIST line, with or without quotes. */
+function mailboxName(line: string): string | null {
+  const quoted = /"((?:[^"\\]|\\.)*)"$/.exec(line)?.[1];
+  return quoted?.replace(/\\(.)/g, "$1") ?? / (\S+)$/.exec(line)?.[1] ?? null;
+}
+
 export type MailItem = {
   direction: "in" | "out";
   /** The guest's address, whichever way the email went. */
@@ -160,6 +167,8 @@ export type MailItem = {
   at: string;
   seen: boolean;
   attachments: string[];
+  /** Too large to read completely: more text or files may be in Gmail. */
+  partial: boolean;
 };
 
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
@@ -169,7 +178,7 @@ function imapDate(d: Date) {
 }
 
 const HEADERS =
-  "MESSAGE-ID FROM TO LIST-UNSUBSCRIBE LIST-ID PRECEDENCE AUTO-SUBMITTED FEEDBACK-ID X-AUTOREPLY";
+  "MESSAGE-ID FROM TO SUBJECT LIST-UNSUBSCRIBE LIST-ID PRECEDENCE AUTO-SUBMITTED FEEDBACK-ID X-AUTOREPLY";
 
 /** Same email, same id, whether it was sent from here or from the Gmail app. */
 export function emailExternalId(messageId: string | null | undefined, fallback: string) {
@@ -219,7 +228,10 @@ export async function fetchGmail(
           (h.headers ?? []).map((x) => [x.key.toLowerCase(), x.value]),
         );
         const from = (h.from?.address ?? "").toLowerCase();
-        if (direction === "in" && (!from || from === me || isAutomated(from, headers))) continue;
+        if (direction === "in") {
+          if (!from || from === me) continue;
+          if (isAutomated(from, headers) && !isTravelNotice(from, h.subject)) continue;
+        }
         wanted.push({
           uid,
           id: emailExternalId(h.messageId, `${direction}:${validity}:${uid}`),
@@ -258,10 +270,8 @@ export async function fetchGmail(
           // A wrong clock on the sender's side must not pin a chat to the top.
           at: new Date(Math.min(at.getTime(), Date.now())).toISOString(),
           seen: w.seen,
-          attachments: (mail.attachments ?? [])
-            .filter((a) => a.filename && a.disposition !== "inline")
-            .map((a) => a.filename!.slice(0, 150))
-            .slice(0, 10),
+          attachments: files(mail.attachments).map((a) => a.filename!.slice(0, 150)),
+          partial: r.literals[0]!.length >= MAX_BYTES,
         });
       }
     };
@@ -269,10 +279,51 @@ export async function fetchGmail(
     await readBox("INBOX", "in");
     // The Sent folder has a different name in every language.
     const sent = (await cmd('LIST "" "*"')).find((r) => /\\Sent\b/i.test(r.text));
-    const sentName = sent && /"((?:[^"\\]|\\.)*)"$/.exec(sent.text)?.[1]?.replace(/\\(.)/g, "$1");
+    const sentName = sent && mailboxName(sent.text);
     if (sentName) await readBox(sentName, "out");
 
     return items;
+  });
+}
+
+/** Files a person attached. Logos inside signatures are left out. */
+function files(attachments: Attachment[] | undefined) {
+  return (attachments ?? [])
+    .filter((a) => a.filename && !(a.disposition === "inline" && a.related))
+    .slice(0, 10);
+}
+
+/** Downloads one file of an email, by its place in the list we saved. */
+export async function fetchGmailFile(
+  user: string,
+  pass: string,
+  messageId: string,
+  index: number,
+): Promise<InboxFile> {
+  if (!/^<[\x21-\x7e]{1,300}>$/.test(messageId)) throw new Error("Open this file in Gmail.");
+  return withImap(user, pass, async (cmd) => {
+    const boxes = (await cmd('LIST "" "*"')).filter((r) => /\\(All|Sent)\b/i.test(r.text));
+    const names = boxes.map((r) => mailboxName(r.text)).filter((n): n is string => Boolean(n));
+    for (const box of ["INBOX", ...names]) {
+      await cmd(`EXAMINE ${quote(box)}`);
+      const found = await cmd(`UID SEARCH HEADER Message-ID ${quote(messageId)}`);
+      const uid = /\* SEARCH (\d+)/.exec(found.map((r) => r.text).join("\n"))?.[1];
+      if (!uid) continue;
+      const size = /RFC822\.SIZE (\d+)/.exec(
+        (await cmd(`UID FETCH ${uid} (UID RFC822.SIZE)`)).map((r) => r.text).join("\n"),
+      )?.[1];
+      if (Number(size) > 30_000_000) throw new Error("This email is too large. Open it in Gmail.");
+      const raw = (await cmd(`UID FETCH ${uid} (UID BODY.PEEK[])`)).find((r) => r.literals.length);
+      if (!raw) break;
+      const mail = await PostalMime.parse(raw.literals[0]!, { attachmentEncoding: "arraybuffer" });
+      const file = files(mail.attachments)[index];
+      if (!file) break;
+      const data = Buffer.from(file.content as ArrayBuffer);
+      if (data.length > MAX_FILE_BYTES)
+        throw new Error("This file is too large to open here. Open it in Gmail.");
+      return { name: file.filename!, type: file.mimeType, data: data.toString("base64") };
+    }
+    throw new Error("This file is no longer in Gmail.");
   });
 }
 
@@ -294,6 +345,30 @@ const header = (s: string) => {
   words.push(part);
   return words.map((w) => `=?UTF-8?B?${b64(w)}?=`).join("\r\n ");
 };
+function mimeBody(text: string, file?: InboxFile | null): string[] {
+  const wrap = (s: string) => s.match(/.{1,76}/g) ?? [];
+  const body = [
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    ...wrap(b64(text.replace(/\r?\n/g, "\r\n"))),
+  ];
+  if (!file) return body;
+  const mark = `tt24-${crypto.randomUUID()}`;
+  return [
+    `Content-Type: multipart/mixed; boundary="${mark}"`,
+    "",
+    `--${mark}`,
+    ...body,
+    `--${mark}`,
+    `Content-Type: ${file.type}`,
+    "Content-Transfer-Encoding: base64",
+    `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(file.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`,
+    "",
+    ...wrap(file.data),
+    `--${mark}--`,
+  ];
+}
 const isAddress = (s: string) => /^[^\s<>"(),:;[\]\\@]+@[^\s<>"(),:;[\]\\@]+$/.test(s);
 
 export async function sendGmail(
@@ -306,6 +381,7 @@ export async function sendGmail(
     text: string;
     replyToId?: string | null;
     references?: string | null;
+    file?: InboxFile | null;
   },
 ): Promise<string> {
   if (!isAddress(mail.to) || !isAddress(user)) throw new Error("This email address is not valid.");
@@ -319,10 +395,7 @@ export async function sendGmail(
     ...thread,
     `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
     "MIME-Version: 1.0",
-    'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    ...(b64(mail.text.replace(/\r?\n/g, "\r\n")).match(/.{1,76}/g) ?? []),
+    ...mimeBody(mail.text, mail.file),
   ].join("\r\n");
 
   const c = await Conn.open(SMTP);

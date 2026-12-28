@@ -113,9 +113,9 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: "/admin/leads",
-        label: "Leads and chats",
+        label: "Leads",
         icon: MessagesSquare,
-        desc: "WhatsApp and AI enquiries",
+        desc: "Guests who asked about a tour",
         perm: "bookings.view",
       },
       {

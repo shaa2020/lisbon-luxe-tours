@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { inboxConnections } from "@/lib/inbox.functions";
 import { Mail, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/messages")({
@@ -69,6 +71,13 @@ function MessagesInbox() {
     qc.invalidateQueries({ queryKey: ["admin-messages"] });
     qc.invalidateQueries({ queryKey: ["admin-count", "contact_messages"] });
   };
+
+  const getConnections = useServerFn(inboxConnections);
+  const { data: connections } = useQuery({
+    queryKey: ["inbox-connections"],
+    queryFn: () => getConnections({}),
+  });
+  const gmail = connections?.gmail;
 
   const mailto = (m: Message) => {
     const subject = m.subject ? `Re: ${m.subject}` : "Re: your message to TukTuk24";
@@ -148,7 +157,11 @@ function MessagesInbox() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={mailto(m)}
+                  href={
+                    gmail
+                      ? `/admin/inbox?to=${encodeURIComponent(m.email)}&subject=${encodeURIComponent(m.subject ? `Re: ${m.subject}` : "Your message to TukTuk24")}`
+                      : mailto(m)
+                  }
                   className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-3 py-2 text-sm font-semibold hover:bg-primary/90"
                 >
                   <Mail className="w-4 h-4" />

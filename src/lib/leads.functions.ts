@@ -38,33 +38,3 @@ export const updateLeadStatus = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
-
-export const listConversations = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertPermission(context, "messages.view");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
-      .from("conversations")
-      .select("*")
-      .order("last_message_at", { ascending: false, nullsFirst: false })
-      .limit(100);
-    if (error) throw new Error(error.message);
-    return data ?? [];
-  });
-
-export const getConversationThread = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ context, data }) => {
-    await assertPermission(context, "messages.view");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin
-      .from("conversation_messages")
-      .select("id, sender, body, message_type, sent_at")
-      .eq("conversation_id", data.id)
-      .order("sent_at", { ascending: true })
-      .limit(300);
-    if (error) throw new Error(error.message);
-    return rows ?? [];
-  });

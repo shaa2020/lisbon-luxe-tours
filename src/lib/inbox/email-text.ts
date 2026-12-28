@@ -62,6 +62,20 @@ export function isAutomated(from: string, headers: Record<string, string | undef
   );
 }
 
+/** Travel sites that send bookings and guest questions from automatic addresses. */
+const TRAVEL_SITE =
+  /@([a-z0-9-]+\.)*(getyourguide|viator|tripadvisor|booking|airbnb|expedia|klook|civitatis|headout|tiqets)\.[a-z.]{2,6}$/i;
+const ABOUT_BOOKING =
+  /book|reserv|cancel|amend|message|question|enquir|inquir|request|mensagem|pergunta|pedido/i;
+
+/** A booking or guest question from a travel site, not its newsletter. */
+export function isTravelNotice(from: string, subject: string | null | undefined): boolean {
+  return TRAVEL_SITE.test(from) && ABOUT_BOOKING.test(subject ?? "");
+}
+
+/** Nobody reads replies sent to these addresses. */
+export const isNoReply = (address: string) => ROBOT.test(address);
+
 export function replySubject(subject: string | null | undefined): string {
   const s = (subject ?? "").trim();
   if (!s) return "Your message to TukTuk24";

@@ -1,10 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertPermission } from "./roles";
+import { assertPermission, getCallerRole } from "./roles";
+import { roleCan } from "./permissions";
+import { isNoReply } from "./inbox/email-text";
+import { MAX_FILE_BYTES, SENDABLE, type InboxFile } from "./inbox/files";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 const idSchema = z.object({ id: z.string().uuid() });
+
+const fileSchema = z
+  .object({
+    name: z.string().trim().min(1).max(150),
+    type: z.enum(SENDABLE),
+    data: z
+      .string()
+      .max(Math.ceil(MAX_FILE_BYTES / 3) * 4, "This file is too large. The limit is 3 MB.")
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  })
+  .nullable()
+  .default(null);
+
+const emailOf = (claims: unknown) =>
+  String((claims as { email?: string }).email ?? "").slice(0, 200) || null;
 
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -19,6 +37,10 @@ export type InboxChat = {
   at: string | null;
   preview: string;
   lastFromUs: boolean;
+  /** Email of the teammate looking after this guest. */
+  assignee: string | null;
+  /** Replies to this address are never read. */
+  noReply: boolean;
 };
 
 export type InboxMessage = {
@@ -29,6 +51,12 @@ export type InboxMessage = {
   at: string;
   by: string | null;
   attachments: string[];
+  /** The files above can be opened here. */
+  canOpen: boolean;
+  /** Part of this email is only in Gmail. */
+  partial: boolean;
+  /** Written for the team; the guest never sees it. */
+  note: boolean;
   failed: string | null;
 };
 
@@ -49,9 +77,10 @@ export const listInbox = createServerFn({ method: "GET" })
     const { data, error } = await sb
       .from("conversations")
       .select(
-        "id, channel, phone, display_name, status, last_message_at, conversation_messages(sender, body, metadata, sent_at)",
+        "id, channel, phone, display_name, status, handled_by, last_message_at, conversation_messages(sender, body, metadata, sent_at)",
       )
       .in("channel", ["email", "whatsapp"])
+      .neq("conversation_messages.message_type", "note")
       .order("last_message_at", { ascending: false, nullsFirst: false })
       .order("sent_at", { referencedTable: "conversation_messages", ascending: false })
       .limit(1, { referencedTable: "conversation_messages" })
@@ -59,7 +88,8 @@ export const listInbox = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return (data ?? []).map((c) => {
       const last = c.conversation_messages[0];
-      const subject = (last?.metadata as { subject?: string } | null)?.subject;
+      const meta = last?.metadata as { subject?: string; attachments?: string[] } | null;
+      const file = meta?.attachments?.[0];
       return {
         id: c.id,
         channel: c.channel as InboxChat["channel"],
@@ -67,8 +97,10 @@ export const listInbox = createServerFn({ method: "GET" })
         name: c.display_name || c.phone,
         status: c.status === "new" || c.status === "done" ? c.status : "open",
         at: c.last_message_at,
-        preview: (last?.body || subject || "").replace(/\s+/g, " ").slice(0, 140),
+        preview: (last?.body || file || meta?.subject || "").replace(/\s+/g, " ").slice(0, 140),
         lastFromUs: Boolean(last && last.sender !== "customer"),
+        assignee: c.handled_by.includes("@") ? c.handled_by : null,
+        noReply: c.channel === "email" && isNoReply(c.phone),
       };
     });
   });
@@ -81,21 +113,27 @@ export const readInboxChat = createServerFn({ method: "GET" })
     const sb = await admin();
     const { data: rows, error } = await sb
       .from("conversation_messages")
-      .select("id, sender, body, sent_at, metadata")
+      .select("id, sender, body, sent_at, message_type, metadata")
       .eq("conversation_id", data.id)
       .order("sent_at", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
+    const { whatsAppMedia } = await import("./inbox/whatsapp.server");
     const messages = (rows ?? []).reverse().map((m): InboxMessage => {
       const meta = (m.metadata ?? {}) as Record<string, any>;
+      const media = whatsAppMedia(meta["wa"]);
       return {
         id: m.id,
         fromGuest: m.sender === "customer",
-        text: m.body ?? "",
+        // The file itself is listed below, so "[Photo]" is not needed here.
+        text: media ? (m.body ?? "").replace(/^\[[^\]]*\]\s*/, "") : (m.body ?? ""),
         subject: meta["subject"] ?? null,
         at: m.sent_at,
         by: meta["by"] ?? null,
-        attachments: meta["attachments"] ?? [],
+        attachments: media ? [media.name] : (meta["attachments"] ?? []),
+        canOpen: Boolean(media || meta["message_id"]),
+        partial: Boolean(meta["partial"]),
+        note: m.message_type === "note",
         failed: meta["failed"] ?? null,
       };
     });
@@ -122,6 +160,163 @@ export const setInboxStatus = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+/** Shows the team who looks after a guest. `mine: false` frees the chat again. */
+export const assignInboxChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.extend({ mine: z.boolean() }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "messages.view");
+    const { error } = await (
+      await admin()
+    )
+      .from("conversations")
+      .update({ handled_by: (data.mine && emailOf(context.claims)) || "human" })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** A note for the team. It is never sent to the guest. */
+export const addInboxNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    idSchema.extend({ text: z.string().trim().min(1).max(4000) }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "messages.view");
+    const { error } = await (await admin()).from("conversation_messages").insert({
+      conversation_id: data.id,
+      sender: "system",
+      body: data.text,
+      message_type: "note",
+      metadata: { by: emailOf(context.claims) },
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** This guest's bookings, found by email address or phone number. */
+export const inboxGuestBookings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "messages.view");
+    if (!roleCan(await getCallerRole(context), "bookings.view")) return [];
+    const sb = await admin();
+    const { data: chat } = await sb
+      .from("conversations")
+      .select("phone, channel")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (!chat) return [];
+    const { data: rows, error } = await sb
+      .from("bookings")
+      .select(
+        "id, booking_reference, customer_name, email, phone, tour_title, travel_date, travel_time, guests, status, payment_status, pickup_type, pickup_place_name, pickup_address, pickup_latitude, pickup_longitude, meetup_point_name, meetup_point_address",
+      )
+      .neq("status", "archived")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    if (error) throw new Error(error.message);
+    // Phone numbers are typed in many ways; the last nine digits are the same in all.
+    const tail = (p: string | null) => {
+      const d = (p ?? "").replace(/\D/g, "");
+      return d.length >= 9 ? d.slice(-9) : null;
+    };
+    const phone = chat.channel === "whatsapp" ? tail(chat.phone) : null;
+    return (rows ?? [])
+      .filter((b) =>
+        chat.channel === "email"
+          ? b.email?.trim().toLowerCase() === chat.phone
+          : phone !== null && tail(b.phone) === phone,
+      )
+      .slice(0, 5);
+  });
+
+/** Opens one file from an email or WhatsApp message. */
+export const openInboxFile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    idSchema.extend({ index: z.number().int().min(0).max(9) }).parse(d),
+  )
+  .handler(async ({ context, data }): Promise<InboxFile> => {
+    await assertPermission(context, "messages.view");
+    const { data: row } = await (await admin())
+      .from("conversation_messages")
+      .select("metadata")
+      .eq("id", data.id)
+      .maybeSingle();
+    const meta = (row?.metadata ?? {}) as Record<string, any>;
+    const { inboxKeys } = await import("./inbox/store.server");
+    const keys = await inboxKeys();
+    const { fetchWhatsAppFile, whatsAppMedia } = await import("./inbox/whatsapp.server");
+    const media = whatsAppMedia(meta["wa"]);
+    if (media) {
+      if (!keys.whatsapp) throw new Error("Connect WhatsApp first.");
+      return fetchWhatsAppFile(keys.whatsapp, media);
+    }
+    if (!keys.gmail) throw new Error("Connect Gmail first.");
+    const { fetchGmailFile } = await import("./inbox/gmail.server");
+    return fetchGmailFile(
+      keys.gmail.address,
+      keys.gmail.password,
+      String(meta["message_id"] ?? ""),
+      data.index,
+    );
+  });
+
+/** Starts a conversation by email. */
+export const sendNewEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        to: z.string().trim().toLowerCase().email().max(200),
+        subject: z.string().trim().min(1).max(200),
+        text: z.string().trim().min(1).max(4000),
+        file: fileSchema,
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "messages.view");
+    const { inboxKeys, saveMessage } = await import("./inbox/store.server");
+    const { gmail } = await inboxKeys();
+    if (!gmail) throw new Error("Connect Gmail first.");
+    const { emailExternalId, sendGmail } = await import("./inbox/gmail.server");
+    const messageId = await sendGmail(gmail.address, gmail.password, {
+      fromName: "TukTuk24",
+      ...data,
+    });
+    try {
+      await saveMessage({
+        channel: "email",
+        address: data.to,
+        direction: "out",
+        start: true,
+        externalId: emailExternalId(messageId, messageId),
+        text: data.text,
+        at: new Date().toISOString(),
+        metadata: {
+          by: emailOf(context.claims),
+          subject: data.subject,
+          message_id: messageId,
+          attachments: data.file ? [data.file.name] : [],
+        },
+      });
+      const { data: chat } = await (await admin())
+        .from("conversations")
+        .select("id")
+        .eq("phone", data.to)
+        .eq("channel", "email")
+        .maybeSingle();
+      return { saved: true, id: chat?.id ?? null };
+    } catch (e) {
+      console.error("[inbox] email sent but not saved", e);
+      return { saved: false, id: null };
+    }
+  });
+
 /** Fetches new Gmail messages. A mail problem is returned, not thrown. */
 export const syncInbox = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -142,10 +337,12 @@ export const sendInboxReply = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     idSchema
       .extend({
-        text: z.string().trim().min(1).max(4000),
-        /** The newest message on the sender's screen. */
+        text: z.string().trim().max(4000),
+        file: fileSchema,
+        /** The newest message on the sender's screen, notes not counted. */
         lastSeenId: z.string().uuid().nullable(),
       })
+      .refine((v) => v.text || v.file, "Write a message or add a file.")
       .parse(d),
   )
   .handler(async ({ context, data }) => {
@@ -159,6 +356,7 @@ export const sendInboxReply = createServerFn({ method: "POST" })
         .from("conversation_messages")
         .select("id, sender, sent_at, metadata")
         .eq("conversation_id", data.id)
+        .neq("message_type", "note")
         .order("sent_at", { ascending: false })
         .limit(50),
       inboxKeys(),
@@ -171,32 +369,43 @@ export const sendInboxReply = createServerFn({ method: "POST" })
       throw new Error("A teammate just replied to this guest. Read their reply before sending.");
 
     const guest = recent?.find((m) => m.sender === "customer");
-    const by = String((context.claims as { email?: string }).email ?? "").slice(0, 200) || null;
+    const by = emailOf(context.claims);
+    const attachments = data.file ? [data.file.name] : [];
+    if (data.file && chat.channel === "whatsapp" && data.text.length > 1024)
+      throw new Error(
+        "With a file, WhatsApp allows up to 1,024 letters. Send the text separately.",
+      );
     let externalId: string | null;
-    let metadata: Record<string, unknown> = { by };
+    let metadata: Record<string, unknown> = { by, attachments };
 
     if (chat.channel === "email") {
       if (!keys.gmail) throw new Error("Connect Gmail first.");
+      if (isNoReply(chat.phone))
+        throw new Error("Nobody reads replies to this address. Answer on the travel site.");
       const { emailExternalId, sendGmail } = await import("./inbox/gmail.server");
       const { replySubject } = await import("./inbox/email-text");
-      const meta = (guest?.metadata ?? {}) as Record<string, string | null>;
+      const meta = ((guest ?? newest)?.metadata ?? {}) as Record<string, string | null>;
       const subject = replySubject(meta["subject"]);
       const messageId = await sendGmail(keys.gmail.address, keys.gmail.password, {
         fromName: "TukTuk24",
         to: chat.phone,
         subject,
         text: data.text,
+        file: data.file,
         replyToId: meta["message_id"],
         references: meta["references"],
       });
       externalId = emailExternalId(messageId, messageId);
-      metadata = { by, subject, message_id: messageId };
+      metadata = { by, attachments, subject, message_id: messageId };
     } else {
       if (!keys.whatsapp) throw new Error("Connect WhatsApp first.");
-      const { sendWhatsApp, WINDOW_CLOSED } = await import("./inbox/whatsapp.server");
+      const { sendWhatsApp, sendWhatsAppFile, WINDOW_CLOSED } =
+        await import("./inbox/whatsapp.server");
       if (!guest || Date.now() - Date.parse(guest.sent_at) > WINDOW_MS)
         throw new Error(WINDOW_CLOSED);
-      externalId = await sendWhatsApp(keys.whatsapp, chat.phone, data.text);
+      externalId = data.file
+        ? await sendWhatsAppFile(keys.whatsapp, chat.phone, data.file, data.text.slice(0, 1024))
+        : await sendWhatsApp(keys.whatsapp, chat.phone, data.text);
     }
 
     try {

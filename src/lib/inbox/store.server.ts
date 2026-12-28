@@ -35,6 +35,8 @@ export type Incoming = {
   /** Already read in Gmail: do not mark it as new. */
   seen?: boolean;
   metadata?: Record<string, unknown>;
+  /** The team starts this conversation. */
+  start?: boolean;
   customerId?: () => Promise<string | null>;
 };
 
@@ -53,7 +55,7 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
   if (error) throw new Error(error.message);
   if (!chat) {
     // Emails the team wrote to strangers are not guest conversations.
-    if (m.direction === "out") return false;
+    if (m.direction === "out" && !m.start) return false;
     const created = await sb
       .from("conversations")
       .insert({
@@ -157,6 +159,7 @@ export async function syncGmail(force = false): Promise<number> {
           message_id: m.messageId,
           references: m.references,
           attachments: m.attachments,
+          partial: m.partial,
         },
       });
       if (isNew && m.direction === "in") added++;

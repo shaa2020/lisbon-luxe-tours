@@ -14,7 +14,14 @@ const SOURCES = [
   { id: "website", label: "Website" },
 ] as const;
 
-export function BookingCreateDialog() {
+type Prefill = {
+  customer_name?: string;
+  email?: string;
+  phone?: string;
+  source?: "whatsapp" | "email";
+};
+
+export function BookingCreateDialog({ prefill, quiet }: { prefill?: Prefill; quiet?: boolean }) {
   const qc = useQueryClient();
   const create = useServerFn(adminCreateBooking);
   const [open, setOpen] = useState(false);
@@ -36,6 +43,7 @@ export function BookingCreateDialog() {
     sendConfirmation: true,
     requestPayment: false,
     depositPercent: 20,
+    ...prefill,
   });
 
   const totalEurNum = f.total === "" ? 0 : Math.max(0, Number(f.total));
@@ -102,7 +110,11 @@ export function BookingCreateDialog() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+        className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg text-sm ${
+          quiet
+            ? "border border-border bg-card px-3 font-medium hover:bg-accent"
+            : "bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90"
+        }`}
       >
         <Plus className="w-4 h-4" /> New booking
       </button>
