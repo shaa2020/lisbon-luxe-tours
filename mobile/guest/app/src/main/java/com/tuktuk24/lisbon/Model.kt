@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 data class Stop(val time: String, val title: String, val detail: String)
 
 /** One duration a guest can choose, with its own price. */
-data class TourOption(val id: String, val label: String, val price: Double, val salePrice: Double?) {
+data class TourOption(val id: String, val label: String, val minutes: Int, val price: Double, val salePrice: Double?) {
     val current get() = salePrice ?: price
 }
 
@@ -36,6 +36,10 @@ data class Tour(
 ) {
     /** The name before the dash; the rest repeats the duration. */
     val shortTitle get() = title.substringBefore(" – ").trim()
+    val length: String
+        get() = if (options.isEmpty()) duration
+        else listOf(options.minBy { it.minutes }.label, options.maxBy { it.minutes }.label).distinct()
+            .joinToString(" to ").replace(Regex("^(\\S+) (\\w+) to (\\S+ \\2)$"), "$1 to $3")
     val fromPrice get() = options.minOfOrNull { it.current } ?: salePrice ?: price
     val oldPrice: Double?
         get() = if (options.isEmpty()) price.takeIf { salePrice != null }
@@ -86,6 +90,9 @@ fun isTooSoon(date: LocalDate, time: String, hours: Int, now: LocalDateTime = Lo
 
 fun euros(cents: Int): String =
     if (cents % 100 == 0) "€${cents / 100}" else "€%d.%02d".format(cents / 100, cents % 100)
+
+/** Names are typed by hand in the admin panel: "Museum , Alfama" reads better as "Museum, Alfama". */
+fun tidy(text: String) = text.replace(Regex("\\s*,\\s*"), ", ").trim()
 
 fun euros(value: Double) = euros((value * 100).roundToInt())
 
@@ -139,7 +146,7 @@ private fun sale(price: Double, sale: Double?) = sale?.takeIf { it > 0 && it < p
 fun parseCatalog(o: JSONObject): Catalog {
     val options = o.optJSONArray("options").objects().groupBy({ it.text("tour_id") }) {
         val price = it.numberOrNull("price") ?: 0.0
-        TourOption(it.text("id"), it.text("duration_label"), price, sale(price, it.numberOrNull("sale_price")))
+        TourOption(it.text("id"), it.text("duration_label"), it.optInt("duration_minutes"), price, sale(price, it.numberOrNull("sale_price")))
     }
     val tours = o.optJSONArray("tours").objects().map {
         val price = it.numberOrNull("price_from") ?: 0.0

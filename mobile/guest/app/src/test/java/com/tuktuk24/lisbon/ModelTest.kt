@@ -25,6 +25,17 @@ class ModelTest {
         assertTrue(isTooSoon(LocalDate.of(2027, 1, 6), "09:00", 24, now))
     }
 
+    @Test fun lengthsAreShort() {
+        fun tour(vararg o: Pair<String, Int>) = Tour(
+            "1", "a", "A – B", "", "9 h", 1.0, null, true, "", "", "", emptyList(), emptyList(), emptyList(), emptyList(),
+            o.map { TourOption(it.first, it.first, it.second, 10.0, null) },
+        ).length
+        assertEquals("9 h", tour())
+        assertEquals("1.5 to 2 Hours", tour("2 Hours" to 120, "1.5 Hours" to 90))
+        assertEquals("90 minutes to 2 Hours", tour("90 minutes" to 90, "2 Hours" to 120))
+        assertEquals("2 Hours", tour("2 Hours" to 120))
+    }
+
     @Test fun textIsEasyToRead() {
         assertEquals("€70", euros(7000))
         assertEquals("€39.50", euros(3950))

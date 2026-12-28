@@ -51,11 +51,32 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release")
         }
+        // The store build, but talking to a stand-in site: for trying a full booking.
+        create("trial") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("String", "SITE", "\"${project.findProperty("testSite") ?: "http://10.0.2.2:8080"}\"")
+            (project.findProperty("testCatalog") as String?)?.let { buildConfigField("String", "CATALOG", "\"$it\"") }
+            (project.findProperty("testKey") as String?)?.let { buildConfigField("String", "CATALOG_KEY", "\"$it\"") }
+        }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { t ->
+            t.maxHeapSize = "3g"
+            t.setForkEvery(1)
+            t.maxParallelForks = 3
+            t.systemProperty("robolectric.logging", "stdout")
+            t.testLogging.showStandardStreams = true
+            t.systemProperty("shots", (project.findProperty("shots") as String?).orEmpty())
+            t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+        }
     }
     androidResources { localeFilters += "en" }
     compileOptions {
@@ -79,4 +100,9 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-compose:3.3.0")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
     testImplementation("junit:junit:4.13.2")
+    // Draws the screens on a computer, for checks and for the Play Store pictures.
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(platform("androidx.compose:compose-bom:2025.11.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

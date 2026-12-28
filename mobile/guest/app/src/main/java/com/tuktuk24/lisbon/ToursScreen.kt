@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.sp
 private val filters = listOf<Pair<String, (Tour) -> Boolean>>(
     "All" to { true },
     "Lisbon" to { !outside(it) && it.perPerson },
-    "Sintra and coast" to { outside(it) },
+    "Day trips" to { outside(it) },
     "Airport" to { !it.perPerson },
 )
 
@@ -95,7 +95,7 @@ fun ToursScreen(model: AppModel, open: (String) -> Unit) {
                             Modifier.padding(top = 4.dp, bottom = 12.dp), Muted,
                         )
                         @OptIn(ExperimentalLayoutApi::class)
-                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (filters.map { it.first } + "Saved").forEach { Chip(it, filter == it) { filter = it } }
                         }
                     }
@@ -142,8 +142,7 @@ private fun TourCard(t: Tour, saved: Boolean, onSave: () -> Unit, onClick: () ->
 private fun Duration(t: Tour, modifier: Modifier = Modifier) = Row(modifier, verticalAlignment = Alignment.CenterVertically) {
     Icon(Icons.Outlined.Schedule, null, Modifier.size(18.dp), Muted)
     Text(
-        if (t.options.size > 1) "${t.options.first().label} to ${t.options.last().label}" else t.options.firstOrNull()?.label ?: t.duration,
-        Modifier.padding(start = 6.dp), Muted, fontSize = 14.sp,
+        t.length, Modifier.padding(start = 6.dp), Muted, fontSize = 14.sp,
     )
 }
 
@@ -151,7 +150,7 @@ private fun Duration(t: Tour, modifier: Modifier = Modifier) = Row(modifier, ver
 private fun Price(t: Tour) = Row(verticalAlignment = Alignment.Bottom) {
     if (t.options.size > 1) Text("from ", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 2.dp))
     t.oldPrice?.let {
-        Text(euros(it) + " ", Modifier.padding(bottom = 2.dp), Muted, fontSize = 14.sp, textDecoration = TextDecoration.LineThrough)
+        Text(euros(it), Modifier.padding(bottom = 2.dp, end = 6.dp), Muted, fontSize = 14.sp, textDecoration = TextDecoration.LineThrough)
     }
     Text(euros(t.fromPrice), style = MaterialTheme.typography.titleLarge)
     Text(if (t.perPerson) " / person" else " / car", Modifier.padding(bottom = 2.dp), Muted, fontSize = 13.sp)

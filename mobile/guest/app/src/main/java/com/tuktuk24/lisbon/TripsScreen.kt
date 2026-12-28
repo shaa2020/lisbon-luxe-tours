@@ -91,7 +91,7 @@ private fun TripCard(t: Trip, model: AppModel, onRemove: () -> Unit) {
                 Text(t.title.substringBefore(" – "), Modifier.padding(top = 4.dp, bottom = 8.dp), style = MaterialTheme.typography.titleLarge)
                 Text(showDate(t.date) + (t.time?.let { " at ${showTime(it)}" } ?: ""), fontWeight = FontWeight.SemiBold)
                 Text("${t.guests} ${if (t.guests == 1) "guest" else "guests"} · ${euros(t.totalCents)}", color = Muted)
-                if (t.pickup.isNotBlank()) Text("Meet at: ${t.pickup}", Modifier.padding(top = 8.dp))
+                if (t.pickup.isNotBlank()) Text("Meet at: ${tidy(t.pickup)}", Modifier.padding(top = 8.dp))
                 if (t.pickupAddress.isNotBlank() && t.pickupAddress != t.pickup) Text(t.pickupAddress, color = Muted)
                 Text("Reference: ${t.reference}", Modifier.padding(top = 8.dp), Muted)
                 if (!t.paid && !t.cancelled && t.payment != "request" && t.payUrl != null) {

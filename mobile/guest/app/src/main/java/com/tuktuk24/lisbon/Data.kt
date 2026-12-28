@@ -53,7 +53,7 @@ class Data(context: Context) {
         val parts = mapOf(
             "tours" to "tours?published=eq.true&order=sort_order&select=id,slug,title,category,duration,price_from,sale_price," +
                 "per_person_pricing,image_url,tagline,description,highlights,itinerary,included,not_included",
-            "options" to "tour_options?is_active=eq.true&order=sort_order&select=id,tour_id,duration_label,price,sale_price",
+            "options" to "tour_options?is_active=eq.true&order=sort_order&select=id,tour_id,duration_label,duration_minutes,price,sale_price",
             "points" to "meetup_points?active=eq.true&order=sort_order&select=id,name,address,map_url",
             "faqs" to "faqs?active=eq.true&order=sort_order&select=question,answer",
             "settings" to "site_settings?select=contact_phone,whatsapp_phone,contact_email,hotel_pickup_fee_cents," +

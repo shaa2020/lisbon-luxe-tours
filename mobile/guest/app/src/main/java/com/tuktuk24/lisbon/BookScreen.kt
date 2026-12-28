@@ -106,8 +106,6 @@ fun BookScreen(model: AppModel, slug: String, back: () -> Unit, done: () -> Unit
         var slots by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
         var slotsError by remember { mutableStateOf<GuestError?>(null) }
         var retry by remember { mutableIntStateOf(0) }
-        var error by remember { mutableStateOf<String?>(null) }
-        var busy by remember { mutableStateOf(false) }
         val visit = rememberSaveable { UUID.randomUUID().toString().take(12) }
 
         val option = tour.options.firstOrNull { it.id == optionId }
@@ -131,7 +129,7 @@ fun BookScreen(model: AppModel, slug: String, back: () -> Unit, done: () -> Unit
         }
 
         fun pay() {
-            error = when {
+            val error = when {
                 date == null -> "Please choose a date."
                 time == null -> "Please choose a start time."
                 pickup == null -> "Please choose where we should meet you."
@@ -141,44 +139,41 @@ fun BookScreen(model: AppModel, slug: String, back: () -> Unit, done: () -> Unit
                 phone.count(Char::isDigit) < 8 -> "Please enter your WhatsApp number with the country code."
                 else -> null
             }
-            if (error != null || busy) return
-            busy = true
-            scope.launch {
-                try {
-                    val point = catalog.points.firstOrNull { it.id == pickup }
-                    val details = listOf(slug, optionId, date, time, guests, name, email, phone, deposit, promo?.code, pickup, hotel).joinToString("|")
-                    val res = model.data.book(JSONObject().apply {
-                        put("tour_slug", slug); put("tour_title", tour.title)
-                        put("customer_name", name.trim()); put("email", email.trim()); put("phone", phone.trim())
-                        put("travel_date", date); put("time", time); put("guests", guests)
-                        put("amount", q.totalCents); put("deposit_pct", if (deposit) 20 else 100)
-                        put("tour_option_id", optionId ?: JSONObject.NULL)
-                        put("discount_code", promo?.code ?: JSONObject.NULL)
-                        put("pickup", point == null); put("pickup_type", if (point == null) "hotel" else "meetup")
-                        put("meetup_point_id", point?.id ?: JSONObject.NULL)
-                        put("pickup_address", if (point == null) hotel.trim() else JSONObject.NULL)
-                        put("notes", "Booked in the Android app")
-                        // Same details give the same key, so a second tap never books twice.
-                        put("idempotency_key", "app_${visit}_${Integer.toHexString(details.hashCode())}")
-                    })
-                    model.data.keepContact(name.trim(), email.trim(), phone.trim())
-                    val url = res.textOrNull("url")
-                    model.keepTrip(
-                        Trip(
-                            id = res.text("booking_id"), sessionId = res.textOrNull("session_id"), email = email.trim(),
-                            tourSlug = slug, title = tour.title, date = date, time = time, guests = guests, totalCents = total,
-                            pickup = point?.name ?: hotel.trim(), pickupAddress = point?.address ?: hotel.trim(),
-                            payment = if (url == null) "request" else "pending", status = "new", payUrl = url,
-                        ),
-                    )
-                    done()
-                    if (url != null) context.openPage(url)
-                } catch (e: GuestError) {
-                    error = e.message
-                }
-                busy = false
+            model.bookingError = error
+            if (error != null) return
+            val point = catalog.points.firstOrNull { it.id == pickup }
+            val details = listOf(slug, optionId, date, time, guests, name, email, phone, deposit, promo?.code, pickup, hotel).joinToString("|")
+            val request = JSONObject().apply {
+                put("tour_slug", slug); put("tour_title", tour.title)
+                put("customer_name", name.trim()); put("email", email.trim()); put("phone", phone.trim())
+                put("travel_date", date); put("time", time); put("guests", guests)
+                put("amount", q.totalCents); put("deposit_pct", if (deposit) 20 else 100)
+                put("tour_option_id", optionId ?: JSONObject.NULL)
+                put("discount_code", promo?.code ?: JSONObject.NULL)
+                put("pickup", point == null); put("pickup_type", if (point == null) "hotel" else "meetup")
+                put("meetup_point_id", point?.id ?: JSONObject.NULL)
+                put("pickup_address", if (point == null) hotel.trim() else JSONObject.NULL)
+                put("notes", "Booked in the Android app")
+                // Same details give the same key, so a second tap never books twice.
+                put("idempotency_key", "app_${visit}_${Integer.toHexString(details.hashCode())}")
             }
+            model.book(
+                request,
+                Trip(
+                    id = "", sessionId = null, email = email.trim(), tourSlug = slug, title = tour.title, date = date, time = time,
+                    guests = guests, totalCents = total, pickup = point?.name ?: hotel.trim(),
+                    pickupAddress = point?.address ?: hotel.trim(), payment = "pending", status = "new", payUrl = null,
+                ),
+            )
         }
+
+        LaunchedEffect(model.booked) {
+            val trip = model.booked ?: return@LaunchedEffect
+            model.booked = null
+            done()
+            trip.payUrl?.let(context::openPage)
+        }
+        LaunchedEffect(date, time, pickup, hotel, name, email, phone) { model.bookingError = null }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Section(tour.shortTitle) {
@@ -220,7 +215,7 @@ fun BookScreen(model: AppModel, slug: String, back: () -> Unit, done: () -> Unit
                 }
             }
             Section("Where we meet") {
-                catalog.points.forEach { p -> Choice(pickup == p.id, p.name, p.address, "Free") { pickup = p.id } }
+                catalog.points.forEach { p -> Choice(pickup == p.id, tidy(p.name), p.address, "Free") { pickup = p.id } }
                 Choice(pickup == "hotel", "Pick me up at my hotel", "Pickup and drop-off in Lisbon", "+" + euros(s.pickupFeeCents)) { pickup = "hotel" }
                 if (pickup == "hotel") Field(hotel, { hotel = it }, "Hotel name or address", KeyboardType.Text, KeyboardCapitalization.Words)
             }
@@ -263,8 +258,8 @@ fun BookScreen(model: AppModel, slug: String, back: () -> Unit, done: () -> Unit
         }
         BottomBar {
             Column(Modifier.weight(1f)) {
-                error?.let { Text(it, Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Assertive }, DeepRed, fontWeight = FontWeight.SemiBold) }
-                MainButton("Pay ${euros(payNow)}", Modifier.fillMaxWidth(), busy, onClick = ::pay)
+                model.bookingError?.let { Text(it, Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Assertive }, DeepRed, fontWeight = FontWeight.SemiBold) }
+                MainButton("Pay ${euros(payNow)}", Modifier.fillMaxWidth(), model.booking, onClick = ::pay)
             }
         }
 
@@ -287,7 +282,7 @@ fun BookScreen(model: AppModel, slug: String, back: () -> Unit, done: () -> Unit
                     }, enabled = state.selectedDateMillis != null) { Text("Choose") }
                 },
                 dismissButton = { TextButton({ picking = false }) { Text("Cancel") } },
-            ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState()), showModeToggle = false) }
+            ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState()), title = null, headline = null, showModeToggle = false) }
         }
     }
 }

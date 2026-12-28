@@ -88,7 +88,12 @@ function PrivacyPage() {
               We keep booking records for as long as required by Portuguese tax and travel regulations (generally 10 years). Newsletter subscriptions are kept until you unsubscribe.
             </p>
 
-            <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">8. Changes</h2>
+            <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">8. Our Android app</h2>
+            <p className="text-body leading-relaxed">
+              This policy also covers the TukTuk24 app. When you book in the app, it sends us the same details as our website: your name, email, WhatsApp number, pickup place and tour. The app keeps your contact details, saved tours and trips on your phone so you don't have to type them again; removing the app deletes them from the phone. It has no ads and no tracking, and it doesn't use your location, contacts or photos.
+            </p>
+
+            <h2 className="font-display text-xl font-semibold text-ink mt-8 mb-3">9. Changes</h2>
             <p className="text-body leading-relaxed">
               We may update this policy from time to time. The latest version will always be published on this page.
             </p>
