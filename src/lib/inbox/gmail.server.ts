@@ -498,6 +498,8 @@ export async function sendGmail(
     replyToId?: string | null;
     references?: string | null;
     file?: InboxFile | null;
+    /** Written by the assistant: other robots must not answer it. */
+    automatic?: boolean;
   },
 ): Promise<string> {
   if (!isAddress(mail.to) || !isAddress(user)) throw new Error("This email address is not valid.");
@@ -512,6 +514,7 @@ export async function sendGmail(
     `Subject: ${header(mail.subject)}`,
     `Message-ID: ${messageId}`,
     ...thread,
+    ...(mail.automatic ? ["Auto-Submitted: auto-replied"] : []),
     `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
     "MIME-Version: 1.0",
     ...mimeBody(mail.text, mail.file),

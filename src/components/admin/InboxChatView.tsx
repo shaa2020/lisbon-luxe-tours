@@ -201,6 +201,11 @@ export function InboxChatView({
     requestAnimationFrame(() => box.current?.focus());
   };
 
+  const applyDraft = (t: string) => {
+    setDraft(t);
+    write("reply");
+  };
+
   const wa = chat.channel === "whatsapp";
   const mails = messages.filter((m) => !m.note);
   const lastMail = mails.filter((m) => m.fromGuest).at(-1) ?? mails.at(-1);
@@ -409,6 +414,7 @@ export function InboxChatView({
                 last={last}
                 from={m.fromGuest ? chat.name : (m.by ?? "You, from Gmail")}
                 subject={subject && subject !== earlier ? subject : null}
+                onUse={applyDraft}
               />
             );
           }
@@ -419,7 +425,7 @@ export function InboxChatView({
                   {dayName(m.at)}
                 </p>
               )}
-              <Bubble m={m} />
+              <Bubble m={m} onUse={applyDraft} />
             </div>
           );
         })}
@@ -654,11 +660,13 @@ function Email({
   last,
   from,
   subject,
+  onUse,
 }: {
   m: InboxMessage;
   last: boolean;
   from: string;
   subject: string | null;
+  onUse: (text: string) => void;
 }) {
   const [open, setOpen] = useState<boolean | null>(null);
   const shown = open ?? (last || m.note);
@@ -688,7 +696,11 @@ function Email({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">
-            {m.note ? `Team note · ${m.by?.split("@")[0] ?? "Team"}` : from}
+            {m.draft
+              ? "Answer ready, not sent"
+              : m.note
+                ? `Team note · ${m.by?.split("@")[0] ?? "Team"}`
+                : from}
           </span>
           <span className="block truncate text-xs text-muted-foreground">
             {shown ? `${dayName(m.at)}, ${clock(m.at)}` : m.text || m.attachments[0]}
@@ -711,6 +723,7 @@ function Email({
               </p>
             )}
             <Content m={m} />
+            {m.draft && <UseDraft onUse={() => onUse(m.text)} />}
           </div>
         </div>
       )}
@@ -743,7 +756,15 @@ function Content({ m }: { m: InboxMessage }) {
   );
 }
 
-function Bubble({ m }: { m: InboxMessage }) {
+function UseDraft({ onUse }: { onUse: () => void }) {
+  return (
+    <button type="button" className={`${ghost} mt-3 text-foreground`} onClick={onUse}>
+      <Reply className="h-4 w-4" /> Use this reply
+    </button>
+  );
+}
+
+function Bubble({ m, onUse }: { m: InboxMessage; onUse: (text: string) => void }) {
   return (
     <div className={`mb-3 flex min-w-0 flex-col ${m.fromGuest ? "items-start" : "items-end"}`}>
       <div
@@ -755,8 +776,13 @@ function Bubble({ m }: { m: InboxMessage }) {
               : "bg-[var(--admin-nav)] text-white"
         }`}
       >
-        {m.note && <p className="mb-1 text-xs font-semibold">Team note</p>}
+        {m.note && (
+          <p className="mb-1 text-xs font-semibold">
+            {m.draft ? "Answer ready, not sent" : "Team note"}
+          </p>
+        )}
         <Content m={m} />
+        {m.draft && <UseDraft onUse={() => onUse(m.text)} />}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         {clock(m.at)}

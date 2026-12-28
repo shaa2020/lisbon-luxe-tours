@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Check, Inbox, PenLine, RefreshCw, Search, Settings2 } from "lucide-react";
+import { Check, Inbox, PenLine, RefreshCw, Search, Settings2, Sparkles } from "lucide-react";
 import { AdminPageHeader, AdminShell } from "@/components/admin/AdminShell";
+import { InboxAssistant } from "@/components/admin/InboxAssistant";
 import { InboxChatView } from "@/components/admin/InboxChatView";
 import { InboxCompose } from "@/components/admin/InboxCompose";
 import { InboxConnections } from "@/components/admin/InboxConnections";
@@ -79,6 +80,7 @@ function InboxPage() {
   const [limit, setLimit] = useState(100);
   const [openId, setOpenId] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
+  const [assistant, setAssistant] = useState(false);
   // An alert was tapped: open that conversation.
   useEffect(() => {
     if (link.chat) setOpenId(link.chat);
@@ -204,6 +206,7 @@ function InboxPage() {
     if (c.status === "new") status.mutate({ id: c.id, status: "open" });
   };
 
+  if (assistant) return <InboxAssistant onClose={() => setAssistant(false)} />;
   if (setup)
     return (
       <InboxConnections
@@ -250,6 +253,18 @@ function InboxPage() {
                 >
                   <RefreshCw className={`h-4 w-4 ${syncNow.isPending ? "animate-spin" : ""}`} />
                   {syncNow.isPending ? "Checking…" : "Check email"}
+                </button>
+              )}
+              {can("settings.manage") && (
+                <button className={ghost} onClick={() => setAssistant(true)}>
+                  <Sparkles className="h-4 w-4" />
+                  <span>
+                    AI<span className="max-sm:sr-only"> assistant</span>
+                    {connections.data &&
+                      { off: ": off", drafts: ": drafts", auto: ": on" }[
+                        connections.data.assistant
+                      ]}
+                  </span>
                 </button>
               )}
               {can("settings.manage") && (

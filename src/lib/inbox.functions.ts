@@ -75,6 +75,8 @@ export type InboxMessage = {
   partial: boolean;
   /** Written for the team; the guest never sees it. */
   note: boolean;
+  /** An answer the AI assistant prepared; it was not sent. */
+  draft: boolean;
   failed: string | null;
 };
 
@@ -88,6 +90,7 @@ export const inboxConnections = createServerFn({ method: "GET" })
       gmail: k.gmail?.address ?? null,
       whatsapp: k.whatsapp?.label ?? null,
       signature: k.gmail?.signature ?? "",
+      assistant: (await (await import("./inbox/ai.server")).readAiSettings()).mode,
     };
   });
 
@@ -293,6 +296,7 @@ export const readInboxChat = createServerFn({ method: "GET" })
         canOpen: Boolean(media || meta["message_id"]),
         partial: Boolean(meta["partial"]),
         note: m.message_type === "note",
+        draft: Boolean(meta["draft"]),
         failed: meta["failed"] ?? null,
       };
     });
@@ -805,4 +809,52 @@ export const disconnectInbox = createServerFn({ method: "POST" })
     }
     await clearGatewaySecrets(`inbox_${data.channel}`, "live");
     return { ok: true as const };
+  });
+
+export const inboxAssistant = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertPermission(context, "settings.manage");
+    return (await import("./inbox/ai.server")).readAiSettings();
+  });
+
+export const saveInboxAssistant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        mode: z.enum(["off", "drafts", "auto"]),
+        delay_minutes: z.number().int().min(0).max(720),
+        facts: z.string().trim().max(6000),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "settings.manage");
+    const { readAiSettings } = await import("./inbox/ai.server");
+    const before = await readAiSettings();
+    const now = new Date().toISOString();
+    const { error } = await (
+      await admin()
+    )
+      .from("inbox_ai_settings")
+      .update({
+        ...data,
+        updated_at: now,
+        updated_by: emailOf(context.claims),
+        // Emails that were already waiting stay with the team.
+        ...(before.mode !== data.mode ? { enabled_at: now } : {}),
+      })
+      .eq("id", true);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** Shows what the assistant would answer. Nothing is sent. */
+export const tryInboxAssistant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ text: z.string().trim().min(3).max(2000) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "settings.manage");
+    return (await import("./inbox/ai.server")).tryAi(data.text);
   });

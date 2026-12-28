@@ -1456,6 +1456,36 @@ export type Database = {
           },
         ]
       }
+      inbox_ai_settings: {
+        Row: {
+          delay_minutes: number
+          enabled_at: string | null
+          facts: string
+          id: boolean
+          mode: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          delay_minutes?: number
+          enabled_at?: string | null
+          facts?: string
+          id?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          delay_minutes?: number
+          enabled_at?: string | null
+          facts?: string
+          id?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           business_type: string | null
