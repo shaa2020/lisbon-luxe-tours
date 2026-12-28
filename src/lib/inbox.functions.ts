@@ -538,6 +538,10 @@ export const disconnectInbox = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await assertPermission(context, "settings.manage");
     const { clearGatewaySecrets } = await import("./gateway-secrets.server");
+    if (data.channel === "gmail") {
+      const { setWatchLogin } = await import("./inbox/watch.server");
+      await setWatchLogin(null);
+    }
     await clearGatewaySecrets(`inbox_${data.channel}`, "live");
     return { ok: true as const };
   });

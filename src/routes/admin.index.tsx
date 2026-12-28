@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClipboardList } from "lucide-react";
+import { AppUpdateCard } from "@/components/admin/AppUpdate";
 import { PushNotifications } from "@/components/admin/PushNotifications";
 import { AdminCard, AdminPageHeader, AdminShell, AdminStats } from "@/components/admin/AdminShell";
 import { BookingCreateDialog } from "@/components/admin/BookingCreateDialog";
@@ -52,6 +53,7 @@ function AdminDashboard() {
         }
       />
 
+      <AppUpdateCard />
       <PushNotifications prompt />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

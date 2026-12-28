@@ -120,12 +120,16 @@ export const Route = createFileRoute("/api/v1/webhooks/whatsapp")({
 
         if (latest) {
           const { sendAdminPush } = await import("@/lib/push.server");
-          await sendAdminPush(supabaseAdmin, {
-            title: `WhatsApp: ${latest.name}`,
-            body: latest.text.slice(0, 140),
-            url: "/admin/inbox",
-            tag: "inbox-whatsapp",
-          });
+          await sendAdminPush(
+            supabaseAdmin,
+            {
+              title: `WhatsApp: ${latest.name}`,
+              body: latest.text.slice(0, 140),
+              url: "/admin/inbox",
+              tag: `inbox-wa-${latest.name}`,
+            },
+            { permission: "messages.view" },
+          );
         }
 
         // Meta sends again after an error; repeats are ignored by message id.

@@ -21,7 +21,10 @@ import {
 export const Route = createFileRoute("/admin/inbox")({
   head: () => ({ meta: [{ title: "Inbox · Admin" }] }),
   /** ?to=<email>&subject=<text> starts a new email, so other pages can link here. */
-  validateSearch: (q: Record<string, unknown>): { to?: string; subject?: string } => ({
+  validateSearch: (
+    q: Record<string, unknown>,
+  ): { to?: string; subject?: string; chat?: string } => ({
+    ...(typeof q["chat"] === "string" ? { chat: q["chat"].slice(0, 60) } : {}),
     ...(typeof q.to === "string" && q.to ? { to: q.to } : {}),
     ...(typeof q.subject === "string" && q.subject ? { subject: q.subject } : {}),
   }),
@@ -64,6 +67,10 @@ function InboxPage() {
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
+  // An alert was tapped: open that conversation.
+  useEffect(() => {
+    if (link.chat) setOpenId(link.chat);
+  }, [link.chat]);
   const [composing, setComposing] = useState(false);
 
   const connections = useQuery({

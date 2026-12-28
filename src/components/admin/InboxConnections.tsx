@@ -237,7 +237,15 @@ export function InboxConnections({
         ) : (
           <>
             <div className="mb-5 rounded-lg bg-muted p-4 text-sm">
-              <p className="font-semibold">Read this before you start</p>
+              <p className="font-semibold">Free for a small team: use the WhatsApp Business app</p>
+              <p className="mt-1">
+                On your main phone open WhatsApp Business, then Linked devices, and link up to 4 of
+                your team's phones or computers. Everyone keeps the same number and gets its
+                messages. You do not need the setup below for that.
+              </p>
+            </div>
+            <div className="mb-5 rounded-lg bg-muted p-4 text-sm">
+              <p className="font-semibold">To receive WhatsApp in this inbox instead</p>
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
                 <li>
                   Use a separate phone number. A number connected this way normally stops working in

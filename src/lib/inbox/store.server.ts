@@ -100,6 +100,40 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
   return true;
 }
 
+/** Alerts the team once per check, whoever triggered it. Old or already read emails stay quiet. */
+async function alertNewMail(
+  items: { address: string; name: string | null; subject: string | null; text: string }[],
+) {
+  if (!items.length) return;
+  const sb = await db();
+  const { sendAdminPush } = await import("@/lib/push.server");
+  const last = items[items.length - 1]!;
+  const who = (m: { name: string | null; address: string }) => m.name || m.address;
+  const { data: chat } = await sb
+    .from("conversations")
+    .select("id")
+    .eq("phone", last.address)
+    .eq("channel", "email")
+    .maybeSingle();
+  await sendAdminPush(
+    sb,
+    items.length === 1
+      ? {
+          title: `Email: ${who(last)}`,
+          body: (last.subject || last.text).replace(/\s+/g, " ").slice(0, 140),
+          url: chat ? `/admin/inbox?chat=${chat.id}` : "/admin/inbox",
+          tag: `inbox-${last.address}`,
+        }
+      : {
+          title: `${items.length} new emails`,
+          body: [...new Set(items.map(who))].join(", ").slice(0, 140),
+          url: "/admin/inbox",
+          tag: "inbox-email",
+        },
+    { permission: "messages.view" },
+  );
+}
+
 let lastSync = 0;
 let running: Promise<number> | null = null;
 
@@ -144,6 +178,7 @@ export async function syncGmail(force = false): Promise<number> {
     );
     items.sort((a, b) => a.at.localeCompare(b.at));
     let added = 0;
+    const fresh: typeof items = [];
     for (const m of items) {
       const isNew = await saveMessage({
         channel: "email",
@@ -162,9 +197,15 @@ export async function syncGmail(force = false): Promise<number> {
           partial: m.partial,
         },
       });
-      if (isNew && m.direction === "in") added++;
+      if (isNew && m.direction === "in") {
+        added++;
+        if (!m.seen && Date.now() - Date.parse(m.at) < 6 * 3_600_000) fresh.push(m);
+      }
     }
     lastSync = Date.now();
+    await alertNewMail(fresh);
+    const { ensureWatch } = await import("./watch.server");
+    await ensureWatch(gmail).catch((e) => console.error("[inbox] background check is off", e));
     return added;
   })().finally(() => {
     running = null;

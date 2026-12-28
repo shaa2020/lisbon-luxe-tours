@@ -5,7 +5,12 @@
  * (stored in public.push_subscriptions). Failures never bubble up — a missed
  * notification must never break a booking or a payment.
  */
-import { buildPushPayload, type PushSubscription, type VapidKeys } from "@block65/webcrypto-web-push";
+import { normalizeRole, roleCan, type Permission } from "@/lib/permissions";
+import {
+  buildPushPayload,
+  type PushSubscription,
+  type VapidKeys,
+} from "@block65/webcrypto-web-push";
 
 export type AdminPush = {
   title: string;
@@ -60,7 +65,7 @@ async function deliver(row: Row, keys: VapidKeys, message: AdminPush) {
 export async function sendAdminPush(
   supabase: { from: (t: string) => any },
   message: AdminPush,
-  opts?: { userId?: string },
+  opts?: { userId?: string; permission?: Permission },
 ): Promise<{ sent: number; failed: number; devices: number }> {
   const keys = vapid();
   if (!keys) return { sent: 0, failed: 0, devices: 0 };
@@ -71,6 +76,18 @@ export async function sendAdminPush(
       .select("id, endpoint, p256dh, auth")
       .eq("enabled", true);
     if (opts?.userId) query = query.eq("user_id", opts.userId);
+    else {
+      // Only people who still work here, and may see this kind of information.
+      const { data: roles, error } = await supabase.from("user_roles").select("user_id, role");
+      if (error) throw new Error(error.message);
+      const allowed = ((roles ?? []) as { user_id: string; role: string }[])
+        .filter((r) => {
+          const role = normalizeRole(r.role);
+          return role && (!opts?.permission || roleCan(role, opts.permission));
+        })
+        .map((r) => r.user_id);
+      query = query.in("user_id", allowed);
+    }
 
     const { data } = await query;
     const rows = (data ?? []) as Row[];

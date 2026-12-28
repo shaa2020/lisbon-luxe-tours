@@ -22,7 +22,7 @@
             android:exported="true">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://tuktuk24lisbon.com/admin?source=android" />
+                android:value="${startUrl}" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:resource="@color/brand_black" />

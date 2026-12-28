@@ -20,6 +20,7 @@ import { useAdminBadges } from "@/lib/admin-stats";
 import { useAdminTheme } from "@/lib/admin-theme";
 import { ROLE_LABELS, type Permission } from "@/lib/permissions";
 import { AdminSearch } from "@/components/admin/AdminSearch";
+import { AppUpdateMenuItem } from "@/components/admin/AppUpdate";
 import { InstallAppButton } from "@/components/admin/InstallAppButton";
 import { PushNotifications } from "@/components/admin/PushNotifications";
 import { MOBILE_TABS, NAV_GROUPS, activeNavPath } from "@/components/admin/admin-nav";
@@ -352,6 +353,12 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
                         <Settings className="h-4 w-4" /> Settings
                       </Link>
                     )}
+                    <AppUpdateMenuItem
+                      onUpdate={() => {
+                        setMenu(null);
+                        navigate({ to: "/admin" });
+                      }}
+                    />
                     <button
                       onClick={() => signOut()}
                       className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-destructive hover:bg-accent"
