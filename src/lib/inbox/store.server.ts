@@ -1,5 +1,6 @@
 /** Saves inbox messages in `conversations` / `conversation_messages`. Server only. */
-import { loadAllGatewaySecrets } from "@/lib/gateway-secrets.server";
+import { loadAllGatewaySecrets, saveGatewaySecrets } from "@/lib/gateway-secrets.server";
+import type { HistoryState, MailItem } from "./gmail.server";
 import type { WhatsAppKeys } from "./whatsapp.server";
 
 const DUPLICATE = "23505";
@@ -37,6 +38,10 @@ export type Incoming = {
   /** Already read in Gmail: do not mark it as new. */
   seen?: boolean;
   metadata?: Record<string, unknown>;
+  /** Newsletter, notice or login code: only the owner may see the conversation. */
+  auto?: boolean;
+  /** From before the inbox existed: it needs no answer now. */
+  old?: boolean;
   /** The team starts this conversation. */
   start?: boolean;
   customerId?: () => Promise<string | null>;
@@ -65,8 +70,8 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
         display_name: m.name ?? null,
         channel: m.channel,
         handled_by: "human",
-        source: m.channel === "email" ? "gmail" : "whatsapp_cloud_api",
-        status: "open",
+        source: m.channel === "whatsapp" ? "whatsapp_cloud_api" : m.auto ? "gmail:auto" : "gmail",
+        status: m.old ? "done" : "open",
         customer_id: (await m.customerId?.()) ?? null,
       })
       .select("id, last_message_at, display_name, source")
@@ -89,23 +94,53 @@ export async function saveMessage(m: Incoming): Promise<boolean> {
   if (saved.error?.code === DUPLICATE) return false;
   if (saved.error) throw new Error(saved.error.message);
 
+  // The first real email from an address that had only sent notices: the team sees it from now on.
+  if (chat.source === "gmail:auto" && !m.auto && m.direction === "in")
+    await sb.from("conversations").update({ source: "gmail" }).eq("id", chat.id);
+
   if (!chat.last_message_at || Date.parse(m.at) >= Date.parse(chat.last_message_at)) {
     await sb
       .from("conversations")
       .update({
         last_message_at: m.at,
-        status:
-          chat.source === "gmail:hidden"
-            ? "done"
-            : m.direction === "in" && !m.seen
-              ? "new"
-              : "open",
+        ...(m.old
+          ? {}
+          : {
+              status:
+                chat.source === "gmail:hidden"
+                  ? "done"
+                  : m.direction === "in" && !m.seen
+                    ? "new"
+                    : "open",
+            }),
         ...(m.direction === "in" && m.name && !chat.display_name ? { display_name: m.name } : {}),
       })
       .eq("id", chat.id);
   }
   return true;
 }
+
+const emailMessage = (m: MailItem): Incoming => ({
+  channel: "email",
+  address: m.address,
+  name: m.name,
+  direction: m.direction,
+  externalId: m.externalId,
+  text: m.text,
+  at: m.at,
+  seen: m.seen,
+  auto: m.auto,
+  start: true,
+  metadata: {
+    subject: m.subject,
+    message_id: m.messageId,
+    references: m.references,
+    attachments: m.attachments,
+    cc: m.cc,
+    partial: m.partial,
+    ...(m.auto ? { auto: true } : {}),
+  },
+});
 
 /** Alerts the team once per check, whoever triggered it. Old or already read emails stay quiet. */
 async function alertNewMail(
@@ -160,58 +195,23 @@ export async function syncGmail(force = false): Promise<number> {
     if (!gmail) return 0;
     const { fetchGmail } = await import("./gmail.server");
     const sb = await db();
-    const stored = async (
-      ids: string[],
-      read: (part: string[]) => PromiseLike<{ data: any[] | null; error: any }>,
-      column: string,
-    ) => {
+    const items = await fetchGmail(gmail.address, gmail.password, async (ids) => {
       const have = new Set<string>();
       for (let i = 0; i < ids.length; i += 50) {
-        const { data, error } = await read(ids.slice(i, i + 50));
+        const { data, error } = await sb
+          .from("conversation_messages")
+          .select("external_id")
+          .in("external_id", ids.slice(i, i + 50));
         if (error) throw new Error(error.message);
-        for (const r of data ?? []) have.add(r[column]);
+        for (const r of data ?? []) if (r.external_id) have.add(r.external_id);
       }
       return have;
-    };
-    const items = await fetchGmail(
-      gmail.address,
-      gmail.password,
-      (ids) =>
-        stored(
-          ids,
-          (part) => sb.from("conversation_messages").select("external_id").in("external_id", part),
-          "external_id",
-        ),
-      (addresses) =>
-        stored(
-          addresses,
-          (part) =>
-            sb.from("conversations").select("phone").eq("channel", "email").in("phone", part),
-          "phone",
-        ),
-    );
+    });
     items.sort((a, b) => a.at.localeCompare(b.at));
     let added = 0;
     const fresh: typeof items = [];
     for (const m of items) {
-      const isNew = await saveMessage({
-        channel: "email",
-        address: m.address,
-        name: m.name,
-        direction: m.direction,
-        externalId: m.externalId,
-        text: m.text,
-        at: m.at,
-        seen: m.seen,
-        metadata: {
-          subject: m.subject,
-          message_id: m.messageId,
-          references: m.references,
-          attachments: m.attachments,
-          cc: m.cc,
-          partial: m.partial,
-        },
-      });
+      const isNew = await saveMessage(emailMessage(m));
       if (isNew && m.direction === "in") {
         added++;
         if (!m.seen && Date.now() - Date.parse(m.at) < 6 * 3_600_000) fresh.push(m);
@@ -226,4 +226,67 @@ export async function syncGmail(force = false): Promise<number> {
     running = null;
   });
   return running;
+}
+
+/** Messages people left in the website's contact form before the inbox existed. */
+async function importContactForm() {
+  const sb = await db();
+  const { data, error } = await sb
+    .from("contact_messages")
+    .select("id, name, email, subject, message, created_at")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  for (const c of data ?? [])
+    await saveMessage({
+      channel: "email",
+      address: c.email.trim().toLowerCase(),
+      name: c.name,
+      direction: "in",
+      externalId: `form:${c.id}`,
+      text: c.message,
+      at: new Date(c.created_at).toISOString(),
+      seen: true,
+      old: true,
+      metadata: { subject: `Website form: ${c.subject || "Website enquiry"}` },
+    });
+}
+
+let importing: Promise<HistoryState | null> | null = null;
+
+/** Brings in older emails for about `ms`, then returns how far it got. Call again until `done`. */
+export async function importHistory(ms = 12_000): Promise<HistoryState | null> {
+  importing ??= (async () => {
+    const all = await loadAllGatewaySecrets();
+    const gmail = all["inbox_gmail:live"];
+    if (!gmail?.address || !gmail.password) return null;
+    const saved = all["inbox_history:live"]?.state;
+    let state: HistoryState | null = saved ? JSON.parse(saved) : null;
+    if (state?.address !== gmail.address) state = null;
+    if (state?.done) return state;
+    if (!state) await importContactForm();
+    const { fetchHistory } = await import("./gmail.server");
+    return fetchHistory(
+      gmail.address,
+      gmail.password,
+      state ?? { address: gmail.address, box: 0, before: null, read: 0, total: 0, done: false },
+      async (items, next) => {
+        let failed = 0;
+        for (const m of items)
+          try {
+            await saveMessage({ ...emailMessage(m), old: true });
+          } catch (e) {
+            // One strange email must not stop all the others.
+            failed++;
+            console.error("[inbox] older email not saved", e);
+          }
+        if (failed && failed === items.length) throw new Error("Older emails could not be saved.");
+        await saveGatewaySecrets("inbox_history", "live", { state: JSON.stringify(next) });
+      },
+      Date.now() + ms,
+    );
+  })().finally(() => {
+    importing = null;
+  });
+  return importing;
 }

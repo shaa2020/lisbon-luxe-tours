@@ -143,11 +143,27 @@ export function isTravelNotice(from: string, subject: string | null | undefined)
   return TRAVEL_SITE.test(from) && ABOUT_BOOKING.test(subject ?? "");
 }
 
+const SECRET =
+  /\b(verification|security|log-?in|sign-?in|one-time|access|confirmation) code\b|\bc[oó]digo de (verifica|seguran|acesso|confirma)|\bpassword|palavra-passe|\bsenha\b|security alert|alerta de seguran|magic link|\bOTP\b/i;
+
+/**
+ * Kept in the owner's "Automatic" tab: newsletters, notices, login codes and
+ * password resets. Bookings and questions from travel sites are for the team.
+ */
+export function isForOwner(
+  from: string,
+  subject: string | null | undefined,
+  headers: Record<string, string | undefined>,
+): boolean {
+  if (SECRET.test(subject ?? "") && !PERSONAL_MAIL.test(from)) return true;
+  return isAutomated(from, headers) && !isTravelNotice(from, subject);
+}
+
 const PERSONAL_MAIL =
   /@(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|mac|aol|gmx|web|proton|protonmail|pm|zoho|mail|comcast|verizon|att|sbcglobal|bellsouth|cox|charter|sapo|orange|wanadoo|free|laposte|libero|btinternet|qq|163)\.[a-z.]{2,6}$/i;
 
 /** "hidden" is chosen by hand: mail from that sender stays out of sight. */
-export type InboxGroup = "guests" | "companies" | "travel" | "hidden";
+export type InboxGroup = "guests" | "companies" | "travel" | "other" | "hidden";
 
 /** Which tab an email belongs to. `known`: this address has a booking. */
 export function groupOf(address: string, known: boolean): InboxGroup {

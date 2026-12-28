@@ -18,8 +18,8 @@ android {
         applicationId = "com.tuktuk24.admin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
         // The admin panel reads this to offer newer versions.
         manifestPlaceholders["startUrl"] =
             "https://tuktuk24lisbon.com/admin?source=android&v=$versionCode"
@@ -51,4 +51,7 @@ android {
 
 dependencies {
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.5.0")
+    // Alerts straight from Google's push service, without a Firebase project.
+    implementation("org.unifiedpush.android:connector:3.3.6")
+    implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
 }

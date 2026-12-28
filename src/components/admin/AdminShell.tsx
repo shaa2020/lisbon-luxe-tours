@@ -24,7 +24,7 @@ import { ROLE_LABELS, type Permission } from "@/lib/permissions";
 import { AdminSearch } from "@/components/admin/AdminSearch";
 import { AppUpdateMenuItem } from "@/components/admin/AppUpdate";
 import { InstallAppButton } from "@/components/admin/InstallAppButton";
-import { PushNotifications } from "@/components/admin/PushNotifications";
+import { AppAlertsLink, PushNotifications } from "@/components/admin/PushNotifications";
 import { MOBILE_TABS, NAV_GROUPS, activeNavPath } from "@/components/admin/admin-nav";
 
 const OPEN_GROUPS_KEY = "tt24-admin-nav";
@@ -234,6 +234,7 @@ export function AdminShell({ children, requires }: { children: ReactNode; requir
 
   return (
     <div className="min-h-[100dvh] text-foreground md:flex">
+      <AppAlertsLink />
       <aside className="sticky top-0 hidden h-[100dvh] w-60 shrink-0 flex-col bg-[var(--admin-nav)] md:flex">
         {sidebar}
       </aside>

@@ -2,6 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Bell, BellOff, Send, Loader2 } from "lucide-react";
+import { installed } from "@/components/admin/AppUpdate";
+import {
+  FIRST_WITH_ALERTS,
+  appAlertsEndpoint,
+  rememberAppAlerts,
+  takeAppAnswer,
+  turnOffAppAlerts,
+  turnOnAppAlerts,
+} from "@/lib/app-alerts";
 import {
   getPushPublicKey,
   savePushDevice,
@@ -33,6 +42,57 @@ function usesKey(sub: PushSubscription, key: string) {
 
 type State = "loading" | "unsupported" | "blocked" | "off" | "on";
 
+/** The Android app shows its own alerts; browsers and older app versions use web alerts. */
+const inApp = installed !== null && installed >= FIRST_WITH_ALERTS;
+const CHANGED = "tt24-alerts-changed";
+
+/** Ends the alerts that came through Chrome, so nothing arrives twice. */
+async function endChromeAlerts(remove: (endpoint: string) => Promise<unknown>) {
+  const reg = await navigator.serviceWorker?.getRegistration("/sw-admin.js");
+  const sub = await reg?.pushManager?.getSubscription();
+  if (!sub) return;
+  await remove(sub.endpoint);
+  await sub.unsubscribe();
+}
+
+/** Saves the push address the Android app sent back. Placed once, for signed-in staff. */
+export function AppAlertsLink() {
+  const save = useServerFn(savePushDevice);
+  const remove = useServerFn(removePushDevice);
+  useEffect(() => {
+    const a = takeAppAnswer();
+    if (!a) return;
+    (async () => {
+      if (!a.e || !a.p || !a.a) {
+        toast.error(
+          a.f === "blocked"
+            ? "Alerts are blocked. In your phone settings, open Apps, TukTuk24, Notifications, and allow them."
+            : "The app could not turn on alerts. Check your internet connection and try again.",
+          { duration: 10_000 },
+        );
+        return;
+      }
+      const before = appAlertsEndpoint();
+      await save({
+        data: {
+          endpoint: a.e,
+          p256dh: a.p,
+          auth: a.a,
+          user_agent: navigator.userAgent.slice(0, 380),
+          label: "TukTuk24 app",
+        },
+      });
+      rememberAppAlerts(a.e);
+      window.dispatchEvent(new Event(CHANGED));
+      if (!before) toast.success("Alerts are on. They now come from the TukTuk24 app.");
+      if (before && before !== a.e)
+        await remove({ data: { endpoint: before } }).catch(() => undefined);
+      await endChromeAlerts((endpoint) => remove({ data: { endpoint } })).catch(() => undefined);
+    })().catch((e) => toast.error(e instanceof Error ? e.message : "Could not turn on alerts."));
+  }, [save, remove]);
+  return null;
+}
+
 /**
  * Pairs this phone / computer for real lock-screen alerts (new bookings,
  * payments, messages). Uses a dedicated messaging service worker — no page caching.
@@ -62,6 +122,12 @@ export function PushNotifications({
 
   useEffect(() => {
     let cancelled = false;
+    if (inApp) {
+      const check = () => setState(appAlertsEndpoint() ? "on" : "off");
+      check();
+      window.addEventListener(CHANGED, check);
+      return () => window.removeEventListener(CHANGED, check);
+    }
     (async () => {
       if (!supported) {
         setState("unsupported");
@@ -86,6 +152,7 @@ export function PushNotifications({
   }, [supported, fetchKey]);
 
   const enable = useCallback(async () => {
+    if (inApp) return turnOnAppAlerts();
     setBusy(true);
     try {
       const permission = await Notification.requestPermission();
@@ -137,6 +204,13 @@ export function PushNotifications({
   }, [fetchKey, save, remove]);
 
   const disable = useCallback(async () => {
+    const own = inApp ? appAlertsEndpoint() : null;
+    if (own) {
+      turnOffAppAlerts();
+      setState("off");
+      await remove({ data: { endpoint: own } }).catch(() => undefined);
+      return;
+    }
     setBusy(true);
     try {
       const reg = await navigator.serviceWorker.getRegistration("/sw-admin.js");
@@ -202,8 +276,8 @@ export function PushNotifications({
   if (state === "blocked") {
     return (
       <p className="text-xs text-muted-foreground">
-        Alerts are blocked on this device. In your phone settings, open Apps, TukTuk24 (or Chrome), and allow
-        notifications. Then open the app again.
+        Alerts are blocked on this device. In your phone settings, open Apps, TukTuk24 (or Chrome),
+        and allow notifications. Then open the app again.
       </p>
     );
   }
@@ -211,12 +285,15 @@ export function PushNotifications({
   const on = state === "on";
 
   return (
-    <div className={compact ? "space-y-2" : "rounded-xl border border-border bg-card p-4 space-y-3"}>
+    <div
+      className={compact ? "space-y-2" : "rounded-xl border border-border bg-card p-4 space-y-3"}
+    >
       {!compact && (
         <div>
           <h3 className="text-sm font-semibold">Alerts on this device</h3>
           <p className="text-xs text-muted-foreground">
-            Get a buzz on your lock screen for new bookings, payments and messages, even when the app is closed.
+            Get a buzz on your lock screen for new bookings, payments and messages, even when the
+            app is closed.
           </p>
         </div>
       )}
@@ -247,7 +324,11 @@ export function PushNotifications({
             disabled={testing}
             className="inline-flex items-center gap-2 rounded-lg border border-border min-h-10 px-3 text-sm font-semibold hover:bg-accent disabled:opacity-50"
           >
-            {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+            {testing ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Send className="w-3.5 h-3.5" />
+            )}
             Send test
           </button>
         )}
@@ -255,7 +336,9 @@ export function PushNotifications({
 
       {compact && (
         <p className="text-xs text-muted-foreground">
-          {on ? "This device buzzes for new bookings, payments and messages." : "Get alerts even when the app is closed."}
+          {on
+            ? "This device buzzes for new bookings, payments and messages."
+            : "Get alerts even when the app is closed."}
         </p>
       )}
     </div>

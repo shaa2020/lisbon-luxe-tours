@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Inbox, PenLine, RefreshCw, Search, Settings2 } from "lucide-react";
+import { Check, Inbox, PenLine, RefreshCw, Search, Settings2 } from "lucide-react";
 import { AdminPageHeader, AdminShell } from "@/components/admin/AdminShell";
 import { InboxChatView } from "@/components/admin/InboxChatView";
 import { InboxCompose } from "@/components/admin/InboxCompose";
@@ -11,12 +11,15 @@ import { InboxConnections } from "@/components/admin/InboxConnections";
 import { ChannelIcon, clock, dayName, ghost } from "@/components/admin/inbox-ui";
 import { useAuth } from "@/lib/auth";
 import {
+  importInboxHistory,
+  inboxChat,
   inboxConnections,
   listInbox,
   searchInbox,
   setInboxStatus,
   syncInbox,
   type InboxChat,
+  type InboxList,
 } from "@/lib/inbox.functions";
 
 export const Route = createFileRoute("/admin/inbox")({
@@ -41,9 +44,11 @@ const GROUPS = [
   { id: "guests", label: "Guests" },
   { id: "companies", label: "Companies" },
   { id: "travel", label: "Travel sites" },
+  { id: "other", label: "Automatic" },
 ] as const;
 const FILTERS = [
-  { id: "open", label: "All open" },
+  { id: "all", label: "Show all" },
+  { id: "todo", label: "Not done" },
   { id: "new", label: "Unread" },
   { id: "mine", label: "Handled by me" },
   { id: "nobody", label: "Handled by nobody" },
@@ -62,13 +67,16 @@ function InboxPage() {
   const navigate = Route.useNavigate();
   const getConnections = useServerFn(inboxConnections);
   const getList = useServerFn(listInbox);
+  const getChat = useServerFn(inboxChat);
+  const bringOlder = useServerFn(importInboxHistory);
   const sync = useServerFn(syncInbox);
   const setStatus = useServerFn(setInboxStatus);
   const searchText = useServerFn(searchInbox);
 
-  const [filter, setFilter] = useState<Filter>("open");
+  const [filter, setFilter] = useState<Filter>("all");
   const [group, setGroup] = useState<Group>("all");
   const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(100);
   const [openId, setOpenId] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
   // An alert was tapped: open that conversation.
@@ -87,21 +95,32 @@ function InboxPage() {
     queryFn: () => getConnections({}),
   });
   const chats = useQuery({
-    queryKey: ["inbox"],
-    queryFn: () => getList({}),
+    queryKey: ["inbox", filter, group, limit],
+    queryFn: () => getList({ data: { view: filter, group, limit } }),
+    refetchInterval: 30_000,
+    placeholderData: keepPreviousData,
+  });
+  // Stays open when it leaves the list, for example an unread email that is now read.
+  const opened = useQuery({
+    queryKey: ["inbox-one", openId],
+    queryFn: () => getChat({ data: { id: openId! } }),
+    enabled: Boolean(openId),
     refetchInterval: 30_000,
   });
 
-  // The list holds only the newest words of each chat; older ones are searched on the server.
+  // Everything is searched on the server; the list holds only part of it.
   const inside = useQuery({
     queryKey: ["inbox-search", found],
     queryFn: () => searchText({ data: { q: found } }),
     enabled: found.length >= 2,
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["inbox"] });
+    qc.invalidateQueries({ queryKey: ["inbox-one"] });
+    qc.invalidateQueries({ queryKey: ["inbox-search"] });
     qc.invalidateQueries({ queryKey: ["inbox-chat"] });
     qc.invalidateQueries({ queryKey: ["admin-badges"] });
   };
@@ -119,6 +138,22 @@ function InboxPage() {
     refetchInterval: 120_000,
     retry: false,
   });
+  // Older emails come in part by part, once, while someone has this page open.
+  const history = useQuery({
+    queryKey: ["inbox-history", gmail],
+    queryFn: async () => {
+      const h = await bringOlder({});
+      if (h.read) {
+        qc.invalidateQueries({ queryKey: ["inbox"] });
+        qc.invalidateQueries({ queryKey: ["inbox-search"] });
+      }
+      return h;
+    },
+    enabled: Boolean(gmail),
+    refetchInterval: (q) => (q.state.data?.done ? false : q.state.error ? 60_000 : 1_000),
+    staleTime: Infinity,
+    retry: false,
+  });
   const syncNow = useMutation({
     mutationFn: () => sync({ data: { force: true } }),
     onSuccess: (r) => {
@@ -132,9 +167,13 @@ function InboxPage() {
   const status = useMutation({
     mutationFn: (v: { id: string; status: InboxChat["status"] }) => setStatus({ data: v }),
     onMutate: (v) => {
-      qc.setQueryData<InboxChat[]>(["inbox"], (old) =>
-        old?.map((c) => (c.id === v.id ? { ...c, status: v.status } : c)),
+      const change = (c: InboxChat) => (c.id === v.id ? { ...c, status: v.status } : c);
+      qc.setQueriesData<InboxList>(
+        { queryKey: ["inbox"] },
+        (old) => old && { ...old, chats: old.chats.map(change) },
       );
+      qc.setQueriesData<InboxChat[]>({ queryKey: ["inbox-search"] }, (old) => old?.map(change));
+      qc.setQueriesData<InboxChat | null>({ queryKey: ["inbox-one"] }, (old) => old && change(old));
     },
     onError: (e: Error) => toast.error(e.message),
     onSettled: refresh,
@@ -148,25 +187,17 @@ function InboxPage() {
     if (link.to) navigate({ search: {}, replace: true });
   };
 
-  const all = chats.data ?? [];
-  const q = search.trim().toLowerCase();
-  const shown = all.filter((c) => {
-    if ((c.group === "hidden") !== (filter === "hidden")) return false;
-    if (group !== "all" && c.group !== group && filter !== "hidden") return false;
-    const near = `${c.name} ${c.address} ${c.subject ?? ""} ${c.preview}`.toLowerCase();
-    if (q && !near.includes(q) && !(found === search.trim() && inside.data?.includes(c.id)))
-      return false;
-    if (filter === "hidden") return true;
-    if (filter === "done") return c.status === "done";
-    if (c.status === "done" && !q) return false;
-    if (filter === "mine") return Boolean(user?.email && c.assignee === user.email);
-    if (filter === "nobody") return !c.assignee;
-    return filter === "open" || c.status === filter || c.channel === filter;
-  });
-  const chat = all.find((c) => c.id === openId) ?? null;
-  const unread = (g: Group) =>
-    all.filter((c) => c.status === "new" && c.group !== "hidden" && (g === "all" || c.group === g))
-      .length;
+  const searching = search.trim().length >= 2;
+  const shown = searching ? (inside.data ?? []) : (chats.data?.chats ?? []);
+  const chat =
+    shown.find((c) => c.id === openId) ?? (opened.data?.id === openId ? opened.data : null) ?? null;
+  const unread = (g: Group) => chats.data?.unread[g] ?? 0;
+  const show = (f: Filter, g: Group) => {
+    setFilter(f);
+    setGroup(g);
+    setLimit(100);
+    setSearch("");
+  };
 
   const open = (c: InboxChat) => {
     setOpenId(c.id);
@@ -188,7 +219,13 @@ function InboxPage() {
     );
 
   const nothingConnected =
-    connections.isSuccess && !gmail && !connections.data.whatsapp && all.length === 0;
+    connections.isSuccess &&
+    !gmail &&
+    !connections.data.whatsapp &&
+    chats.isSuccess &&
+    filter === "all" &&
+    group === "all" &&
+    chats.data.chats.length === 0;
 
   return (
     <>
@@ -288,7 +325,7 @@ function InboxPage() {
                 <select
                   aria-label="Show"
                   value={filter}
-                  onChange={(e) => setFilter(e.target.value as Filter)}
+                  onChange={(e) => show(e.target.value as Filter, group)}
                   className="h-10 w-28 shrink-0 rounded-lg border border-border bg-card px-2 text-sm sm:w-40"
                 >
                   {FILTERS.map((f) => (
@@ -299,11 +336,11 @@ function InboxPage() {
                 </select>
               </div>
               <div className="flex overflow-x-auto px-1.5" role="group" aria-label="Sort by sender">
-                {GROUPS.map((g) => (
+                {GROUPS.filter((g) => g.id !== "other" || can("settings.manage")).map((g) => (
                   <button
                     key={g.id}
                     aria-pressed={group === g.id}
-                    onClick={() => setGroup(g.id)}
+                    onClick={() => show(filter, g.id)}
                     className={`flex min-h-11 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-sm ${
                       group === g.id
                         ? "border-foreground font-semibold"
@@ -328,21 +365,33 @@ function InboxPage() {
               </div>
             </div>
             <ul className="min-h-0 flex-1 overflow-y-auto">
+              {history.data && !history.data.done && (
+                <li
+                  role="status"
+                  className="border-b border-border bg-muted/60 px-4 py-3 text-sm text-muted-foreground"
+                >
+                  Bringing in your older emails: {history.data.read.toLocaleString("en-GB")} of{" "}
+                  {history.data.total.toLocaleString("en-GB")}. You can keep working.
+                </li>
+              )}
+              {history.isError && (
+                <li className="border-b border-border px-4 py-3 text-sm text-destructive">
+                  Some older emails are not here yet. We will try again in a minute.
+                </li>
+              )}
               {chats.isLoading && <li className="p-5 text-sm text-muted-foreground">Loading…</li>}
               {chats.isError && (
                 <li className="p-5 text-sm text-destructive">{chats.error.message}</li>
               )}
               {chats.isSuccess && shown.length === 0 && (
                 <li className="p-8 text-center text-sm text-muted-foreground">
-                  {mail.isFetching
-                    ? "Checking your email…"
-                    : inside.isFetching
-                      ? "Searching all messages…"
-                      : q
-                        ? "Nothing found."
-                        : filter === "open" && all.some((c) => c.status === "done")
-                          ? "All done. Finished conversations are under Done."
-                          : "No conversations here."}
+                  {searching
+                    ? inside.isFetching || found !== search.trim()
+                      ? "Searching…"
+                      : "Nothing found."
+                    : mail.isFetching
+                      ? "Checking your email…"
+                      : "No conversations here."}
                 </li>
               )}
               {shown.map((c, i) => {
@@ -395,6 +444,12 @@ function InboxPage() {
                               {c.assignee.slice(0, 1).toUpperCase()}
                             </span>
                           )}
+                          {c.status === "done" && filter !== "done" && (
+                            <Check
+                              aria-label="Done"
+                              className={`h-4 w-4 shrink-0 text-muted-foreground ${c.assignee ? "" : "ml-auto"}`}
+                            />
+                          )}
                           {isNew && (
                             <span
                               className={`h-2.5 w-2.5 shrink-0 rounded-full bg-destructive ${c.assignee ? "" : "ml-auto"}`}
@@ -408,6 +463,17 @@ function InboxPage() {
                   </li>
                 );
               })}
+              {!searching && chats.data?.more && (
+                <li className="p-3">
+                  <button
+                    className={`${ghost} w-full justify-center`}
+                    disabled={chats.isFetching}
+                    onClick={() => setLimit(Math.min(limit + 200, 1000))}
+                  >
+                    {chats.isFetching ? "Loading…" : "Show older conversations"}
+                  </button>
+                </li>
+              )}
             </ul>
           </section>
 

@@ -7,7 +7,20 @@ import { groupOf, isNoReply, tidyText, type InboxGroup } from "./inbox/email-tex
 import { MAX_FILE_BYTES, SENDABLE, type InboxFile } from "./inbox/files";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-const GROUPS = ["guests", "companies", "travel", "hidden"] as const;
+const GROUPS = ["guests", "companies", "travel", "other", "hidden"] as const;
+const VIEWS = [
+  "all",
+  "todo",
+  "new",
+  "mine",
+  "nobody",
+  "whatsapp",
+  "email",
+  "done",
+  "hidden",
+] as const;
+/** Automatic emails can hold login codes and password resets, so only the owner sees them. */
+const OWNER_ONLY = ["gmail:auto", "gmail:other"];
 const idSchema = z.object({ id: z.string().uuid() });
 
 const fileSchema = z
@@ -78,67 +91,186 @@ export const inboxConnections = createServerFn({ method: "GET" })
     };
   });
 
+const isOwner = async (context: Parameters<typeof getCallerRole>[0]) =>
+  roleCan(await getCallerRole(context), "settings.manage");
+
+const LIST =
+  "id, channel, phone, display_name, status, handled_by, last_message_at, source, conversation_messages(sender, body, metadata, sent_at)";
+
+/** Conversations with their newest message, newest first. */
+function listQuery(sb: Awaited<ReturnType<typeof admin>>, owner: boolean) {
+  const q = sb
+    .from("conversations")
+    .select(LIST)
+    .in("channel", ["email", "whatsapp"])
+    .neq("conversation_messages.message_type", "note")
+    .order("last_message_at", { ascending: false, nullsFirst: false })
+    .order("sent_at", { referencedTable: "conversation_messages", ascending: false })
+    .limit(1, { referencedTable: "conversation_messages" });
+  return owner
+    ? q
+    : q
+        .or(`source.is.null,source.not.in.(${OWNER_ONLY.map((v) => `"${v}"`).join(",")})`)
+        .is("conversation_messages.metadata->auto", null);
+}
+
+/** Email addresses with a booking: people who write from a work address can be guests too. */
+async function bookedEmails() {
+  const { data } = await (await admin())
+    .from("bookings")
+    .select("email")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  return new Set((data ?? []).map((b) => b.email?.trim().toLowerCase()));
+}
+
+function chatGroup(
+  c: { phone: string; channel: string; source: string | null },
+  booked: Set<string | undefined>,
+): InboxGroup {
+  if (c.source === "gmail:auto") return "other";
+  return (
+    GROUPS.find((g) => c.source === `gmail:${g}`) ??
+    (c.channel === "whatsapp" ? "guests" : groupOf(c.phone, booked.has(c.phone)))
+  );
+}
+
+type ChatRow = NonNullable<Awaited<ReturnType<typeof listQuery>>["data"]>[number];
+
+function toChat(c: ChatRow, booked: Set<string | undefined>): InboxChat {
+  const last = c.conversation_messages[0];
+  const meta = last?.metadata as { subject?: string; attachments?: string[] } | null;
+  return {
+    id: c.id,
+    channel: c.channel as InboxChat["channel"],
+    address: c.phone,
+    name: c.display_name || c.phone,
+    status: c.status === "new" || c.status === "done" ? c.status : "open",
+    at: c.last_message_at,
+    group: chatGroup(c, booked),
+    subject: meta?.subject?.replace(/^((re|fwd?|fw)\s*:\s*)+/i, "") || null,
+    preview: (tidyText((last?.body ?? "").slice(0, 3000)) || meta?.attachments?.[0] || "")
+      .replace(/\s+/g, " ")
+      .slice(0, 140),
+    lastFromUs: Boolean(last && last.sender !== "customer"),
+    assignee: c.handled_by.includes("@") ? c.handled_by : null,
+    noReply: c.channel === "email" && isNoReply(c.phone),
+  };
+}
+
+export type InboxList = {
+  chats: InboxChat[];
+  /** There are older conversations. */
+  more: boolean;
+  /** Unread conversations by tab. */
+  unread: Partial<Record<InboxGroup | "all", number>>;
+};
+
 export const listInbox = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<InboxChat[]> => {
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        view: z.enum(VIEWS),
+        group: z.enum(["all", "guests", "companies", "travel", "other"]),
+        limit: z.number().int().min(1).max(1000),
+      })
+      .parse(d),
+  )
+  .handler(async ({ context, data: { view, group, limit } }): Promise<InboxList> => {
     await assertPermission(context, "messages.view");
+    const owner = await isOwner(context);
+    if (group === "other" && !owner) return { chats: [], more: false, unread: {} };
     const sb = await admin();
-    const { data, error } = await sb
-      .from("conversations")
-      .select(
-        "id, channel, phone, display_name, status, handled_by, last_message_at, source, conversation_messages(sender, body, metadata, sent_at)",
-      )
-      .in("channel", ["email", "whatsapp"])
-      .neq("conversation_messages.message_type", "note")
-      .order("last_message_at", { ascending: false, nullsFirst: false })
-      .order("sent_at", { referencedTable: "conversation_messages", ascending: false })
-      .limit(1, { referencedTable: "conversation_messages" })
-      .limit(200);
+    let q = listQuery(sb, owner);
+    if (view === "hidden") q = q.eq("source", "gmail:hidden");
+    else {
+      q = q.or("source.is.null,source.neq.gmail:hidden");
+      if (group === "other") q = q.in("source", OWNER_ONLY);
+      else if (group !== "all")
+        q = q.or(`source.is.null,source.not.in.(${OWNER_ONLY.map((v) => `"${v}"`).join(",")})`);
+    }
+    if (view === "todo") q = q.neq("status", "done");
+    if (view === "new" || view === "done") q = q.eq("status", view);
+    if (view === "mine") q = q.eq("handled_by", emailOf(context.claims) ?? "");
+    if (view === "nobody") q = q.not("handled_by", "like", "%@%");
+    if (view === "whatsapp" || view === "email") q = q.eq("channel", view);
+    const [rows, news, booked] = await Promise.all([
+      q.limit(limit),
+      sb
+        .from("conversations")
+        .select("phone, channel, source")
+        .eq("status", "new")
+        .in("channel", ["email", "whatsapp"])
+        .limit(1000),
+      bookedEmails(),
+    ]);
+    if (rows.error) throw new Error(rows.error.message);
+    const unread: InboxList["unread"] = {};
+    for (const c of news.data ?? []) {
+      const g = chatGroup(c, booked);
+      if (g === "hidden" || (g === "other" && !owner)) continue;
+      unread[g] = (unread[g] ?? 0) + 1;
+      unread.all = (unread.all ?? 0) + 1;
+    }
+    return {
+      chats: rows.data
+        .map((c) => toChat(c, booked))
+        .filter((c) => view === "hidden" || group === "all" || c.group === group),
+      more: rows.data.length === limit && limit < 1000,
+      unread,
+    };
+  });
+
+/** One conversation, also when the list on screen no longer holds it. */
+export const inboxChat = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.parse(d))
+  .handler(async ({ context, data }): Promise<InboxChat | null> => {
+    await assertPermission(context, "messages.view");
+    const { data: rows, error } = await listQuery(await admin(), await isOwner(context)).eq(
+      "id",
+      data.id,
+    );
     if (error) throw new Error(error.message);
-    // People who write from a work address but have a booking are guests too.
-    const booked = await sb
-      .from("bookings")
-      .select("email")
-      .order("created_at", { ascending: false })
-      .limit(1000);
-    const known = new Set((booked.data ?? []).map((b) => b.email?.trim().toLowerCase()));
-    return (data ?? []).map((c) => {
-      const moved = GROUPS.find((g) => c.source === `gmail:${g}`);
-      const last = c.conversation_messages[0];
-      const meta = last?.metadata as { subject?: string; attachments?: string[] } | null;
-      const file = meta?.attachments?.[0];
-      return {
-        id: c.id,
-        channel: c.channel as InboxChat["channel"],
-        address: c.phone,
-        name: c.display_name || c.phone,
-        status: c.status === "new" || c.status === "done" ? c.status : "open",
-        at: c.last_message_at,
-        group:
-          moved ?? (c.channel === "whatsapp" ? "guests" : groupOf(c.phone, known.has(c.phone))),
-        subject: meta?.subject?.replace(/^((re|fwd?|fw)\s*:\s*)+/i, "") || null,
-        preview: (tidyText((last?.body ?? "").slice(0, 3000)) || file || "")
-          .replace(/\s+/g, " ")
-          .slice(0, 140),
-        lastFromUs: Boolean(last && last.sender !== "customer"),
-        assignee: c.handled_by.includes("@") ? c.handled_by : null,
-        noReply: c.channel === "email" && isNoReply(c.phone),
-      };
-    });
+    return rows[0] ? toChat(rows[0], await bookedEmails()) : null;
+  });
+
+async function assertChatVisible(context: Parameters<typeof getCallerRole>[0], id: string) {
+  await assertPermission(context, "messages.view");
+  if (await isOwner(context)) return;
+  const { data } = await (await admin())
+    .from("conversations")
+    .select("source")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data || OWNER_ONLY.includes(data.source ?? ""))
+    throw new Error("Only the owner can open this conversation.");
+}
+
+/** Brings in older emails, a part at a time. The page calls it until `done`. */
+export const importInboxHistory = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertPermission(context, "messages.view");
+    const { importHistory } = await import("./inbox/store.server");
+    const h = await importHistory();
+    return { done: h?.done ?? true, read: h?.read ?? 0, total: h?.total ?? 0 };
   });
 
 export const readInboxChat = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => idSchema.parse(d))
+  .inputValidator((d: unknown) =>
+    idSchema.extend({ limit: z.number().int().min(1).max(1000).default(100) }).parse(d),
+  )
   .handler(async ({ context, data }) => {
-    await assertPermission(context, "messages.view");
-    const sb = await admin();
-    const { data: rows, error } = await sb
+    await assertChatVisible(context, data.id);
+    let q = (await admin())
       .from("conversation_messages")
       .select("id, sender, body, sent_at, message_type, metadata")
-      .eq("conversation_id", data.id)
-      .order("sent_at", { ascending: false })
-      .limit(200);
+      .eq("conversation_id", data.id);
+    if (!(await isOwner(context))) q = q.is("metadata->auto", null);
+    const { data: rows, error } = await q.order("sent_at", { ascending: false }).limit(data.limit);
     if (error) throw new Error(error.message);
     const { whatsAppMedia } = await import("./inbox/whatsapp.server");
     const messages = (rows ?? []).reverse().map((m): InboxMessage => {
@@ -167,6 +299,8 @@ export const readInboxChat = createServerFn({ method: "GET" })
     const lastGuest = messages.filter((m) => m.fromGuest).at(-1);
     return {
       messages,
+      /** There are older messages. */
+      more: messages.length === data.limit && data.limit < 1000,
       /** WhatsApp accepts free text only until this moment. */
       replyUntil: lastGuest ? new Date(Date.parse(lastGuest.at) + WINDOW_MS).toISOString() : null,
     };
@@ -192,7 +326,8 @@ export const moveInboxChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => idSchema.extend({ group: z.enum(GROUPS) }).parse(d))
   .handler(async ({ context, data }) => {
-    await assertPermission(context, "messages.view");
+    await assertPermission(context, data.group === "other" ? "settings.manage" : "messages.view");
+    await assertChatVisible(context, data.id);
     const sb = await admin();
     const { data: chat } = await sb
       .from("conversations")
@@ -240,22 +375,41 @@ export const inboxTeam = createServerFn({ method: "GET" })
     return (await staff()).map(({ email, name }) => ({ email, name }));
   });
 
-/** Conversations with these words anywhere in their messages. */
+/** Conversations with these words in a name, address, subject or message. */
 export const searchInbox = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ q: z.string().trim().min(2).max(100) }).parse(d))
-  .handler(async ({ context, data }) => {
+  .handler(async ({ context, data }): Promise<InboxChat[]> => {
     await assertPermission(context, "messages.view");
-    const { data: rows, error } = await (
-      await admin()
-    )
-      .from("conversation_messages")
-      .select("conversation_id")
-      .ilike("body", `%${data.q.replace(/[\\%_]/g, "\\$&")}%`)
-      .order("sent_at", { ascending: false })
-      .limit(500);
+    const owner = await isOwner(context);
+    const sb = await admin();
+    const like = `%${data.q.replace(/[\\%_]/g, "\\$&")}%`;
+    const inMessages = (column: string) => {
+      const q = sb.from("conversation_messages").select("conversation_id").ilike(column, like);
+      return (owner ? q : q.is("metadata->auto", null))
+        .order("sent_at", { ascending: false })
+        .limit(300);
+    };
+    const [bodies, subjects, names, addresses] = await Promise.all([
+      inMessages("body"),
+      inMessages("metadata->>subject"),
+      sb.from("conversations").select("id").ilike("display_name", like).limit(100),
+      sb.from("conversations").select("id").ilike("phone", like).limit(100),
+    ]);
+    const error = bodies.error ?? subjects.error ?? names.error ?? addresses.error;
     if (error) throw new Error(error.message);
-    return [...new Set((rows ?? []).map((r) => r.conversation_id))];
+    const ids = [
+      ...new Set([
+        ...names.data!.map((c) => c.id),
+        ...addresses.data!.map((c) => c.id),
+        ...[...bodies.data!, ...subjects.data!].map((m) => m.conversation_id),
+      ]),
+    ].slice(0, 150);
+    if (!ids.length) return [];
+    const { data: rows, error: failed } = await listQuery(sb, owner).in("id", ids);
+    if (failed) throw new Error(failed.message);
+    const booked = await bookedEmails();
+    return rows.map((c) => toChat(c, booked));
   });
 
 /** Added under every email sent from here. */
@@ -376,10 +530,14 @@ export const openInboxFile = createServerFn({ method: "POST" })
     await assertPermission(context, "messages.view");
     const { data: row } = await (await admin())
       .from("conversation_messages")
-      .select("metadata")
+      .select("conversation_id, metadata")
       .eq("id", data.id)
       .maybeSingle();
-    const meta = (row?.metadata ?? {}) as Record<string, any>;
+    if (!row) throw new Error("This message no longer exists.");
+    await assertChatVisible(context, row.conversation_id);
+    const meta = (row.metadata ?? {}) as Record<string, any>;
+    if (meta["auto"] && !(await isOwner(context)))
+      throw new Error("Only the owner can open this file.");
     const { inboxKeys } = await import("./inbox/store.server");
     const keys = await inboxKeys();
     const { fetchWhatsAppFile, whatsAppMedia } = await import("./inbox/whatsapp.server");
@@ -641,6 +799,7 @@ export const disconnectInbox = createServerFn({ method: "POST" })
     await assertPermission(context, "settings.manage");
     const { clearGatewaySecrets } = await import("./gateway-secrets.server");
     if (data.channel === "gmail") {
+      await clearGatewaySecrets("inbox_history", "live");
       const { setWatchLogin } = await import("./inbox/watch.server");
       await setWatchLogin(null);
     }

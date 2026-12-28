@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Alerts from Google's push service. -->
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
 
     <application
         android:allowBackup="false"
@@ -62,7 +64,30 @@
                 android:resource="@xml/splash_paths" />
         </provider>
 
-        <!-- Shows the website's alerts as TukTuk24 notifications. -->
+        <!-- The admin panel turns this app's own alerts on and off here. -->
+        <activity
+            android:name=".AlertsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="alerts"
+                    android:scheme="tuktuk24" />
+            </intent-filter>
+        </activity>
+
+        <!-- Receives the alerts and shows them. -->
+        <service
+            android:name=".AlertService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Shows the website's alerts as TukTuk24 notifications, when they still come through Chrome. -->
         <service
             android:name="com.google.androidbrowserhelper.trusted.DelegationService"
             android:exported="true">

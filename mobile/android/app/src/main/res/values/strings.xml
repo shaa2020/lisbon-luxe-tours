@@ -5,4 +5,7 @@
     <string name="shortcut_today">Day sheet</string>
     <string name="shortcut_bookings">Bookings</string>
     <string name="shortcut_inbox">Inbox</string>
+    <string name="alerts_channel">Bookings and messages</string>
+    <string name="alerts_channel_description">New bookings, payments, emails and messages</string>
+    <string name="alerts_turning_on">Turning on alerts…</string>
 </resources>

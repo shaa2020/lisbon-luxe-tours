@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
@@ -65,6 +65,7 @@ const GROUP_NAMES = {
   guests: "Guests",
   companies: "Companies",
   travel: "Travel sites",
+  other: "Automatic",
   hidden: "Hidden senders",
 } as const;
 const words = (s: string | null) => (s ?? "").replaceAll("_", " ");
@@ -115,9 +116,11 @@ export function InboxChatView({
   const text = mode === "note" ? note : draft;
   const setText = mode === "note" ? setNote : setDraft;
 
+  const [limit, setLimit] = useState(100);
   const thread = useQuery({
-    queryKey: ["inbox-chat", chat.id],
-    queryFn: () => read({ data: { id: chat.id } }),
+    queryKey: ["inbox-chat", chat.id, limit],
+    queryFn: () => read({ data: { id: chat.id, limit } }),
+    placeholderData: keepPreviousData,
     refetchInterval: 20_000,
   });
   const bookings = useQuery({
@@ -318,8 +321,8 @@ export function InboxChatView({
               </DropdownMenuItem>
               {!wa && <DropdownMenuSeparator />}
               {!wa &&
-                (["guests", "companies", "travel"] as const)
-                  .filter((g) => g !== chat.group)
+                (["guests", "companies", "travel", "other"] as const)
+                  .filter((g) => g !== chat.group && (g !== "other" || can("settings.manage")))
                   .map((g) => (
                     <DropdownMenuItem key={g} className="min-h-11" onSelect={() => move.mutate(g)}>
                       <FolderInput className="h-4 w-4" /> Move to {GROUP_NAMES[g]}
@@ -382,6 +385,16 @@ export function InboxChatView({
       >
         {thread.isLoading && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
         {thread.isError && <p className="p-4 text-sm text-destructive">{thread.error.message}</p>}
+        {thread.data?.more && (
+          <button
+            type="button"
+            className={`${ghost} mx-auto my-3`}
+            disabled={thread.isFetching}
+            onClick={() => setLimit(Math.min(limit + 300, 1000))}
+          >
+            {thread.isFetching ? "Loading…" : "Show earlier messages"}
+          </button>
+        )}
         {messages.map((m, i) => {
           const before = messages[i - 1];
           const last = i === messages.length - 1;

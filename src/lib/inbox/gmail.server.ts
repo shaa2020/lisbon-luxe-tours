@@ -2,9 +2,10 @@
  * Gmail for the team inbox: reads over IMAP and sends over SMTP with a Google
  * "app password". Server only. The password never reaches the browser.
  */
+import { createHash } from "node:crypto";
 import tls from "node:tls";
-import PostalMime, { type Attachment } from "postal-mime";
-import { cleanBody, htmlToText, isAutomated, isTravelNotice, threadHeaders } from "./email-text";
+import PostalMime, { type Attachment, type Email } from "postal-mime";
+import { cleanBody, htmlToText, isForOwner, threadHeaders } from "./email-text";
 import { MAX_FILE_BYTES, type InboxFile } from "./files";
 
 const IMAP = { host: "imap.gmail.com", port: 993 };
@@ -12,6 +13,7 @@ const SMTP = { host: "smtp.gmail.com", port: 465 };
 const STEP_TIMEOUT = 20_000;
 /** Files are fetched when someone opens them, so a large email is first read in part. */
 const MAX_BYTES = 1_000_000;
+/** Newer emails are checked again and again; older ones are brought in once, by `fetchHistory`. */
 const DAYS_BACK = 14;
 const MAX_PER_SYNC = 25;
 
@@ -171,6 +173,8 @@ export type MailItem = {
   cc: string[];
   /** Too large to read completely: more text or files may be in Gmail. */
   partial: boolean;
+  /** Newsletter, notice or login code: only the owner sees it, and nobody is alerted. */
+  auto: boolean;
 };
 
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
@@ -179,8 +183,7 @@ function imapDate(d: Date) {
   return `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
 }
 
-const HEADERS =
-  "MESSAGE-ID FROM TO SUBJECT LIST-UNSUBSCRIBE LIST-ID PRECEDENCE AUTO-SUBMITTED FEEDBACK-ID X-AUTOREPLY";
+const HEADERS = "MESSAGE-ID FROM";
 
 /** Same email, same id, whether it was sent from here or from the Gmail app. */
 export function emailExternalId(messageId: string | null | undefined, fallback: string) {
@@ -188,17 +191,67 @@ export function emailExternalId(messageId: string | null | undefined, fallback: 
   return id ? `em:${id}` : `em:${fallback}`;
 }
 
+const clean = (t: string) => t.replace(/\0/g, "");
+
+function toItem(
+  mail: Email,
+  raw: Buffer,
+  o: { me: string; direction: "in" | "out"; externalId: string; seen: boolean; max: number },
+): MailItem | null {
+  const other = o.direction === "in" ? mail.from : mail.to?.[0];
+  const address = other?.address?.toLowerCase();
+  if (!address || address === o.me) return null;
+  const date = mail.date ? new Date(mail.date) : new Date();
+  const at = Number.isNaN(date.getTime()) ? new Date() : date;
+  const headers = Object.fromEntries(
+    (mail.headers ?? []).map((x) => [x.key.toLowerCase(), x.value]),
+  );
+  const auto = o.direction === "in" && isForOwner(address, mail.subject, headers);
+  return {
+    direction: o.direction,
+    address: clean(address).slice(0, 200),
+    name:
+      clean(other?.name ?? "")
+        .trim()
+        .slice(0, 200) || null,
+    externalId: o.externalId,
+    text: clean(cleanBody(mail.text || htmlToText(mail.html ?? ""))).slice(0, auto ? 5000 : 20_000),
+    subject:
+      clean(mail.subject ?? "")
+        .trim()
+        .slice(0, 300) || null,
+    messageId: mail.messageId?.slice(0, 300) ?? null,
+    references: mail.references?.slice(-2000) ?? null,
+    // A wrong clock on the sender's side must not pin a chat to the top.
+    at: new Date(Math.min(at.getTime(), Date.now())).toISOString(),
+    seen: o.seen || auto,
+    attachments: files(mail.attachments).map((a) => clean(a.filename!).slice(0, 150)),
+    cc: [
+      ...new Set(
+        [...(mail.to ?? []), ...(mail.cc ?? [])]
+          .flatMap((a) => (a.address ? [a.address.toLowerCase()] : []))
+          .filter((a) => a !== o.me && a !== address && isAddress(a)),
+      ),
+    ].slice(0, 10),
+    partial: raw.length >= o.max,
+    auto,
+  };
+}
+
+const uidsOf = (replies: Reply[]) =>
+  replies
+    .filter((r) => r.text.startsWith("* SEARCH"))
+    .flatMap((r) => r.text.slice(8).trim().split(/\s+/))
+    .filter((u) => /^\d+$/.test(u));
+
 /**
- * New emails from guests, plus replies the team sent from the Gmail app.
- * `known` says which external ids are stored already, and `hasChat` which
- * addresses have a conversation: other sent emails are left alone.
- * Newsletters and other automatic mail are skipped; they stay in Gmail.
+ * Emails of the last two weeks, received and sent. `known` says which external
+ * ids are stored already.
  */
 export async function fetchGmail(
   user: string,
   pass: string,
   known: (ids: string[]) => Promise<Set<string>>,
-  hasChat: (addresses: string[]) => Promise<Set<string>>,
 ): Promise<MailItem[]> {
   const me = user.toLowerCase();
   const since = imapDate(new Date(Date.now() - DAYS_BACK * 86_400_000));
@@ -209,42 +262,25 @@ export async function fetchGmail(
     const readBox = async (box: string, direction: "in" | "out") => {
       const selected = await cmd(`EXAMINE ${quote(box)}`);
       const validity = /UIDVALIDITY (\d+)/.exec(selected.map((r) => r.text).join("\n"))?.[1] ?? "0";
-      const found = await cmd(`UID SEARCH SINCE ${since}`);
-      const uids = found
-        .filter((r) => r.text.startsWith("* SEARCH"))
-        .flatMap((r) => r.text.slice(8).trim().split(/\s+/))
-        .filter((u) => /^\d+$/.test(u))
-        .slice(-200);
+      const uids = uidsOf(await cmd(`UID SEARCH SINCE ${since}`)).slice(-300);
       if (!uids.length) return;
 
       const heads = await cmd(
         `UID FETCH ${uids.join(",")} (UID FLAGS BODY.PEEK[HEADER.FIELDS (${HEADERS})])`,
       );
-      let wanted: { uid: string; id: string; seen: boolean; to: string }[] = [];
+      const wanted: { uid: string; id: string; seen: boolean }[] = [];
       for (const r of heads) {
         const uid = /\bUID (\d+)/.exec(r.text)?.[1];
         const raw = r.literals[0];
         if (!uid || !raw) continue;
         const h = await PostalMime.parse(raw);
-        const headers = Object.fromEntries(
-          (h.headers ?? []).map((x) => [x.key.toLowerCase(), x.value]),
-        );
         const from = (h.from?.address ?? "").toLowerCase();
-        if (direction === "in") {
-          if (!from || from === me) continue;
-          if (isAutomated(from, headers) && !isTravelNotice(from, h.subject)) continue;
-        }
+        if (direction === "in" && (!from || from === me)) continue;
         wanted.push({
           uid,
           id: emailExternalId(h.messageId, `${direction}:${validity}:${uid}`),
           seen: /\\Seen/i.test(r.text),
-          to: h.to?.[0]?.address?.toLowerCase() ?? "",
         });
-      }
-      if (direction === "out") {
-        const chats = await hasChat([...new Set(wanted.map((w) => w.to).filter(Boolean))]);
-        for (const i of items) chats.add(i.address);
-        wanted = wanted.filter((w) => chats.has(w.to));
       }
       const have = await known(wanted.map((w) => w.id));
       const todo = wanted.filter((w) => !have.has(w.id)).slice(-MAX_PER_SYNC);
@@ -254,34 +290,14 @@ export async function fetchGmail(
           (x) => x.literals.length,
         );
         if (!r) continue;
-        const mail = await PostalMime.parse(r.literals[0]!);
-        const other = direction === "in" ? mail.from : mail.to?.[0];
-        const address = other?.address?.toLowerCase();
-        if (!address || address === me) continue;
-        const date = mail.date ? new Date(mail.date) : new Date();
-        const at = Number.isNaN(date.getTime()) ? new Date() : date;
-        items.push({
+        const item = toItem(await PostalMime.parse(r.literals[0]!), r.literals[0]!, {
+          me,
           direction,
-          address: address.slice(0, 200),
-          name: other?.name?.trim().slice(0, 200) || null,
           externalId: w.id,
-          text: cleanBody(mail.text || htmlToText(mail.html ?? "")).slice(0, 20_000),
-          subject: mail.subject?.trim().slice(0, 300) || null,
-          messageId: mail.messageId?.slice(0, 300) ?? null,
-          references: mail.references?.slice(-2000) ?? null,
-          // A wrong clock on the sender's side must not pin a chat to the top.
-          at: new Date(Math.min(at.getTime(), Date.now())).toISOString(),
           seen: w.seen,
-          attachments: files(mail.attachments).map((a) => a.filename!.slice(0, 150)),
-          cc: [
-            ...new Set(
-              [...(mail.to ?? []), ...(mail.cc ?? [])]
-                .flatMap((a) => (a.address ? [a.address.toLowerCase()] : []))
-                .filter((a) => a !== me && a !== address && isAddress(a)),
-            ),
-          ].slice(0, 10),
-          partial: r.literals[0]!.length >= MAX_BYTES,
+          max: MAX_BYTES,
         });
+        if (item) items.push(item);
       }
     };
 
@@ -292,6 +308,96 @@ export async function fetchGmail(
     if (sentName) await readBox(sentName, "out");
 
     return items;
+  });
+}
+
+export type HistoryState = {
+  address: string;
+  /** Folder being read, and the oldest email already read in it. */
+  box: number;
+  before: number | null;
+  read: number;
+  total: number;
+  done: boolean;
+};
+
+const HISTORY_BATCH = 40;
+const HISTORY_BYTES = 200_000;
+
+/**
+ * Reads the whole mailbox once, newest first, archived and sent emails included.
+ * It stops at `until`; the next call goes on from the saved state.
+ */
+export async function fetchHistory(
+  user: string,
+  pass: string,
+  start: HistoryState,
+  save: (items: MailItem[], state: HistoryState) => Promise<void>,
+  until: number,
+): Promise<HistoryState> {
+  const me = user.toLowerCase();
+  const recent = Date.now() - DAYS_BACK * 86_400_000;
+  return withImap(user, pass, async (cmd) => {
+    const folders = await cmd('LIST "" "*"');
+    const named = (flag: RegExp) => {
+      const f = folders.find((r) => flag.test(r.text));
+      return f ? mailboxName(f.text) : null;
+    };
+    const everything = named(/\\All\b/i);
+    const sent = named(/\\Sent\b/i);
+    const boxes = everything ? [everything] : ["INBOX", ...(sent ? [sent] : [])];
+    let state = start;
+
+    while (!state.done && Date.now() < until) {
+      const box = boxes[state.box];
+      if (!box) {
+        state = { ...state, done: true };
+        await save([], state);
+        break;
+      }
+      await cmd(`EXAMINE ${quote(box)}`);
+      const all = uidsOf(await cmd("UID SEARCH ALL"))
+        .map(Number)
+        .sort((a, b) => a - b);
+      if (state.before === null) state = { ...state, total: state.total + all.length };
+      let left = all.filter((u) => state.before === null || u < state.before);
+
+      while (left.length && Date.now() < until) {
+        const part = left.slice(-HISTORY_BATCH);
+        left = left.slice(0, -HISTORY_BATCH);
+        const items: MailItem[] = [];
+        for (const r of await cmd(
+          `UID FETCH ${part.join(",")} (UID FLAGS BODY.PEEK[]<0.${HISTORY_BYTES}>)`,
+        )) {
+          const raw = r.literals[0];
+          if (!raw || /\\Draft\b/i.test(r.text)) continue;
+          const mail = await PostalMime.parse(raw).catch(() => null);
+          if (!mail) continue;
+          const from = mail.from?.address?.toLowerCase();
+          // Without an id, a recent email could be stored twice: here and by `fetchGmail`.
+          if (!mail.messageId && !(Date.parse(mail.date ?? "") < recent)) continue;
+          const item = toItem(mail, raw, {
+            me,
+            direction: from === me ? "out" : "in",
+            externalId: emailExternalId(
+              mail.messageId,
+              createHash("sha256").update(raw.subarray(0, 4000)).digest("hex"),
+            ),
+            seen: true,
+            max: HISTORY_BYTES,
+          });
+          if (item) items.push(item);
+        }
+        state = { ...state, before: part[0]!, read: state.read + part.length };
+        items.sort((a, b) => b.at.localeCompare(a.at));
+        await save(items, state);
+      }
+      if (!left.length) {
+        state = { ...state, box: state.box + 1, before: null };
+        await save([], state);
+      }
+    }
+    return state;
   });
 }
 

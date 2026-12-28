@@ -32,7 +32,8 @@ function readInstalled(): number | null {
     return null;
   }
 }
-const installed = readInstalled();
+/** Null outside the Android app. */
+export const installed = readInstalled();
 
 type Version = { code: number; name: string; file: string };
 
