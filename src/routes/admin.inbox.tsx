@@ -8,7 +8,7 @@ import { AdminPageHeader, AdminShell } from "@/components/admin/AdminShell";
 import { InboxChatView } from "@/components/admin/InboxChatView";
 import { InboxCompose } from "@/components/admin/InboxCompose";
 import { InboxConnections } from "@/components/admin/InboxConnections";
-import { ChannelIcon, ghost, shortTime } from "@/components/admin/inbox-ui";
+import { ChannelIcon, clock, dayName, ghost } from "@/components/admin/inbox-ui";
 import { useAuth } from "@/lib/auth";
 import {
   inboxConnections,
@@ -32,14 +32,21 @@ export const Route = createFileRoute("/admin/inbox")({
   ),
 });
 
-const FILTERS = [
+const GROUPS = [
   { id: "all", label: "All" },
+  { id: "guests", label: "Guests" },
+  { id: "companies", label: "Companies" },
+  { id: "travel", label: "Travel sites" },
+] as const;
+const FILTERS = [
+  { id: "open", label: "All open" },
   { id: "new", label: "Unread" },
-  { id: "mine", label: "Mine" },
-  { id: "whatsapp", label: "WhatsApp" },
-  { id: "email", label: "Email" },
+  { id: "mine", label: "Handled by me" },
+  { id: "whatsapp", label: "WhatsApp only" },
+  { id: "email", label: "Email only" },
   { id: "done", label: "Done" },
 ] as const;
+type Group = (typeof GROUPS)[number]["id"];
 type Filter = (typeof FILTERS)[number]["id"];
 
 function InboxPage() {
@@ -52,7 +59,8 @@ function InboxPage() {
   const sync = useServerFn(syncInbox);
   const setStatus = useServerFn(setInboxStatus);
 
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("open");
+  const [group, setGroup] = useState<Group>("all");
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [setup, setSetup] = useState(false);
@@ -119,14 +127,17 @@ function InboxPage() {
   const all = chats.data ?? [];
   const q = search.trim().toLowerCase();
   const shown = all.filter((c) => {
-    if (q && !`${c.name} ${c.address} ${c.preview}`.toLowerCase().includes(q)) return false;
+    if (group !== "all" && c.group !== group) return false;
+    if (q && !`${c.name} ${c.address} ${c.subject ?? ""} ${c.preview}`.toLowerCase().includes(q))
+      return false;
     if (filter === "done") return c.status === "done";
     if (c.status === "done" && !q) return false;
     if (filter === "mine") return Boolean(user?.email && c.assignee === user.email);
-    return filter === "all" || c.status === filter || c.channel === filter;
+    return filter === "open" || c.status === filter || c.channel === filter;
   });
   const chat = all.find((c) => c.id === openId) ?? null;
-  const unread = all.filter((c) => c.status === "new").length;
+  const unread = (g: Group) =>
+    all.filter((c) => c.status === "new" && (g === "all" || c.group === g)).length;
 
   const open = (c: InboxChat) => {
     setOpenId(c.id);
@@ -154,7 +165,7 @@ function InboxPage() {
       <div className={chat ? "max-lg:hidden" : ""}>
         <AdminPageHeader
           title="Inbox"
-          description="WhatsApp and Gmail messages from your guests, shared with your team."
+          description="Your WhatsApp and Gmail messages in one place."
           actions={
             <>
               {gmail && (
@@ -225,42 +236,61 @@ function InboxPage() {
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card lg:grid lg:h-[calc(100dvh-220px)] lg:min-h-[480px] lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="overflow-hidden rounded-xl border border-border bg-card lg:grid lg:h-[calc(100dvh-200px)] lg:min-h-[520px] lg:grid-cols-[360px_minmax(0,1fr)]">
           <section
             aria-label="Conversations"
             className={`flex min-h-0 flex-col lg:border-r lg:border-border ${chat ? "max-lg:hidden" : ""}`}
           >
-            <div className="space-y-3 border-b border-border p-3">
-              <label className="relative block">
-                <span className="sr-only">Search conversations</span>
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search name, email or phone"
-                  className="h-10 w-full rounded-lg border border-border pl-9 pr-3 text-sm"
-                />
-              </label>
-              <div className="flex justify-between overflow-x-auto" role="group" aria-label="Show">
-                {FILTERS.map((f) => (
+            <div className="border-b border-border">
+              <div className="flex gap-2 p-3">
+                <label className="relative block min-w-0 flex-1">
+                  <span className="sr-only">Search conversations</span>
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search"
+                    className="h-10 w-full rounded-lg border border-border pl-9 pr-3 text-sm"
+                  />
+                </label>
+                <select
+                  aria-label="Show"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value as Filter)}
+                  className="h-10 shrink-0 rounded-lg border border-border bg-card px-2 text-sm"
+                >
+                  {FILTERS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex overflow-x-auto px-1.5" role="group" aria-label="Sort by sender">
+                {GROUPS.map((g) => (
                   <button
-                    key={f.id}
-                    aria-pressed={filter === f.id}
-                    onClick={() => setFilter(f.id)}
-                    className={`min-h-9 shrink-0 rounded-lg px-1.5 text-sm ${
-                      filter === f.id
-                        ? "bg-[var(--admin-nav)] font-semibold text-white"
-                        : "text-muted-foreground hover:bg-accent"
+                    key={g.id}
+                    aria-pressed={group === g.id}
+                    onClick={() => setGroup(g.id)}
+                    className={`flex min-h-11 shrink-0 grow items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 text-sm ${
+                      group === g.id
+                        ? "border-foreground font-semibold"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {f.label}
-                    {f.id === "new" && unread > 0 && ` ${unread}`}
+                    {g.label}
+                    {unread(g.id) > 0 && (
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
+                        {unread(g.id)}
+                        <span className="sr-only"> unread</span>
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
             </div>
-            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+            <ul className="min-h-0 flex-1 overflow-y-auto">
               {chats.isLoading && <li className="p-5 text-sm text-muted-foreground">Loading…</li>}
               {chats.isError && (
                 <li className="p-5 text-sm text-destructive">{chats.error.message}</li>
@@ -270,56 +300,69 @@ function InboxPage() {
                   {mail.isFetching ? "Checking your email…" : "No conversations here."}
                 </li>
               )}
-              {shown.map((c) => (
-                <li key={c.id}>
-                  <button
-                    onClick={() => open(c)}
-                    aria-current={c.id === openId ? "true" : undefined}
-                    className={`flex w-full items-start gap-3 px-3 py-3 text-left ${
-                      c.id === openId ? "bg-accent" : "hover:bg-accent/60"
-                    }`}
-                  >
-                    <ChannelIcon channel={c.channel} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline gap-2">
-                        <span
-                          className={`truncate text-sm ${c.status === "new" ? "font-semibold" : "font-medium"}`}
-                        >
-                          {c.name}
-                        </span>
-                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                          {shortTime(c.at)}
-                        </span>
-                      </span>
-                      <span className="mt-0.5 flex items-center gap-2">
-                        <span
-                          className={`truncate text-sm ${
-                            c.status === "new" ? "text-foreground" : "text-muted-foreground"
-                          }`}
-                        >
-                          {c.lastFromUs && "You: "}
-                          {c.preview || "Attachment"}
-                        </span>
-                        {c.assignee && (
+              {shown.map((c, i) => {
+                const day = c.at ? dayName(c.at) : "";
+                const before = shown[i - 1]?.at;
+                const isNew = c.status === "new";
+                return (
+                  <li key={c.id} className="border-b border-border last:border-b-0">
+                    {day && (i === 0 || !before || dayName(before) !== day) && (
+                      <h3 className="border-b border-border bg-muted/60 px-4 py-1.5 text-xs font-semibold text-muted-foreground">
+                        {day}
+                      </h3>
+                    )}
+                    <button
+                      onClick={() => open(c)}
+                      aria-current={c.id === openId ? "true" : undefined}
+                      className={`flex w-full items-start gap-3 px-4 py-3.5 text-left ${
+                        c.id === openId ? "bg-accent" : "hover:bg-accent/60"
+                      }`}
+                    >
+                      <ChannelIcon channel={c.channel} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline gap-2">
                           <span
-                            title={`${c.assignee} is handling this`}
-                            className="ml-auto grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--admin-nav)] text-[11px] font-semibold text-white"
+                            className={`truncate text-[15px] ${isNew ? "font-bold" : "font-medium"}`}
                           >
-                            {c.assignee.slice(0, 1).toUpperCase()}
+                            {c.name}
+                          </span>
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            {clock(c.at)}
+                          </span>
+                        </span>
+                        {c.subject && (
+                          <span
+                            className={`mt-0.5 block truncate text-sm ${isNew ? "font-semibold" : ""}`}
+                          >
+                            {c.subject}
                           </span>
                         )}
-                        {c.status === "new" && (
-                          <span
-                            className={`h-2.5 w-2.5 shrink-0 rounded-full bg-destructive ${c.assignee ? "" : "ml-auto"}`}
-                          >
-                            <span className="sr-only">Unread</span>
+                        <span className="mt-0.5 flex items-center gap-2">
+                          <span className="truncate text-sm text-muted-foreground">
+                            {c.lastFromUs && "You: "}
+                            {c.preview || "Attachment"}
                           </span>
-                        )}
+                          {c.assignee && (
+                            <span
+                              title={`${c.assignee} is handling this`}
+                              className="ml-auto grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--admin-nav)] text-[11px] font-semibold text-white"
+                            >
+                              {c.assignee.slice(0, 1).toUpperCase()}
+                            </span>
+                          )}
+                          {isNew && (
+                            <span
+                              className={`h-2.5 w-2.5 shrink-0 rounded-full bg-destructive ${c.assignee ? "" : "ml-auto"}`}
+                            >
+                              <span className="sr-only">Unread</span>
+                            </span>
+                          )}
+                        </span>
                       </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 

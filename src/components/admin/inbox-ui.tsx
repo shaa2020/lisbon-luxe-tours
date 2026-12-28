@@ -10,13 +10,8 @@ export const nearTop = { position: "top-center" } as const;
 export const iconButton =
   "grid h-10 w-10 shrink-0 place-items-center rounded-lg hover:bg-accent disabled:opacity-50";
 
-export function shortTime(iso: string | null) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return new Date().toDateString() === d.toDateString()
-    ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-}
+export const clock = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
 
 export function ChannelIcon({ channel }: { channel: "email" | "whatsapp" }) {
   const wa = channel === "whatsapp";
@@ -34,20 +29,49 @@ export function ChannelIcon({ channel }: { channel: "email" | "whatsapp" }) {
   );
 }
 
-/** Text with working web links. Everything else stays plain text. */
+/** Heading for a day: Today, Yesterday, or the date. */
+export function dayName(iso: string) {
+  const d = new Date(iso);
+  const days = Math.round(
+    (new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5,
+  );
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }),
+  });
+}
+
+/** Tracking links can be hundreds of characters long; the site name says enough. */
+function shortLink(url: string) {
+  const plain = url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  return plain.length > 42 ? `${plain.slice(0, 40)}…` : plain;
+}
+
+/** *word* is how bold text arrives in plain emails and WhatsApp. */
+const withBold = (text: string) =>
+  text
+    .split(/(?<![\w*])\*(\S(?:[^*\n]{0,200}\S)?)\*(?![\w*])/g)
+    .map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t));
+
+/** Text with working web links and bold words. Everything else stays plain text. */
 export function LinkedText({ text }: { text: string }): ReactNode {
   return text.split(/(https?:\/\/[^\s<>"]+)/g).map((part, i) => {
-    if (i % 2 === 0) return part;
+    if (i % 2 === 0) return <span key={i}>{withBold(part)}</span>;
     const url = part.replace(/[.,;:!?)\]]+$/, "");
     return (
       <span key={i}>
         <a
           href={url}
+          title={url}
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-2"
         >
-          {url}
+          {shortLink(url)}
         </a>
         {part.slice(url.length)}
       </span>

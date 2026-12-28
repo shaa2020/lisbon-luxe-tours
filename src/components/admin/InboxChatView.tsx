@@ -10,11 +10,16 @@ import {
   ChevronRight,
   Loader2,
   MailOpen,
+  MoreVertical,
+  NotebookPen,
+  FolderInput,
   MessageSquareText,
   Paperclip,
+  Reply,
   Send,
   UserCheck,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { BookingCreateDialog } from "@/components/admin/BookingCreateDialog";
@@ -23,6 +28,8 @@ import {
   AttachButton,
   ChannelIcon,
   LinkedText,
+  clock,
+  dayName,
   PickedFile,
   nearTop,
   ghost,
@@ -32,12 +39,14 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
   addInboxNote,
   assignInboxChat,
   inboxGuestBookings,
+  moveInboxChat,
   openInboxFile,
   readInboxChat,
   sendInboxReply,
@@ -48,8 +57,8 @@ import { isPicture, type InboxFile } from "@/lib/inbox/files";
 import { quickReplies } from "@/lib/inbox/quick-replies";
 
 const draftKey = (id: string) => `tt24-inbox-draft:${id}`;
-const fullTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const plainSubject = (s: string | null) => (s ?? "").replace(/^((re|fwd?|fw)\s*:\s*)+/i, "").trim();
+const GROUP_NAMES = { guests: "Guests", companies: "Companies", travel: "Travel sites" } as const;
 const words = (s: string | null) => (s ?? "").replaceAll("_", " ");
 
 export function InboxChatView({
@@ -71,6 +80,7 @@ export function InboxChatView({
   const send = useServerFn(sendInboxReply);
   const saveNote = useServerFn(addInboxNote);
   const assign = useServerFn(assignInboxChat);
+  const moveTo = useServerFn(moveInboxChat);
   const getBookings = useServerFn(inboxGuestBookings);
   const { data: templates = [] } = useGuestTemplates();
 
@@ -82,6 +92,9 @@ export function InboxChatView({
   // Separate texts: a private note must never end up in a reply.
   const [draft, setDraft] = useState(() => sessionStorage.getItem(draftKey(chat.id)) ?? "");
   const [note, setNote] = useState("");
+  // On a phone the writing area opens only when needed, so the message has the screen.
+  const [writing, setWriting] = useState(() => Boolean(draft));
+  const screen = useKeyboardSpace();
   const text = mode === "note" ? note : draft;
   const setText = mode === "note" ? setNote : setDraft;
 
@@ -99,9 +112,14 @@ export function InboxChatView({
   const lastId = messages.at(-1)?.id ?? null;
   const booking = bookings.data?.[0] ?? null;
 
+  // Emails are read from their first line; chats from their last message.
   useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [lastId]);
+    const el = list.current;
+    if (!el) return;
+    const last = el.querySelector<HTMLElement>("[data-last]");
+    const top = chat.channel === "email" && last ? last.offsetTop - 12 : el.scrollHeight;
+    el.scrollTo({ top: Math.max(0, top) });
+  }, [lastId, chat.channel]);
   useEffect(() => {
     if (draft) sessionStorage.setItem(draftKey(chat.id), draft);
     else sessionStorage.removeItem(draftKey(chat.id));
@@ -129,6 +147,7 @@ export function InboxChatView({
       }
       if (done) toast.success(done, nearTop);
       else toast.warning("Sent, but it could not be saved here. Do not send it again.", nearTop);
+      setWriting(false);
       reload();
     },
     onError: (e: Error) => {
@@ -143,13 +162,29 @@ export function InboxChatView({
     onError: (e: Error) => toast.error(e.message, nearTop),
   });
 
+  const move = useMutation({
+    mutationFn: (group: InboxChat["group"]) => moveTo({ data: { id: chat.id, group } }),
+    onSuccess: (_, group) => {
+      toast.success(`Moved to ${GROUP_NAMES[group]}`, nearTop);
+      onChanged();
+    },
+    onError: (e: Error) => toast.error(e.message, nearTop),
+  });
+  const write = (k: "reply" | "note") => {
+    setMode(k);
+    setWriting(true);
+    requestAnimationFrame(() => box.current?.focus());
+  };
+
   const wa = chat.channel === "whatsapp";
   const until = thread.data?.replyUntil;
   const closed = wa && thread.isSuccess && (!until || Date.parse(until) < Date.now());
   const blocked = !connected
     ? `${wa ? "WhatsApp" : "Gmail"} is not connected, so you can't reply here.`
     : chat.noReply
-      ? "Nobody reads replies to this address. Answer the guest on the travel site."
+      ? chat.group === "travel"
+        ? "Replies to this address are not read. Answer on the travel site."
+        : "Replies to this address are not read."
       : closed
         ? "The guest's last message is more than 24 hours old, so WhatsApp only allows a reply from its own app."
         : null;
@@ -157,13 +192,25 @@ export function InboxChatView({
   const ready =
     mode === "note" ? text.trim() : (text.trim() || file) && !preparing && thread.isSuccess;
 
+  const newBooking = can("bookings.edit") && !chat.noReply && (
+    <BookingCreateDialog
+      quiet
+      prefill={{
+        customer_name: chat.name === chat.address ? "" : chat.name,
+        source: chat.channel,
+        ...(wa ? { phone: chat.address } : { email: chat.address }),
+      }}
+    />
+  );
+
   return (
     <section
       aria-label={`Conversation with ${chat.name}`}
-      className="flex min-h-0 min-w-0 flex-col max-lg:h-[calc(100dvh-190px)]"
+      style={screen}
+      className="flex min-h-0 min-w-0 flex-col bg-card max-lg:fixed max-lg:inset-0 max-lg:z-40"
     >
-      <header className="border-b border-border">
-        <div className="flex items-center gap-1 p-3 sm:gap-2">
+      <header className="border-b border-border pt-[env(safe-area-inset-top)]">
+        <div className="flex items-center gap-1 px-2 py-2 sm:gap-2 sm:px-3">
           <button
             onClick={onBack}
             aria-label="Back to conversations"
@@ -171,46 +218,61 @@ export function InboxChatView({
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <span className="max-sm:hidden">
+          <span className="max-lg:hidden">
             <ChannelIcon channel={chat.channel} />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-base">{chat.name}</h2>
             <p className="truncate text-xs text-muted-foreground">
-              {chat.name === chat.address ? (wa ? "WhatsApp" : "Email") : chat.address}
-              {chat.assignee && !mine && ` · ${chat.assignee.split("@")[0]} is handling this`}
+              {mine
+                ? "You are handling this"
+                : chat.assignee
+                  ? `${chat.assignee.split("@")[0]} is handling this`
+                  : chat.name === chat.address
+                    ? wa
+                      ? "WhatsApp"
+                      : "Email"
+                    : chat.address}
             </p>
           </div>
-          <button
-            onClick={() => take.mutate()}
-            disabled={take.isPending}
-            aria-pressed={mine}
-            title={
-              mine ? "You are handling this. Press to stop." : "Show the team you are handling this"
-            }
-            className={`${iconButton} sm:flex sm:w-auto sm:gap-2 sm:px-3 sm:text-sm sm:font-medium ${mine ? "bg-accent" : ""}`}
-          >
-            {mine ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-            <span className="max-sm:sr-only">{mine ? "Mine" : "Take"}</span>
-          </button>
-          <button
-            onClick={() => onStatus("new")}
-            aria-label="Mark as unread"
-            title="Mark as unread"
-            className={iconButton}
-          >
-            <MailOpen className="h-4 w-4" />
-          </button>
           <button
             className={ghost}
             onClick={() => onStatus(chat.status === "done" ? "open" : "done")}
           >
             <Check className="h-4 w-4" /> {chat.status === "done" ? "Reopen" : "Done"}
           </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger className={iconButton} aria-label="More">
+              <MoreVertical className="h-5 w-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem className="min-h-11" onSelect={() => take.mutate()}>
+                {mine ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+                {mine ? "Stop handling this" : "I'm handling this"}
+              </DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11" onSelect={() => onStatus("new")}>
+                <MailOpen className="h-4 w-4" /> Mark as unread
+              </DropdownMenuItem>
+              {!wa && <DropdownMenuSeparator />}
+              {!wa &&
+                (["guests", "companies", "travel"] as const)
+                  .filter((g) => g !== chat.group)
+                  .map((g) => (
+                    <DropdownMenuItem key={g} className="min-h-11" onSelect={() => move.mutate(g)}>
+                      <FolderInput className="h-4 w-4" /> Move to {GROUP_NAMES[g]}
+                    </DropdownMenuItem>
+                  ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {can("bookings.view") && bookings.isSuccess && (
-          <div className="flex items-center gap-2 border-t border-border px-3 py-2">
+          <div
+            className={`flex items-center gap-2 border-t border-border px-3 py-1.5 ${
+              // Without a booking this row says little, and a phone needs the space.
+              booking ? "" : "max-lg:hidden"
+            }`}
+          >
             <CalendarCheck className="ml-1 h-4 w-4 shrink-0 text-muted-foreground" />
             {booking ? (
               <Link
@@ -245,35 +307,92 @@ export function InboxChatView({
             ) : (
               <span className="flex-1 pl-2 text-sm text-muted-foreground">No booking yet</span>
             )}
-            {can("bookings.edit") && !chat.noReply && (
-              <BookingCreateDialog
-                quiet
-                prefill={{
-                  customer_name: chat.name === chat.address ? "" : chat.name,
-                  source: chat.channel,
-                  ...(wa ? { phone: chat.address } : { email: chat.address }),
-                }}
-              />
-            )}
+            <span className="max-lg:hidden">{newBooking}</span>
           </div>
         )}
       </header>
 
-      <div ref={list} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/40 p-4">
-        {thread.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {thread.isError && <p className="text-sm text-destructive">{thread.error.message}</p>}
-        {messages.map((m, i) => (
-          <Bubble
-            key={m.id}
-            m={m}
-            wa={wa}
-            subject={m.subject && m.subject !== messages[i - 1]?.subject ? m.subject : null}
-          />
-        ))}
+      <div
+        ref={list}
+        className={`relative min-h-0 flex-1 overflow-y-auto overscroll-contain ${wa ? "bg-muted/40 p-4" : ""}`}
+      >
+        {thread.isLoading && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
+        {thread.isError && <p className="p-4 text-sm text-destructive">{thread.error.message}</p>}
+        {messages.map((m, i) => {
+          const before = messages[i - 1];
+          const last = i === messages.length - 1;
+          if (!wa) {
+            const subject = plainSubject(m.subject);
+            const titled = messages.slice(0, i).filter((x) => x.subject);
+            const earlier = plainSubject(titled.at(-1)?.subject ?? null);
+            return (
+              <Email
+                key={m.id}
+                m={m}
+                last={last}
+                from={m.fromGuest ? chat.name : (m.by ?? "You, from Gmail")}
+                subject={subject && subject !== earlier ? subject : null}
+              />
+            );
+          }
+          return (
+            <div key={m.id} data-last={last || undefined}>
+              {dayName(m.at) !== (before && dayName(before.at)) && (
+                <p className="my-4 text-center text-xs font-medium text-muted-foreground">
+                  {dayName(m.at)}
+                </p>
+              )}
+              <Bubble m={m} />
+            </div>
+          );
+        })}
       </div>
 
+      {!writing && (
+        <div className="flex items-center gap-2 border-t border-border px-3 py-2 pb-[calc(env(safe-area-inset-bottom)+8px)] lg:hidden">
+          {blocked ? (
+            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+              {blocked}
+              {!chat.noReply && wa && (
+                <>
+                  {" "}
+                  <a
+                    className="font-medium text-foreground underline underline-offset-2"
+                    target="_blank"
+                    rel="noreferrer"
+                    href={`https://wa.me/${chat.address.replace(/\D/g, "")}`}
+                  >
+                    Open WhatsApp
+                  </a>
+                </>
+              )}
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => write("reply")}
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              <Reply className="h-4 w-4" /> Reply
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => write("note")}
+            aria-label="Write a team note"
+            title="Write a team note"
+            className={`${iconButton} border border-border`}
+          >
+            <NotebookPen className="h-4 w-4" />
+          </button>
+          {newBooking}
+        </div>
+      )}
+
       <form
-        className={`border-t border-border p-3 ${mode === "note" ? "bg-[#fff8e1]" : ""}`}
+        className={`border-t border-border p-3 pb-[calc(env(safe-area-inset-bottom)+12px)] lg:pb-3 ${
+          mode === "note" ? "bg-[#fff8e1]" : ""
+        } ${writing ? "" : "max-lg:hidden"}`}
         onSubmit={(e) => {
           e.preventDefault();
           if (ready && !reply.isPending) reply.mutate();
@@ -294,6 +413,14 @@ export function InboxChatView({
               {k === "reply" ? "Reply" : "Team note"}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setWriting(false)}
+            aria-label="Close the writing area"
+            className={`${iconButton} ml-auto h-9 w-9 lg:hidden`}
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {mode === "reply" && blocked ? (
@@ -327,7 +454,7 @@ export function InboxChatView({
                   if (e.key === "Enter" && (e.ctrlKey || e.metaKey))
                     e.currentTarget.form?.requestSubmit();
                 }}
-                rows={2}
+                rows={3}
                 maxLength={4000}
                 placeholder={
                   mode === "note"
@@ -336,7 +463,7 @@ export function InboxChatView({
                       ? "Reply on WhatsApp"
                       : "Reply by email"
                 }
-                className="block max-h-60 min-h-16 w-full resize-y rounded-lg border border-border p-3 text-sm"
+                className="block max-h-60 min-h-16 w-full resize-y rounded-lg border border-border p-3 text-base lg:text-sm"
               />
             </label>
             {mode === "reply" && file && (
@@ -409,12 +536,123 @@ export function InboxChatView({
   );
 }
 
-function Bubble({ m, wa, subject }: { m: InboxMessage; wa: boolean; subject: string | null }) {
-  const who = m.by ?? (m.note ? "Team" : wa ? "Team" : "Sent from Gmail");
+/** Keeps the open chat above the phone's keyboard. */
+function useKeyboardSpace() {
+  const [space, setSpace] = useState<{ top?: number; height?: number }>({});
+  useEffect(() => {
+    const v = window.visualViewport;
+    if (!v) return;
+    const update = () =>
+      setSpace(
+        window.innerWidth < 1024 && window.innerHeight - v.height > 120 && v.scale < 1.05
+          ? { top: v.offsetTop, height: v.height }
+          : {},
+      );
+    v.addEventListener("resize", update);
+    v.addEventListener("scroll", update);
+    return () => {
+      v.removeEventListener("resize", update);
+      v.removeEventListener("scroll", update);
+    };
+  }, []);
+  return space;
+}
+
+/** One email, full width like in a mail app. Older ones are closed until tapped. */
+function Email({
+  m,
+  last,
+  from,
+  subject,
+}: {
+  m: InboxMessage;
+  last: boolean;
+  from: string;
+  subject: string | null;
+}) {
+  const [open, setOpen] = useState<boolean | null>(null);
+  const shown = open ?? (last || m.note);
   return (
-    <div className={`flex min-w-0 flex-col ${m.fromGuest ? "items-start" : "items-end"}`}>
+    <article
+      data-last={last || undefined}
+      className={`border-b border-border last:border-b-0 ${m.note ? "bg-[#fff8e1]" : ""}`}
+    >
+      {subject && (
+        <h3 className="px-4 pt-4 text-lg font-semibold leading-snug sm:px-6 [overflow-wrap:anywhere]">
+          {subject}
+        </h3>
+      )}
+      <button
+        type="button"
+        aria-expanded={shown}
+        onClick={() => setOpen(!shown)}
+        className="flex w-full items-center gap-3 px-4 py-3 text-left sm:px-6"
+      >
+        <span
+          aria-hidden
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${
+            m.fromGuest ? "bg-muted" : "bg-[var(--admin-nav)] text-white"
+          }`}
+        >
+          {from.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">
+            {m.note ? `Team note · ${m.by?.split("@")[0] ?? "Team"}` : from}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {shown ? `${dayName(m.at)}, ${clock(m.at)}` : m.text || m.attachments[0]}
+          </span>
+        </span>
+        {!shown && (
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {dayName(m.at) === "Today"
+              ? clock(m.at)
+              : new Date(m.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          </span>
+        )}
+      </button>
+      {shown && (
+        <div className="px-4 pb-6 text-base leading-relaxed sm:px-6">
+          <div className="max-w-[70ch]">
+            <Content m={m} />
+          </div>
+        </div>
+      )}
+      {m.failed && (
+        <p className="px-4 pb-4 text-xs font-medium text-destructive sm:px-6">
+          Not delivered: {m.failed}
+        </p>
+      )}
+    </article>
+  );
+}
+
+function Content({ m }: { m: InboxMessage }) {
+  return (
+    <>
+      {(m.text || !m.attachments.length) && (
+        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+          {m.text ? <LinkedText text={m.text} /> : "No text"}
+        </p>
+      )}
+      {m.attachments.map((name, i) => (
+        <FileRow key={i} messageId={m.id} index={i} name={name} canOpen={m.canOpen} />
+      ))}
+      {m.partial && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          This is a large email. Open Gmail to see all of it.
+        </p>
+      )}
+    </>
+  );
+}
+
+function Bubble({ m }: { m: InboxMessage }) {
+  return (
+    <div className={`mb-3 flex min-w-0 flex-col ${m.fromGuest ? "items-start" : "items-end"}`}>
       <div
-        className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-sm sm:max-w-[75%] ${
+        className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-[15px] leading-relaxed sm:max-w-[75%] ${
           m.note
             ? "border border-[#ead9a0] bg-[#fff8e1]"
             : m.fromGuest
@@ -423,22 +661,11 @@ function Bubble({ m, wa, subject }: { m: InboxMessage; wa: boolean; subject: str
         }`}
       >
         {m.note && <p className="mb-1 text-xs font-semibold">Team note</p>}
-        {subject && <p className="mb-1 font-semibold">{subject}</p>}
-        {(m.text || !m.attachments.length) && (
-          <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-            {m.text ? <LinkedText text={m.text} /> : "No text"}
-          </p>
-        )}
-        {m.attachments.map((name, i) => (
-          <FileRow key={i} messageId={m.id} index={i} name={name} canOpen={m.canOpen} />
-        ))}
-        {m.partial && (
-          <p className="mt-2 text-xs">This is a large email. Open Gmail to see all of it.</p>
-        )}
+        <Content m={m} />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {fullTime(m.at)}
-        {!m.fromGuest && ` · ${who}`}
+        {clock(m.at)}
+        {!m.fromGuest && ` · ${m.by?.split("@")[0] ?? "Team"}`}
       </p>
       {m.failed && (
         <p className="text-xs font-medium text-destructive">Not delivered: {m.failed}</p>

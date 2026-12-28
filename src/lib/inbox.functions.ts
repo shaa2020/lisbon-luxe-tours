@@ -3,10 +3,11 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission, getCallerRole } from "./roles";
 import { roleCan } from "./permissions";
-import { isNoReply } from "./inbox/email-text";
+import { groupOf, isNoReply, tidyText, type InboxGroup } from "./inbox/email-text";
 import { MAX_FILE_BYTES, SENDABLE, type InboxFile } from "./inbox/files";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
+const GROUPS = ["guests", "companies", "travel"] as const;
 const idSchema = z.object({ id: z.string().uuid() });
 
 const fileSchema = z
@@ -35,6 +36,8 @@ export type InboxChat = {
   name: string;
   status: "new" | "open" | "done";
   at: string | null;
+  group: InboxGroup;
+  subject: string | null;
   preview: string;
   lastFromUs: boolean;
   /** Email of the teammate looking after this guest. */
@@ -77,7 +80,7 @@ export const listInbox = createServerFn({ method: "GET" })
     const { data, error } = await sb
       .from("conversations")
       .select(
-        "id, channel, phone, display_name, status, handled_by, last_message_at, conversation_messages(sender, body, metadata, sent_at)",
+        "id, channel, phone, display_name, status, handled_by, last_message_at, source, conversation_messages(sender, body, metadata, sent_at)",
       )
       .in("channel", ["email", "whatsapp"])
       .neq("conversation_messages.message_type", "note")
@@ -86,7 +89,15 @@ export const listInbox = createServerFn({ method: "GET" })
       .limit(1, { referencedTable: "conversation_messages" })
       .limit(200);
     if (error) throw new Error(error.message);
+    // People who write from a work address but have a booking are guests too.
+    const booked = await sb
+      .from("bookings")
+      .select("email")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+    const known = new Set((booked.data ?? []).map((b) => b.email?.trim().toLowerCase()));
     return (data ?? []).map((c) => {
+      const moved = GROUPS.find((g) => c.source === `gmail:${g}`);
       const last = c.conversation_messages[0];
       const meta = last?.metadata as { subject?: string; attachments?: string[] } | null;
       const file = meta?.attachments?.[0];
@@ -97,7 +108,12 @@ export const listInbox = createServerFn({ method: "GET" })
         name: c.display_name || c.phone,
         status: c.status === "new" || c.status === "done" ? c.status : "open",
         at: c.last_message_at,
-        preview: (last?.body || file || meta?.subject || "").replace(/\s+/g, " ").slice(0, 140),
+        group:
+          moved ?? (c.channel === "whatsapp" ? "guests" : groupOf(c.phone, known.has(c.phone))),
+        subject: meta?.subject?.replace(/^((re|fwd?|fw)\s*:\s*)+/i, "") || null,
+        preview: (tidyText((last?.body ?? "").slice(0, 3000)) || file || "")
+          .replace(/\s+/g, " ")
+          .slice(0, 140),
         lastFromUs: Boolean(last && last.sender !== "customer"),
         assignee: c.handled_by.includes("@") ? c.handled_by : null,
         noReply: c.channel === "email" && isNoReply(c.phone),
@@ -126,7 +142,11 @@ export const readInboxChat = createServerFn({ method: "GET" })
         id: m.id,
         fromGuest: m.sender === "customer",
         // The file itself is listed below, so "[Photo]" is not needed here.
-        text: media ? (m.body ?? "").replace(/^\[[^\]]*\]\s*/, "") : (m.body ?? ""),
+        text: media
+          ? (m.body ?? "").replace(/^\[[^\]]*\]\s*/, "")
+          : meta["message_id"] && !meta["by"]
+            ? tidyText(m.body ?? "")
+            : (m.body ?? ""),
         subject: meta["subject"] ?? null,
         at: m.sent_at,
         by: meta["by"] ?? null,
@@ -156,6 +176,23 @@ export const setInboxStatus = createServerFn({ method: "POST" })
       .from("conversations")
       .update({ status: data.status })
       .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
+  });
+
+/** Moves an email conversation to another tab, when it was sorted wrongly. */
+export const moveInboxChat = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => idSchema.extend({ group: z.enum(GROUPS) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertPermission(context, "messages.view");
+    const { error } = await (
+      await admin()
+    )
+      .from("conversations")
+      .update({ source: `gmail:${data.group}` })
+      .eq("id", data.id)
+      .eq("channel", "email");
     if (error) throw new Error(error.message);
     return { ok: true as const };
   });
